@@ -1,4 +1,5 @@
-// api/tmdb.js - gestisce endpoint con query dentro (es. /discover/movie?language=it-IT&primary_release_date...)
+// api/tmdb.js - FIX: accetta sia API Key v3 (corta) che Bearer Token v4 (lungo eyJ...)
+// Se metti la v3, la manda come ?api_key= - Se metti la v4, la manda come Bearer
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
@@ -13,9 +14,22 @@ export default async function handler(req, res) {
   params.delete('endpoint');
   const qsFromQuery = params.toString();
   const qs = [extraQs, qsFromQuery].filter(Boolean).join('&');
-  const url = 'https://api.themoviedb.org/3' + endpoint + (qs ? '?' + qs : '');
+  // CAPISCI CHE TIPO DI CHIAVE HAI:
+  // - Token v4 (Bearer) = lungo, contiene 2 punti, inizia con eyJ
+  // - API Key v3 = 32 caratteri esadecimali, senza punti
+  const isBearer = token.includes('.') && token.length > 100;
+  let url, headers = { accept: 'application/json' };
+  if (isBearer) {
+    // Token v4 -> Bearer, senza api_key in URL
+    url = 'https://api.themoviedb.org/3' + endpoint + (qs ? '?' + qs : '');
+    headers.Authorization = 'Bearer ' + token;
+  } else {
+    // API Key v3 -> ?api_key= in URL, senza Bearer
+    const sep = qs ? qs + '&' : '';
+    url = 'https://api.themoviedb.org/3' + endpoint + '?' + sep + 'api_key=' + token;
+  }
   try {
-    const r = await fetch(url, { headers: { Authorization: 'Bearer ' + token, accept: 'application/json' } });
+    const r = await fetch(url, { headers });
     const text = await r.text();
     res.status(r.status).setHeader('Content-Type', 'application/json').send(text);
   } catch (e) {
