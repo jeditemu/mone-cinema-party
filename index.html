@@ -47,8 +47,8 @@ header{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap
 .podium{display:flex;align-items:end;justify-content:center;gap:12px;margin:20px 0}.pod{width:120px;text-align:center;border-radius:16px 16px 0 0;padding:14px}
 input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#14141B;color:#fff;font-size:16px;width:100%;margin:6px 0}
 .player{display:flex;justify-content:space-between;background:#14141B;border:1px solid rgba(255,255,255,.07);padding:12px;border-radius:14px;margin:6px 0;color:#fff}
-.music-ctrl{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:8px 12px;border-radius:999px}
-.music-ctrl button{background:transparent;border:none;color:#fff;padding:6px 8px;cursor:pointer;font-weight:900;font-size:14px;white-space:nowrap}
+.music-ctrl{display:flex;align-items:center;gap:6px;background:transparent !important;border:none !important;padding:0 !important;border-radius:0 !important;flex-wrap:wrap;justify-content:center;max-width:100%}
+.music-ctrl button{background:transparent;border:none;color:#fff;padding:6px 8px;cursor:pointer;font-weight:900;font-size:13px;white-space:nowrap;flex-shrink:0}
 .music-ctrl input[type=range]{width:140px;accent-color:#C9A227;cursor:pointer;height:24px}
 @media(max-width:600px){
   body{padding:0}
@@ -106,8 +106,8 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
 </style>
 <style>#introOverlay{opacity:1 !important;display:flex !important}#introLogo{max-width:none !important;opacity:1 !important}#introSub{opacity:0;animation:subIn .5s ease 1s forwards !important}</style>
 <style>
-/* SLIDER CAMINO v7.2 - Pallino giallo, niente stecchetta rettangolare */
-#volSlider{ -webkit-appearance:none !important; appearance:none !important; width:100% !important; flex:1 !important; min-width:120px !important; height:26px !important; background:transparent !important; outline:none !important; margin:0 !important; padding:0 !important; box-sizing:border-box !important; cursor:pointer !important; --fill:40%; }
+/* SLIDER CAMINO v7.3 - Pallino giallo, niente stecchetta rettangolare */
+#volSlider{ -webkit-appearance:none !important; appearance:none !important; width:90px !important; flex:none !important; min-width:80px !important; height:26px !important; background:transparent !important; outline:none !important; margin:0 !important; padding:0 !important; box-sizing:border-box !important; cursor:pointer !important; --fill:40%; }
 #volSlider::-webkit-slider-runnable-track{ height:8px !important; border-radius:999px !important; background:linear-gradient(90deg,#FFD93D var(--fill), #3A3A3A var(--fill)) !important; border:none !important; }
 #volSlider::-webkit-slider-thumb{ -webkit-appearance:none !important; appearance:none !important; width:22px !important; height:22px !important; margin-top:-7px !important; border-radius:50% !important; background:radial-gradient(circle at 35% 35%, #FFF59D, #FFD93D 60%, #E6B800) !important; border:2px solid #111 !important; box-shadow:0 0 0 3px rgba(255,217,61,.25), 0 2px 10px rgba(0,0,0,.6) !important; cursor:grab !important; }
 #volSlider:active::-webkit-slider-thumb{ cursor:grabbing !important; transform:scale(1.15) !important; }
@@ -133,7 +133,7 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
 </style>
 
 <style>
-/* MOBILE v7.2 - 1 sola riga nav, niente scroll, tutto in 1 schermata */
+/* MOBILE v7.3 - 1 sola riga nav, niente scroll, tutto in 1 schermata */
 @media (max-width:600px){
   .nav{ flex-wrap:nowrap !important; gap:4px !important; padding:6px 6px !important; height:52px !important; }
   .nav button{ flex:1 1 0 !important; padding:7px 2px !important; font-size:11px !important; border-radius:10px !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; min-width:0 !important; }
@@ -162,7 +162,7 @@ setTimeout(skipIntro, 1800);
 
 
 
-<header><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center"><svg width="52" height="40" viewBox="0 0 180 140"><g><rect x="6" y="38" width="68" height="52" rx="10" fill="#111"/><circle cx="40" cy="64" r="16" fill="#C9A227"/><circle cx="40" cy="64" r="8" fill="#111"/></g><g><path d="M92 52 L162 52 L156 128 L98 128 Z" fill="#E62E2E"/><circle cx="128" cy="34" r="16" fill="#FFD93D"/></g></svg><div class="logo"><span>MONE's</span>&nbsp;CINEMA PARTY</div><span class="badge"><span class="live-dot"></span> ●</span><div class="music-ctrl"><button id="musicBtn" onclick="toggleMusic()">🔥 Camino: OFF</button><button class="ambient-btn" data-ambient="camino" onclick="setAmbient('camino')" style="background:#222;color:#fff;border:1px solid #444;padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer">🔥 Camino</button><button class="ambient-btn" data-ambient="pioggia" onclick="setAmbient('pioggia')" style="background:#222;color:#fff;border:1px solid #444;padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer">🌧️ Pioggia</button><button class="ambient-btn" data-ambient="foresta" onclick="setAmbient('foresta')" style="background:#222;color:#fff;border:1px solid #444;padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer">🌲 Foresta</button><span>🔈</span><input id="volSlider" type="range" min="0" max="100" value="40" style="--fill:40%"><span id="volLabel" style="font-size:13px;font-weight:900;min-width:38px">40%</span></div></div></header>
+<header><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center"><svg width="52" height="40" viewBox="0 0 180 140"><g><rect x="6" y="38" width="68" height="52" rx="10" fill="#111"/><circle cx="40" cy="64" r="16" fill="#C9A227"/><circle cx="40" cy="64" r="8" fill="#111"/></g><g><path d="M92 52 L162 52 L156 128 L98 128 Z" fill="#E62E2E"/><circle cx="128" cy="34" r="16" fill="#FFD93D"/></g></svg><div class="logo"><span>MONE's</span>&nbsp;CINEMA PARTY</div><span class="badge"><span class="live-dot"></span> ●</span><div class="music-ctrl"><button id="musicBtn" onclick="toggleMusic()">🔥 Camino: OFF</button><button class="ambient-btn" data-ambient="camino" onclick="setAmbient('camino')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🔥 Camino</button><button class="ambient-btn" data-ambient="pioggia" onclick="setAmbient('pioggia')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🌧️ Pioggia</button><button class="ambient-btn" data-ambient="foresta" onclick="setAmbient('foresta')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🌲 Foresta</button><span>🔈</span><input id="volSlider" type="range" min="0" max="100" value="40" style="--fill:40%"><span id="volLabel" style="font-size:13px;font-weight:900;min-width:38px">40%</span></div></div></header>
 <div style="text-align:center;font-size:10px;opacity:.5;margin:2px 0">v3.2 • <span style="color:#2ecc71">●</span></div><div class="wrap">
 <section id="s-home" class="screen active">
 <div class="hero"><div id="heroPosters"></div><div class="hero-overlay"></div><div class="hero-content"><div style="display:flex;justify-content:center"><svg width="170" height="132" viewBox="0 0 180 140" style="filter:drop-shadow(0 8px 0 rgba(0,0,0,.45))"><g><rect x="6" y="38" width="68" height="52" rx="10" fill="#111"/><rect x="6" y="38" width="68" height="52" rx="10" fill="none" stroke="#C9A227" stroke-width="3"/><circle cx="40" cy="64" r="16" fill="#C9A227"/><circle cx="40" cy="64" r="8" fill="#111"/><circle cx="40" cy="64" r="3" fill="#fff"/><rect x="74" y="48" width="18" height="14" rx="3" fill="#E62E2E"/><circle cx="22" cy="26" r="10" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="50" cy="24" r="10" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="22" cy="26" r="3" fill="#111"/><circle cx="50" cy="24" r="3" fill="#111"/><rect x="14" y="90" width="10" height="18" rx="4" fill="#C9A227"/><rect x="48" y="90" width="10" height="18" rx="4" fill="#C9A227"/></g><g><path d="M92 52 L162 52 L156 128 L98 128 Z" fill="#E62E2E"/><path d="M106 52 L116 52 L116 128 L106 128 Z" fill="#fff" opacity=".92"/><path d="M130 52 L140 52 L140 128 L130 128 Z" fill="#fff" opacity=".92"/><circle cx="108" cy="42" r="14" fill="#FFD93D"/><circle cx="128" cy="34" r="16" fill="#FFD93D"/><circle cx="148" cy="42" r="14" fill="#FFD93D"/><circle cx="118" cy="48" r="10" fill="#FFF7D6"/><circle cx="140" cy="48" r="10" fill="#FFF7D6"/><circle cx="128" cy="22" r="8" fill="#FFF7D6"/></g></svg></div><div style="font-size:12px;letter-spacing:4px;font-weight:900;color:#C9A227;text-align:center;margin-top:6px">CINEMA PARTY</div><h1><span>MONE's</span><br>CINEMA PARTY</h1><p>Il quiz cinematografico per tutta la sala! TV = tabellone • Telefono = joypad</p><button class="btn btn-yellow" onclick="show('s-crea')">▶️ GIOCA</button><button class="btn btn-pink" onclick="alert('1. Crea partita 2. Scansiona QR 3. Rispondi sul telefono e vinci!')">❓ COME SI GIOCA</button></div></div>
@@ -182,7 +182,7 @@ setTimeout(skipIntro, 1800);
 <p>Numero domande:</p><div id="qCount"><span class="pill sel" onclick="setPill('qCount',this,10)">10</span><span class="pill" onclick="setPill('qCount',this,15)">15</span><span class="pill" onclick="setPill('qCount',this,20)">20</span></div>
 <p>Difficoltà:</p><div id="diffGroup"><span class="pill sel" onclick="setDiff('facile',this)">Facile — 30s • +100 pt</span><span class="pill" onclick="setDiff('media',this)">Media — 20s • +250 pt</span><span class="pill" onclick="setDiff('difficile',this)">Difficile — 12s • +500 pt</span><span class="pill" onclick="setDiff('mista',this)">Mista</span></div><p id="diffDesc" style="background:#14141B;padding:12px;border-radius:12px;font-size:14px">Facile: 30 secondi, +100 punti.</p>
 <p>Tempo:</p><div id="timeGroup"><span class="pill" onclick="setTime(15,this)">15s</span><span class="pill" onclick="setTime(20,this)">20s</span><span class="pill sel" onclick="setTime(30,this)">30s</span></div>
-<p>Categorie:</p><div id="catGroup"><span class="pill sel" data-cat="locandina" onclick="toggleCat(this)">🎬 Locandine</span><span class="pill sel" data-cat="attori" onclick="toggleCat(this)">🎭 Attori</span><span class="pill sel" data-cat="registi" onclick="toggleCat(this)">🎥 Registi</span><span class="pill sel" data-cat="trama" onclick="toggleCat(this)">📖 Trama</span><span class="pill sel" data-cat="anno" onclick="toggleCat(this)">📅 Anno</span><span class="pill sel" data-cat="genere" onclick="toggleCat(this)">🏷️ Genere</span><span class="pill sel" data-cat="citazioni" onclick="toggleCat(this)">💬 Citazioni</span><span class="pill sel" data-cat="intruso" onclick="toggleCat(this)">🚫 L’Intruso</span><span class="pill sel" data-cat="primadopo" onclick="toggleCat(this)">⏱️ Prima o Dopo</span><span class="pill sel" data-cat="falso" onclick="toggleCat(this)">🕵️ Il Falso</span><span class="pill sel" data-cat="completa" onclick="toggleCat(this)">💬 Completa la Citazione</span><span class="pill sel" data-cat="collega" onclick="toggleCat(this)">🔗 Collega i Punti</span><span class="pill sel" data-cat="chisono" onclick="toggleCat(this)">❓ Chi Sono? 3 Indizi</span><span class="pill sel" data-cat="verofalso" onclick="toggleCat(this)">✅ Vero o Falso</span><span class="pill sel" data-cat="zoom" onclick="toggleCat(this)">🔍 Zoom Locandina</span><span class="pill sel" data-cat="doppio" onclick="toggleCat(this)">🎲 Il Doppio x2</span><span class="pill sel" data-cat="easter" onclick="toggleCat(this)">🥚 Easter Egg</span><span class="pill sel" data-cat="segreti" onclick="toggleCat(this)">🎬 Segreti di Scena</span><span class="pill sel" data-cat="frasi" onclick="toggleCat(this)">💬 Frasi Iconiche</span><span class="pill sel" data-cat="tech" onclick="toggleCat(this)">🎥 Tecnologia Cinema</span><span class="pill sel" data-cat="vita" onclick="toggleCat(this)">⭐ Vita da Star</span></div>
+<p>Categorie:</p><div id="catGroup"><span class="pill sel" data-cat="locandina" onclick="toggleCat(this)">🎬 Locandine</span><span class="pill sel" data-cat="attori" onclick="toggleCat(this)">🎭 Attori</span><span class="pill sel" data-cat="registi" onclick="toggleCat(this)">🎥 Registi</span><span class="pill sel" data-cat="trama" onclick="toggleCat(this)">📖 Trama</span><span class="pill sel" data-cat="anno" onclick="toggleCat(this)">📅 Anno</span><span class="pill sel" data-cat="genere" onclick="toggleCat(this)">🏷️ Genere</span><span class="pill sel" data-cat="citazioni" onclick="toggleCat(this)">💬 Citazioni</span><span class="pill sel" data-cat="intruso" onclick="toggleCat(this)">🚫 L’Intruso</span><span class="pill sel" data-cat="primadopo" onclick="toggleCat(this)">⏱️ Prima o Dopo</span><span class="pill sel" data-cat="falso" onclick="toggleCat(this)">🕵️ Il Falso</span><span class="pill sel" data-cat="completa" onclick="toggleCat(this)">💬 Completa la Citazione</span><span class="pill sel" data-cat="collega" onclick="toggleCat(this)">🔗 Collega i Punti</span><span class="pill sel" data-cat="chisono" onclick="toggleCat(this)">❓ Chi Sono? 3 Indizi</span><span class="pill sel" data-cat="verofalso" onclick="toggleCat(this)">✅ Vero o Falso</span><span class="pill sel" data-cat="zoom" onclick="toggleCat(this)">🔍 Zoom Locandina</span><span class="pill sel" data-cat="doppio" onclick="toggleCat(this)">🎲 Il Doppio x2</span><span class="pill sel" data-cat="easter" onclick="toggleCat(this)">🥚 Easter Egg</span><span class="pill sel" data-cat="segreti" onclick="toggleCat(this)">🎬 Segreti di Scena</span><span class="pill sel" data-cat="frasi" onclick="toggleCat(this)">💬 Frasi Iconiche</span><span class="pill sel" data-cat="tech" onclick="toggleCat(this)">🎥 Tecnologia Cinema</span><span class="pill sel" data-cat="vita" onclick="toggleCat(this)">⭐ Vita da Star</span><span class="pill sel" data-cat="anime" onclick="toggleCat(this)">🍥 Anime</span></div>
 <p>📅 Decade:</p><div id="decadeGroup"><span class="pill sel" data-decade="all" onclick="setDecade('all',this)">🌍 Tutte</span><span class="pill" data-decade="pre80" onclick="setDecade('pre80',this)">🎞️ Classici &lt;80</span><span class="pill" data-decade="80" onclick="setDecade('80',this)">🕺 Anni 80</span><span class="pill" data-decade="90" onclick="setDecade('90',this)">📼 Anni 90</span><span class="pill" data-decade="2000" onclick="setDecade('2000',this)">💿 Anni 2000</span><span class="pill" data-decade="2010" onclick="setDecade('2010',this)">📱 Anni 2010</span><span class="pill" data-decade="2020" onclick="setDecade('2020',this)">🔥 Anni 2020</span><span class="pill" data-decade="mista" onclick="setDecade('mista',this)">🎲 Mista</span></div><p id="decadeDesc" style="background:#14141B;padding:12px;border-radius:12px;font-size:14px">Tutte le epoche.</p>
 <p>Modalità:</p><div id="modeGroup"><span class="pill sel" onclick="setMode('classica',this)">🎬 Classica</span><span class="pill" onclick="setMode('blitz',this)">⚡ Blitz</span><span class="pill" onclick="setMode('sopravvivenza',this)">💀 Sopravvivenza</span><span class="pill" onclick="setMode('squadre',this)">👥 Squadre</span></div>
 </div>
@@ -237,7 +237,7 @@ function getDecadeRange(dec){
 function getDecadeOfMovie(m){ const y=parseInt(m.year||'0'); if(y<1980) return 'pre80'; if(y<1990) return '80'; if(y<2000) return '90'; if(y<2010) return '2000'; if(y<2020) return '2010'; return '2020'; }
 let currentPlayerIdx=0;
 let streak=0
-let difficulty='facile', tempoScelto=30, activeCats=new Set(['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','doppio','easter','segreti','frasi','tech','vita']);
+let difficulty='facile', tempoScelto=30, activeCats=new Set(['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','doppio','easter','segreti','frasi','tech','vita','anime']);
 let movies=[], domande=[], qi=0, players=[], scelta=-1, timerInt, tempo=20, numQ=10; let allPlayClaimedIdx=null, allPlayTried=[]; let duelMode=false, duelDone=false, duelWinner=null, duelQuestion=null;
 function setPreset(name, el){ document.getElementById('advancedBox').style.display='none';
   document.querySelectorAll('.preset-card').forEach(c=>c.style.outline='none');
@@ -255,10 +255,10 @@ function show(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classLis
 function setPill(id,el,val){document.querySelectorAll('#'+id+' .pill').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');numQ=val;}
 // ===== CAMINO ACCESO - sfrigola continuo, mai in loop corto =====
 let audioCtx=null, musicOn=false, musicTimer=null, musicVolume=0.40, fireNodes=[];
-function setMusicVolume(v){ musicVolume=v/100; const l=document.getElementById('volLabel'); if(l) l.textContent=v+'%'; const s=document.getElementById('volSlider'); if(s){ if(s.value!=v) s.value=v; s.style.setProperty('--fill', v+'%'); } if(audioCtx && fireNodes.length){ fireNodes.forEach(n=>{ try{ if(n.gain) n.gain.gain.value = (n.base||0.1)*musicVolume*2; }catch(e){} }); } }
+function setMusicVolume(v){ musicVolume=Math.max(0,Math.min(100,Number(v)))/100; const pct=Math.round(musicVolume*100); const l=document.getElementById('volLabel'); if(l) l.textContent=pct+'%'; const s=document.getElementById('volSlider'); if(s){ if(Number(s.value)!==pct) s.value=pct; s.style.setProperty('--fill', pct+'%'); } try{ if(typeof localStorage!=='undefined') localStorage.setItem('mone_volume', String(pct)); }catch(e){} if(audioCtx && typeof fireNodes!=='undefined' && fireNodes.length){ fireNodes.forEach(n=>{ try{ if(n.gain) n.gain.gain.value = (n.base||0.012)*musicVolume*2; }catch(e){} }); } if(typeof ambientMP3Audio!=='undefined' && ambientMP3Audio){ try{ ambientMP3Audio.volume=musicVolume; }catch(e){} } if(typeof currentAudio!=='undefined' && currentAudio){ try{ currentAudio.volume=musicVolume; }catch(e){} } }
 let ambientType='camino';
 
-// AMBIENTI MP3 v7.2 - Se carichi MP3 su GitHub, li usa. Altrimenti usa il suono generato (camino/pioggia/foresta) come prima.
+// AMBIENTI MP3 v7.3 - Se carichi MP3 su GitHub, li usa. Altrimenti usa il suono generato (camino/pioggia/foresta) come prima.
 // COME CARICARE: su GitHub, nel repo, crea cartella 'sounds' e carica 3 file: camino.mp3, pioggia.mp3, foresta.mp3 (o .wav/.ogg)
 // Su Vercel saranno su: https://TUO-SITO.vercel.app/sounds/camino.mp3 ecc. Il gioco li prova in automatico.
 const AMBIENT_MP3={ camino:'sounds/camino.mp3', pioggia:'sounds/pioggia.mp3', foresta:'sounds/foresta.mp3' };
@@ -269,7 +269,7 @@ function tryPlayMP3(type, onFail){
   const url=AMBIENT_MP3[type];
   if(!url){ onFail(); return; }
   const a=new Audio(url);
-  a.loop=true; a.volume=(typeof musicVolume!=='undefined'?musicVolume:0.4);
+  a.loop=true; a.volume=(typeof musicVolume!=='undefined'?musicVolume:0.4); a.addEventListener('playing', ()=>{ try{ a.volume=musicVolume; }catch(e){} });
   a.play().then(()=>{ ambientMP3Audio=a; const btn=document.getElementById('musicBtn'); if(btn) btn.textContent=(type==='camino'?'🔥 Camino: ON (MP3)':type==='pioggia'?'🌧️ Pioggia: ON (MP3)':'🌲 Foresta: ON (MP3)'); }).catch(()=>{ ambientMP3Audio=null; onFail(); });
   a.onerror=()=>{ ambientMP3Audio=null; onFail(); };
   setTimeout(()=>{ if(!ambientMP3Audio && a.paused){ onFail(); } }, 2500);
@@ -279,7 +279,7 @@ function setAmbient(type){
   ambientType=type;
   document.querySelectorAll('.ambient-btn').forEach(b=>{
     const isActive=b.dataset.ambient===type;
-    b.style.background=isActive?'#FFD93D':'#222';
+    b.style.background='transparent';
     b.style.color=isActive?'#000':'#fff';
     b.style.border=isActive?'2px solid #FFD93D':'1px solid #444';
   });
@@ -363,8 +363,8 @@ function startForest(){
 }
 function startMusic(){
   try{
-    if(ambientType==='pioggia'){ startRain(); document.querySelectorAll('.ambient-btn').forEach(b=>{ const a=b.dataset.ambient==='pioggia'&&musicOn; b.style.background=a?'#FFD93D':'#222'; b.style.color=a?'#000':'#fff'; }); return; }
-    if(ambientType==='foresta'){ startForest(); document.querySelectorAll('.ambient-btn').forEach(b=>{ const a=b.dataset.ambient==='foresta'&&musicOn; b.style.background=a?'#FFD93D':'#222'; b.style.color=a?'#000':'#fff'; }); return; }
+    if(ambientType==='pioggia'){ startRain(); document.querySelectorAll('.ambient-btn').forEach(b=>{ const a=b.dataset.ambient==='pioggia'&&musicOn; b.style.background='transparent'; b.style.color=a?'#000':'#fff'; }); return; }
+    if(ambientType==='foresta'){ startForest(); document.querySelectorAll('.ambient-btn').forEach(b=>{ const a=b.dataset.ambient==='foresta'&&musicOn; b.style.background='transparent'; b.style.color=a?'#000':'#fff'; }); return; }
     if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
     audioCtx.resume();
     musicOn=true;
@@ -443,7 +443,7 @@ function playNoteSoft(freqMidi, when, dur, type, vol){ const freq=440*Math.pow(2
 function playDing(){ if(!audioCtx||!musicOn) return; try{ const t0=audioCtx.currentTime; const buf=makeNoiseBuffer(audioCtx,0.1); const s=audioCtx.createBufferSource(); s.buffer=buf; const hp=audioCtx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=2000; const g=audioCtx.createGain(); g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.12*musicVolume,t0+0.005); g.gain.exponentialRampToValueAtTime(0.0001,t0+0.08); s.connect(hp); hp.connect(g); g.connect(audioCtx.destination); s.start(t0); s.stop(t0+0.1); }catch(e){} }
 function initMusicControls(){ const s=document.getElementById('volSlider'); if(s){ s.style.setProperty('--fill', s.value+'%'); s.addEventListener('input',function(){ setMusicVolume(this.value); }); s.addEventListener('change',function(){ setMusicVolume(this.value); }); } }
 // ===== TMDB =====
-async function tmdb(path, extra){ let lang='it-IT'; let ex=extra||''; if(ex.includes('language=')){ const mm=ex.match(/language=([^&]+)/); if(mm) lang=mm[1]; ex=ex.replace(/language=[^&]+&?/,''); } const full = path + '?language='+lang + (ex?'&'+ex:''); const url='/api/tmdb?endpoint='+encodeURIComponent(full); const r=await fetch(url); const text=await r.text(); let data; try{ data=JSON.parse(text); }catch(e){ throw new Error('API non-JSON'); } if(!r.ok) throw new Error('API '+r.status); return data; }
+async function tmdb(path, extra){ let lang='it-IT'; let ex=extra||''; if(ex.includes('language=')){ const mm=ex.match(/language=([^&]+)/); if(mm) lang=mm[1]; ex=ex.replace(/language=[^&]+&?/,''); } const full = path + '?language='+lang + (ex?'&'+ex:''); const url='/api/tmdb?endpoint='+encodeURIComponent(full); const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(), 8000); try{ const r=await fetch(url,{signal:ctrl.signal}); clearTimeout(to); const text=await r.text(); let data; try{ data=JSON.parse(text); }catch(e){ throw new Error('API non-JSON'); } if(!r.ok) throw new Error('API '+r.status); return data; }catch(e){ clearTimeout(to); throw e; } }
 async function caricaFresco(){
   // Carica pool FRESCO: pagine random, generi random, voti random - MAI sempre popular page 1
   const genreMap={28:'Azione',12:'Avventura',16:'Animazione',35:'Commedia',80:'Crime',99:'Documentario',18:'Dramma',10751:'Famiglia',14:'Fantasy',36:'Storia',27:'Horror',10402:'Musica',9648:'Mistero',10749:'Romantico',878:'Fantascienza',10770:'TV',53:'Thriller',10752:'Guerra',37:'Western'};
@@ -466,7 +466,7 @@ async function caricaFresco(){
     for(const m of all){ if(!seen.has(m.id) && m.title && m.poster_path){ seen.add(m.id); fresh.push(mapMovie(m)); } }
     if(fresh.length>=10){
       movies=fresh.sort(()=>Math.random()-0.5);
-      for(let i=0;i<Math.min(25,movies.length);i++){ try{ const cd=await tmdb('/movie/'+movies[i].id+'/credits',''); if(cd.crew){ const dir=cd.crew.find(c=>c.job==='Director'); if(dir && dir.name && !/NOME|UNKNOWN/i.test(dir.name)) movies[i].director=dir.name; } if(cd.cast) movies[i].cast=cd.cast.filter(c=>c.name && !/NOME ATTORE|UNKNOWN/i.test(c.name)).slice(0,5).map(c=>c.name); }catch(e){} }
+      await Promise.allSettled(movies.slice(0,8).map(async (mm)=>{ try{ const cd=await tmdb('/movie/'+mm.id+'/credits',''); if(cd.crew){ const dir=cd.crew.find(c=>c.job==='Director'); if(dir && dir.name && !/NOME|UNKNOWN/i.test(dir.name)) mm.director=dir.name; } if(cd.cast) mm.cast=cd.cast.filter(c=>c.name && !/NOME ATTORE|UNKNOWN/i.test(c.name)).slice(0,5).map(c=>c.name); }catch(e){} }));
       document.getElementById('filmCount').textContent='('+movies.length+' • fresco)'; renderMovies();
       return;
     }
@@ -549,7 +549,7 @@ function renderMovies(){ renderHeroPosters(); document.getElementById('movieGrid
 function shuffle(a){ const arr=[...a]; for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
 function isValidName(n){ return n && typeof n==='string' && n.trim().length>1 && !/NOME|ATTORE|REGISTA|UNKNOWN|TBD|N\/A/i.test(n); }
 function makeQ(cat,q,img,correctAns,wrongs,exp,force2=false){
-  // FIX v7.2: se force2=true (Vero/Falso, 2 risposte secche) -> lascia SOLO 2 opzioni, mai 4. Se no, 4 opzioni.
+  // FIX v7.3: se force2=true (Vero/Falso, 2 risposte secche) -> lascia SOLO 2 opzioni, mai 4. Se no, 4 opzioni.
   let w=[...(wrongs||[])].filter(x=>x && x!==correctAns);
   w=[...new Set(w)];
   if(force2 || w.length===1){
@@ -638,7 +638,7 @@ const VEROFALSO=[
 
 
 
-// CLIP ROUND v7.2 - Scene It? style - Trailer ufficiale + 5 domande verificate dai fotogrammi
+// CLIP ROUND v7.3 - Scene It? style - Trailer ufficiale + 5 domande verificate dai fotogrammi
 const CLIP_ROUNDS=[
  {id:'pulp', title:'Pulp Fiction', trailerId:'tGpTpVyI_OQ', trailerName:'Pulp Fiction | Official Trailer (HD) - MIRAMAX', desc:'Guarda il trailer (30-40s), poi 5 domande senza rivederlo. Occhio ai dettagli!',
   qs:[
@@ -715,7 +715,7 @@ function answerClipQuestion(i, chosen){
 }
 
 
-// AUDIO ROUND v7.2 - 100 domande: 70 colonne sonore (preview iTunes 30s, legale) + 30 dialoghi (voce TTS, legale)
+// AUDIO ROUND v7.3 - 100 domande: 70 colonne sonore (preview iTunes 30s, legale) + 30 dialoghi (voce TTS, legale)
 const AUDIO_ROUND=[
  // 70 COLONNE SONORE - audioTerm = ricerca su iTunes per preview
  {type:'soundtrack', search:'John Williams Star Wars Main Theme', q:'Di che film è questa colonna sonora?', a:'Star Wars', w:['Jurassic Park','Indiana Jones','Harry Potter'], film:'Star Wars', exp:'Star Wars Main Theme di John Williams.'},
@@ -1169,7 +1169,7 @@ const TECH_CINEMA=[
 {q:'Cosa fa il direttore della fotografia?',a:'Decide luci, inquadrature e look del film',w:['Sceglie i costumi','Scrive la sceneggiatura','Fa il montaggio'],film:'Blade Runner 2049',exp:'Il DoP decide luci e inquadrature, è il look del film.'}
 ];
 
-// --- LOBBY + AVATAR PIXEL ART 8-BIT v7.2 - 18 personaggi, più grandi (64px) e riconoscibili ---
+// --- LOBBY + AVATAR PIXEL ART 8-BIT v7.3 - 18 personaggi, più grandi (64px) e riconoscibili ---
 const AVATARS=[
  {name:'Alien', emoji:'👽', colors:{K:'#111',G:'#39FF14',W:'#fff'}, map:['....GGGG....','...GGGGGG...','..GGGGGGGG..','..GWWGGWWG..','..GWKGGKWG..','...GGGGGG...','....GGGG....','...GGGGGG...','..GG..GG...','..GG..GG...','............','............']},
  {name:'Indiana Jones', emoji:'🤠', colors:{K:'#111',N:'#8B4513',W:'#fff',S:'#C9A227'}, map:['....NNNN....','...NNNNNN...','..NNNNNNNN..','..WWWWWWWW..','..KWWWWWWK..','...SSSSSS...','....SSSS....','...SSSSSS...','..S.SS.S...','..SSSSSSSS..','............','............']},
@@ -1222,24 +1222,120 @@ function renderPlayers(){
   const fp3p=document.getElementById('fp3p'); if(fp3p) fp3p.textContent=(sorted[2]?sorted[2].p:0)+' pt';
   const mb=document.getElementById('miniBoard'); if(mb) mb.innerHTML=players.map(p=>'<div class="player" style="display:flex;align-items:center;gap:8px">'+avatarPixelHTML(p.avatar,36)+'<b>'+p.n+'</b><b>'+p.p+' pt</b></div>').join('');
 }
-function nuovaPartita(){ duelMode=false; duelDone=false; duelWinner=null; allPlayClaimedIdx=null; currentPlayerIdx=0; players=[]; domande=[]; qi=0; if(typeof _citazioniUsate!=='undefined') _citazioniUsate.clear(); renderPlayers(); show('s-crea'); }
+function nuovaPartita(){ duelMode=false; duelDone=false; duelWinner=null; allPlayClaimedIdx=null; currentPlayerIdx=0; players=[]; domande=[]; qi=0; if(typeof _citazioniUsate!=='undefined') _citazioniUsate.clear(); if(typeof _animeUsate!=='undefined') _animeUsate.clear(); renderPlayers(); show('s-crea'); }
 async function inizia(){
   currentPlayerIdx=0;
   if(!players.length){ alert('Aggiungi almeno 1 giocatore prima di iniziare!'); show('s-lobby'); return; }
   players.forEach(p=>{ if(!p.avatar){ const used=players.map(x=>x.avatar?.name); const avail=AVATARS.filter(a=>!used.includes(a.name)); p.avatar=avail.length?avail[Math.floor(Math.random()*avail.length)]:AVATARS[Math.floor(Math.random()*AVATARS.length)]; } });
-  if(typeof _citazioniUsate!=='undefined') _citazioniUsate.clear();
+  if(typeof _citazioniUsate!=='undefined') _citazioniUsate.clear(); if(typeof _animeUsate!=='undefined') _animeUsate.clear();
   if(!domande.length) await generaDomande();
   qi=0; mostraDomanda(); show('s-gioco');
 }
 
+
+// FALLBACK OFFLINE v7.3 - Se TMDB non risponde, il gioco NON si blocca: usa 30 film famosi già pronti
+const OFFLINE_MOVIES=[
+ {id:9001,title:'Il Padrino',year:'1972',vote:9.2,poster:'',overview:'Un boss mafioso cede il potere al figlio.',genres:['Crime','Dramma'],director:'Francis Ford Coppola',cast:['Marlon Brando','Al Pacino']},
+ {id:9002,title:'Pulp Fiction',year:'1994',vote:8.9,poster:'',overview:'Storie intrecciate di killer, boxe e rapine.',genres:['Crime','Dramma'],director:'Quentin Tarantino',cast:['John Travolta','Samuel L. Jackson']},
+ {id:9003,title:'Il Re Leone',year:'1994',vote:8.5,poster:'',overview:'Simba deve diventare re della savana.',genres:['Animazione','Avventura'],director:'Roger Allers',cast:['Matthew Broderick']},
+ {id:9004,title:'Titanic',year:'1997',vote:8.4,poster:'',overview:'Amore su una nave destinata ad affondare.',genres:['Romantico','Dramma'],director:'James Cameron',cast:['Leonardo DiCaprio','Kate Winslet']},
+ {id:9005,title:'Harry Potter e la Pietra Filosofale',year:'2001',vote:8.2,poster:'',overview:'Un ragazzo scopre di essere un mago.',genres:['Fantasy','Avventura'],director:'Chris Columbus',cast:['Daniel Radcliffe','Emma Watson']},
+ {id:9006,title:'Il Signore degli Anelli',year:'2001',vote:8.8,poster:'',overview:'Un hobbit deve distruggere un anello malvagio.',genres:['Fantasy','Avventura'],director:'Peter Jackson',cast:['Elijah Wood','Ian McKellen']},
+ {id:9007,title:'Forrest Gump',year:'1994',vote:8.8,poster:'',overview:'La vita straordinaria di un uomo semplice.',genres:['Dramma','Romantico'],director:'Robert Zemeckis',cast:['Tom Hanks']},
+ {id:9008,title:'Inception',year:'2010',vote:8.4,poster:'',overview:'Ladri che entrano nei sogni.',genres:['Fantascienza','Azione'],director:'Christopher Nolan',cast:['Leonardo DiCaprio']},
+ {id:9009,title:'Interstellar',year:'2014',vote:8.6,poster:'',overview:'Viaggio nello spazio per salvare l’umanità.',genres:['Fantascienza','Dramma'],director:'Christopher Nolan',cast:['Matthew McConaughey']},
+ {id:9010,title:'Shrek',year:'2001',vote:8.2,poster:'',overview:'Un orco deve salvare una principessa.',genres:['Animazione','Commedia'],director:'Andrew Adamson',cast:['Mike Myers','Eddie Murphy']},
+ {id:9011,title:'Toy Story',year:'1995',vote:8.3,poster:'',overview:'I giocattoli prendono vita quando non guardi.',genres:['Animazione','Commedia'],director:'John Lasseter',cast:['Tom Hanks','Tim Allen']},
+ {id:9012,title:'Star Wars',year:'1977',vote:8.6,poster:'',overview:'Ribelli contro l’Impero nello spazio.',genres:['Fantascienza','Avventura'],director:'George Lucas',cast:['Mark Hamill','Harrison Ford']},
+ {id:9013,title:'Jurassic Park',year:'1993',vote:8.1,poster:'',overview:'Dinosauri riportati in vita in un parco.',genres:['Avventura','Fantascienza'],director:'Steven Spielberg',cast:['Sam Neill','Laura Dern']},
+ {id:9014,title:'Ritorno al Futuro',year:'1985',vote:8.5,poster:'',overview:'Un ragazzo viaggia nel tempo con una DeLorean.',genres:['Fantascienza','Commedia'],director:'Robert Zemeckis',cast:['Michael J. Fox','Christopher Lloyd']},
+ {id:9015,title:'Il Gladiatore',year:'2000',vote:8.5,poster:'',overview:'Un generale diventa gladiatore a Roma.',genres:['Azione','Dramma'],director:'Ridley Scott',cast:['Russell Crowe']},
+ {id:9016,title:'La vita è bella',year:'1997',vote:8.6,poster:'',overview:'Un padre protegge il figlio con la fantasia.',genres:['Dramma','Commedia'],director:'Roberto Benigni',cast:['Roberto Benigni']},
+ {id:9017,title:'Avatar',year:'2009',vote:7.8,poster:'',overview:'Un marine su un pianeta alieno.',genres:['Fantascienza','Avventura'],director:'James Cameron',cast:['Sam Worthington','Zoe Saldana']},
+ {id:9018,title:'Joker',year:'2019',vote:8.2,poster:'',overview:'La nascita di Joker a Gotham.',genres:['Crime','Dramma'],director:'Todd Phillips',cast:['Joaquin Phoenix']},
+ {id:9019,title:'Dune',year:'2021',vote:8.0,poster:'',overview:'Paul Atreides su un pianeta deserto.',genres:['Fantascienza','Avventura'],director:'Denis Villeneuve',cast:['Timothée Chalamet']},
+ {id:9020,title:'Coco',year:'2017',vote:8.4,poster:'',overview:'Un bambino nel mondo dei morti messicano.',genres:['Animazione','Fantasy'],director:'Lee Unkrich',cast:['Anthony Gonzalez']},
+ {id:9021,title:'Soul',year:'2020',vote:8.0,poster:'',overview:'Un musicista tra vita e aldilà.',genres:['Animazione','Fantasy'],director:'Pete Docter',cast:['Jamie Foxx']},
+ {id:9022,title:'La La Land',year:'2016',vote:8.0,poster:'',overview:'Amore e jazz a Los Angeles.',genres:['Romantico','Musica'],director:'Damien Chazelle',cast:['Ryan Gosling','Emma Stone']},
+ {id:9023,title:'Il Cavaliere Oscuro',year:'2008',vote:9.0,poster:'',overview:'Batman contro Joker a Gotham.',genres:['Azione','Crime'],director:'Christopher Nolan',cast:['Christian Bale','Heath Ledger']},
+ {id:9024,title:'Avengers: Endgame',year:'2019',vote:8.4,poster:'',overview:'Gli Avengers contro Thanos.',genres:['Azione','Fantascienza'],director:'Anthony Russo',cast:['Robert Downey Jr.','Chris Evans']},
+ {id:9025,title:'Spider-Man: No Way Home',year:'2021',vote:8.2,poster:'',overview:'Peter Parker e i multiversi.',genres:['Azione','Fantascienza'],director:'Jon Watts',cast:['Tom Holland']},
+ {id:9026,title:'Ghostbusters',year:'1984',vote:7.8,poster:'',overview:'Acchiappafantasmi a New York.',genres:['Commedia','Fantasy'],director:'Ivan Reitman',cast:['Bill Murray']},
+ {id:9027,title:'E.T.',year:'1982',vote:7.9,poster:'',overview:'Un alieno e un bambino diventano amici.',genres:['Fantascienza','Avventura'],director:'Steven Spielberg',cast:['Henry Thomas']},
+ {id:9028,title:'Grease',year:'1978',vote:7.6,poster:'',overview:'Amore e musica al liceo negli anni 50.',genres:['Musica','Romantico'],director:'Randal Kleiser',cast:['John Travolta','Olivia Newton-John']},
+ {id:9029,title:'Rocky',year:'1976',vote:8.1,poster:'',overview:'Un pugile sfavorito sfida il campione.',genres:['Dramma','Sport'],director:'John G. Avildsen',cast:['Sylvester Stallone']},
+ {id:9030,title:'Top Gun',year:'1986',vote:7.9,poster:'',overview:'Piloti di caccia d’élite.',genres:['Azione','Dramma'],director:'Tony Scott',cast:['Tom Cruise']},
+];
+function useOfflineMovies(){
+  movies=[...OFFLINE_MOVIES].sort(()=>Math.random()-0.5);
+  const fc=document.getElementById('filmCount'); if(fc) fc.textContent='('+movies.length+' • offline - TMDB non risponde, ma si gioca lo stesso)';
+  try{ renderMovies(); }catch(e){}
+}
+
+
+// ANIME v7.3 - 40 domande sugli anime più famosi, con poster = icona (mai locandina sbagliata)
+const ANIME_Q=[
+ {q:'Chi è il protagonista di "Naruto"?',a:'Naruto Uzumaki',w:['Sasuke Uchiha','Sakura Haruno','Kakashi Hatake'],exp:'Naruto Uzumaki, il ninja che vuole diventare Hokage.',film:'Naruto'},
+ {q:'In "One Piece", chi è il capitano dei Mugiwara?',a:'Monkey D. Rufy',w:['Roronoa Zoro','Sanji','Nami'],exp:'Monkey D. Rufy, vuole diventare Re dei Pirati.',film:'One Piece'},
+ {q:'In "One Piece", cosa cerca Rufy?',a:'Il One Piece, il tesoro di Gol D. Roger',w:['La Mera Mera no Mi','Il Poneglyph','La nave Sunny'],exp:'Il One Piece, il tesoro del Re dei Pirati.',film:'One Piece'},
+ {q:'Chi è il protagonista di "Dragon Ball"?',a:'Goku',w:['Vegeta','Gohan','Piccolo'],exp:'Goku, il Saiyan cresciuto sulla Terra.',film:'Dragon Ball'},
+ {q:'In "Dragon Ball", quante Sfere del Drago servono per evocare Shenron?',a:'7',w:['5','6','9'],exp:'7 Sfere del Drago.',film:'Dragon Ball'},
+ {q:'Chi è il rivale eterno di Goku?',a:'Vegeta',w:['Freezer','Cell','Majin Bu'],exp:'Vegeta, il Principe dei Saiyan.',film:'Dragon Ball'},
+ {q:'In "Attack on Titan", chi è il protagonista?',a:'Eren Yeager',w:['Mikasa Ackerman','Armin Arlert','Levi Ackerman'],exp:'Eren Yeager, vuole sterminare i giganti.',film:'Attack on Titan'},
+ {q:'In "Attack on Titan", cosa sono i giganti che mangiano gli umani?',a:'I Giganti',w:['I Titani di Marley','I Colossi','I Demoni'],exp:'I Giganti, i Titani.',film:'Attack on Titan'},
+ {q:'Chi è il protagonista di "Death Note"?',a:'Light Yagami',w:['L','Ryuk','Near'],exp:'Light Yagami, trova il Death Note.',film:'Death Note'},
+ {q:'In "Death Note", cosa succede se scrivi un nome sul quaderno?',a:'Quella persona muore',w:['Quella persona diventa invisibile','Quella persona ti obbedisce','Quella persona si addormenta'],exp:'Muore. Light lo usa per uccidere i criminali.',film:'Death Note'},
+ {q:'Chi è il protagonista di "My Hero Academia"?',a:'Izuku Midoriya (Deku)',w:['Katsuki Bakugo','Shoto Todoroki','All Might'],exp:'Izuku Midoriya, detto Deku.',film:'My Hero Academia'},
+ {q:'In "My Hero Academia", come si chiamano i superpoteri?',a:'Quirk',w:['Chakra','Nen','Haki'],exp:'Quirk.',film:'My Hero Academia'},
+ {q:'Chi è il protagonista di "Demon Slayer"?',a:'Tanjiro Kamado',w:['Zenitsu Agatsuma','Inosuke Hashibira','Nezuko Kamado'],exp:'Tanjiro Kamado, cacciatore di demoni.',film:'Demon Slayer'},
+ {q:'In "Demon Slayer", chi è la sorella di Tanjiro diventata demone?',a:'Nezuko',w:['Kanao','Mitsuri','Shinobu'],exp:'Nezuko Kamado.',film:'Demon Slayer'},
+ {q:'Chi è il protagonista di "Jujutsu Kaisen"?',a:'Yuji Itadori',w:['Megumi Fushiguro','Nobara Kugisaki','Satoru Gojo'],exp:'Yuji Itadori, mangia il dito di Sukuna.',film:'Jujutsu Kaisen'},
+ {q:'In "Jujutsu Kaisen", chi è il re delle maledizioni dentro Yuji?',a:'Ryomen Sukuna',w:['Mahito','Kenjaku','Toji'],exp:'Sukuna.',film:'Jujutsu Kaisen'},
+ {q:'Chi è il protagonista di "Fullmetal Alchemist"?',a:'Edward Elric',w:['Alphonse Elric','Roy Mustang','Winry Rockbell'],exp:'Edward Elric, l’Alchimista d’Acciaio.',film:'Fullmetal Alchemist'},
+ {q:'In "Fullmetal Alchemist", cosa hanno perso Edward e Alphonse?',a:'Edward un braccio e una gamba, Alphonse tutto il corpo',w:['Edward la vista, Alphonse la voce','Edward la memoria, Alphonse la vita','Niente, sono intatti'],exp:'Edward perde braccio e gamba, Alphonse perde tutto il corpo e finisce in un’armatura.',film:'Fullmetal Alchemist'},
+ {q:'Chi è il protagonista di "Hunter x Hunter"?',a:'Gon Freecss',w:['Killua Zoldyck','Kurapika','Leorio'],exp:'Gon Freecss, vuole diventare Hunter come suo padre.',film:'Hunter x Hunter'},
+ {q:'In "Hunter x Hunter", come si chiama l’energia usata dai cacciatori?',a:'Nen',w:['Chakra','Haki','Quirk'],exp:'Nen.',film:'Hunter x Hunter'},
+ {q:'Chi è il protagonista di "One Punch Man"?',a:'Saitama',w:['Genos','Garou','King'],exp:'Saitama, sconfigge tutti con un pugno solo.',film:'One Punch Man'},
+ {q:'In "One Punch Man", quanti pugni servono a Saitama per vincere?',a:'1',w:['2','3','10'],exp:'1 pugno. Per questo è annoiato.',film:'One Punch Man'},
+ {q:'Chi è il protagonista di "Bleach"?',a:'Ichigo Kurosaki',w:['Rukia Kuchiki','Renji Abarai','Byakuya Kuchiki'],exp:'Ichigo Kurosaki, diventa Shinigami.',film:'Bleach'},
+ {q:'In "Bleach", cosa diventa Ichigo?',a:'Shinigami',w:['Hollow','Quincy','Arrancar'],exp:'Shinigami, dio della morte.',film:'Bleach'},
+ {q:'Chi è il protagonista di "Cowboy Bebop"?',a:'Spike Spiegel',w:['Jet Black','Faye Valentine','Ed'],exp:'Spike Spiegel, cacciatore di taglie nello spazio.',film:'Cowboy Bebop'},
+ {q:'In "Cowboy Bebop", come si chiama la nave di Spike?',a:'Bebop',w:['Nostromo','Enterprise','Millennium Falcon'],exp:'Bebop.',film:'Cowboy Bebop'},
+ {q:'Chi è il protagonista di "Neon Genesis Evangelion"?',a:'Shinji Ikari',w:['Rei Ayanami','Asuka Langley','Misato Katsuragi'],exp:'Shinji Ikari, pilota l’Eva-01.',film:'Neon Genesis Evangelion'},
+ {q:'In "Evangelion", cosa pilotano i ragazzi?',a:'Gli Eva, robot giganti',w:['I Gundam','I Zoid','I Megazord'],exp:'Gli Evangelion, robot biomeccanici.',film:'Neon Genesis Evangelion'},
+ {q:'Chi è il protagonista di "Pokémon"?',a:'Ash Ketchum',w:['Brock','Misty','Gary Oak'],exp:'Ash Ketchum, vuole diventare Maestro Pokémon.',film:'Pokémon'},
+ {q:'In "Pokémon", qual è il Pokémon più famoso, giallo e con le guance rosse?',a:'Pikachu',w:['Charmander','Bulbasaur','Squirtle'],exp:'Pikachu.',film:'Pokémon'},
+ {q:'Chi è il protagonista di "Detective Conan"?',a:'Conan Edogawa (Shinichi Kudo)',w:['Ran Mori','Kogoro Mori','Ai Haibara'],exp:'Shinichi Kudo rimpicciolito, diventato Conan.',film:'Detective Conan'},
+ {q:'In "Detective Conan", perché Shinichi diventa piccolo?',a:'Viene avvelenato con l’APTX 4869',w:['Viene colpito da un raggio','Nasce così','Si trasforma per magia'],exp:'Viene avvelenato con l’APTX 4869 e ringiovanisce.',film:'Detective Conan'},
+ {q:'Chi è il protagonista di "Sailor Moon"?',a:'Usagi Tsukino',w:['Ami Mizuno','Rei Hino','Makoto Kino'],exp:'Usagi Tsukino, Sailor Moon.',film:'Sailor Moon'},
+ {q:'In "Sailor Moon", qual è la frase famosa di Usagi?',a:'Nel nome della Luna, ti punirò!',w:['Moon Prism Power!','Luna, aiutami!','Sailor Moon, a me!'],exp:'Nel nome della Luna, ti punirò!',film:'Sailor Moon'},
+ {q:'Chi è il protagonista di "Lupin III"?',a:'Arsenio Lupin III',w:['Jigen','Goemon','Zenigata'],exp:'Lupin III, il ladro gentiluomo.',film:'Lupin III'},
+ {q:'In "Lupin III", chi è l’ispettore che insegue sempre Lupin?',a:'Ispettore Zenigata',w:['Ispettore Gadget','Ispettore Clouseau','Ispettore Maigret'],exp:'Zenigata.',film:'Lupin III'},
+ {q:'Chi ha creato "Il mio vicino Totoro" e "La città incantata"?',a:'Hayao Miyazaki (Studio Ghibli)',w:['Akira Toriyama','Eiichiro Oda','Masashi Kishimoto'],exp:'Hayao Miyazaki, Studio Ghibli.',film:'Studio Ghibli'},
+ {q:'In "La città incantata", come si chiama la protagonista?',a:'Chihiro',w:['Satsuki','Mei','Kiki'],exp:'Chihiro.',film:'La città incantata'},
+ {q:'In "Il mio vicino Totoro", come si chiama lo spirito gigante?',a:'Totoro',w:['Kodama','No-Face','Calcifer'],exp:'Totoro.',film:'Il mio vicino Totoro'},
+ {q:'Chi è il protagonista di "Berserk"?',a:'Gatsu (Guts)',w:['Griffith','Casca','Puck'],exp:'Gatsu, lo Spadaccino Nero.',film:'Berserk'},
+];
+let _animeUsate=new Set();
+function getAnimeRandom(){
+  const disp=ANIME_Q.filter((_,i)=>!_animeUsate.has(i));
+  if(!disp.length){ _animeUsate.clear(); return ANIME_Q[Math.floor(Math.random()*ANIME_Q.length)]; }
+  const q=disp[Math.floor(Math.random()*disp.length)];
+  _animeUsate.add(ANIME_Q.indexOf(q));
+  return q;
+}
+
 async function generaDomande(){
   const genEl=document.getElementById('genStatus'); if(genEl) genEl.innerHTML='<span class="gen-loading"><span class="green-dot"></span> Genero domande...</span>';
-  if(selectedDecade!=='all' && selectedDecade!=='mista'){
-    const inDecade=movies.filter(m=>getDecadeOfMovie(m)===selectedDecade).length;
-    if(inDecade < numQ){ await caricaPerDecade(); }
-  } else if(selectedDecade==='mista'){ await caricaMista(); }
-  else { await caricaFresco(); }
-  if(!movies.length){ if(genEl) genEl.textContent='❌ Nessun film'; return; }
+  try{
+    if(selectedDecade!=='all' && selectedDecade!=='mista'){
+      const inDecade=movies.filter(m=>getDecadeOfMovie(m)===selectedDecade).length;
+      if(inDecade < numQ){ await caricaPerDecade(); }
+    } else if(selectedDecade==='mista'){ await caricaMista(); }
+    else { await caricaFresco(); }
+  }catch(e){ console.log('TMDB fallito, uso offline', e); useOfflineMovies(); }
+  if(!movies.length){ useOfflineMovies(); if(genEl) genEl.innerHTML='⚠️ TMDB non risponde — uso <b>modalità offline</b> (30 film famosi). Si gioca lo stesso! <button onclick="generaDomande()" style="background:#FFD93D;border:none;padding:8px 14px;border-radius:10px;font-weight:900;cursor:pointer;margin-left:8px">🔄 Riprova TMDB</button>'; }
+  else if(movies.length && movies[0] && movies[0].id>=9000){ if(genEl) genEl.innerHTML='⚠️ TMDB non risponde — <b>modalità offline</b>. Si gioca lo stesso!'; }
   domande=[];
   const noRepeat=document.getElementById('chkNoRepeat')?document.getElementById('chkNoRepeat').checked:true;
   const variety=document.getElementById('chkVariety')?document.getElementById('chkVariety').checked:true;
@@ -1292,7 +1388,7 @@ async function generaDomande(){
   // GENERA CON GARANZIA: continua finché non hai numQ domande, non fermarti a 1-2
   // Funzione che prova a creare una domanda per un film + categoria, ritorna null se non si può
 
-  // HELPER v7.2: trova locandina del film VERO della domanda. Se non la trova, restituisce '' (icona), MAI una locandina a caso.
+  // HELPER v7.3: trova locandina del film VERO della domanda. Se non la trova, restituisce '' (icona), MAI una locandina a caso.
   function findPosterForFilm(filmName){
     if(!filmName) return '';
     const norm = s=> (s||'').toLowerCase().replace(/[^a-z0-9àèéìòù ]/g,' ').replace(/\s+/g,' ').trim();
@@ -1342,6 +1438,7 @@ async function generaDomande(){
     else if(cat==='segreti'){ const e=SEGRETI_SCENA[Math.floor(Math.random()*SEGRETI_SCENA.length)]; const poster=findPosterForFilm(e.film)||''; dq=makeQ('🎬 Segreti di Scena',e.q,poster,e.a,e.w,e.exp); }
     else if(cat==='frasi'){ const e=FRASI_ICONICHE[Math.floor(Math.random()*FRASI_ICONICHE.length)]; const poster=findPosterForFilm(e.film)||''; dq=makeQ('💬 Frasi Iconiche',e.q,poster,e.a,e.w,e.exp); }
     else if(cat==='tech'){ const e=TECH_CINEMA[Math.floor(Math.random()*TECH_CINEMA.length)]; const poster=findPosterForFilm(e.film)||''; dq=makeQ('🎥 Tecnologia Cinema',e.q,poster,e.a,e.w,e.exp); }
+    else if(cat==='anime'){ const e=getAnimeRandom(); dq=makeQ('🍥 Anime','🍥 ANIME\n'+e.q,'',e.a,e.w,e.exp+' — '+e.film); dq.isAnime=true; }
     return dq;
   }
   // PASSO 1: prova con i film campionati come prima
@@ -1388,7 +1485,7 @@ async function generaDomande(){
     const dq=tryMakeQ(m,cat,altri,movies);
     if(dq) domande.push(dq);
   }
-  // FIX POSTER COERENZA v7.2 - la locandina DEVE essere del film della domanda, mai di un altro film.
+  // FIX POSTER COERENZA v7.3 - la locandina DEVE essere del film della domanda, mai di un altro film.
   // Se la domanda cita un film tra virgolette, usa SOLO la sua locandina. Se non la trovi, nascondi la locandina (icona), mai mostrare una a caso.
   domande.forEach(dq=>{
     try{
