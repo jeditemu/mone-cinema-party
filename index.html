@@ -534,37 +534,63 @@ function playIntroTaDum(){ // 🎬 INTRO "MONE'S ta-dum" originale: boom profond
 function initMusicControls(){ const s=document.getElementById('volSlider'); if(s){ s.style.setProperty('--fill', s.value+'%'); s.addEventListener('input',function(){ setMusicVolume(this.value); }); s.addEventListener('change',function(){ setMusicVolume(this.value); }); } }
 // ===== TMDB =====
 async function tmdb(path, extra){ let lang='it-IT'; let ex=extra||''; if(ex.includes('language=')){ const mm=ex.match(/language=([^&]+)/); if(mm) lang=mm[1]; ex=ex.replace(/language=[^&]+&?/,''); } const full = path + '?language='+lang + (ex?'&'+ex:''); const url='/api/tmdb?endpoint='+encodeURIComponent(full); const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(), 15000); try{ const r=await fetch(url,{signal:ctrl.signal}); clearTimeout(to); const text=await r.text(); let data; try{ data=JSON.parse(text); }catch(e){ throw new Error('API non-JSON'); } if(!r.ok) throw new Error('API '+r.status); return data; }catch(e){ clearTimeout(to); throw e; } }
-async function caricaFresco(){
-  // Carica pool FRESCO: pagine random, generi random, voti random - MAI sempre popular page 1
+async function espandiPoolGrande(onStatus){
+  // ALGORITMO POOL INFINITO: ogni Genera aggiunge pagine TMDB MAI viste. Il pool non si azzera mai.
+  // Obiettivo: 3000+ film, poi continua a crescere. Ogni partita aggiunge 8-12 pagine nuove (160-240 film).
+  // Si ricorda in localStorage quali pagine ha già visto e quali film ha già usato, così non ripete mai.
   const genreMap={28:'Azione',12:'Avventura',16:'Animazione',35:'Commedia',80:'Crime',99:'Documentario',18:'Dramma',10751:'Famiglia',14:'Fantasy',36:'Storia',27:'Horror',10402:'Musica',9648:'Mistero',10749:'Romantico',878:'Fantascienza',10770:'TV',53:'Thriller',10752:'Guerra',37:'Western'};
   const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
   try{
-    const randPage=(max)=>1+Math.floor(Math.random()*max);
-    const randGenre=()=>{ const gs=[28,35,18,27,878,10749,16,53,80,14]; return gs[Math.floor(Math.random()*gs.length)]; };
-    const calls=[
-      ['/discover/movie','sort_by=popularity.desc&page='+randPage(30)],
-      ['/discover/movie','sort_by=vote_average.desc&vote_count.gte=300&page='+randPage(20)],
-      ['/discover/movie','sort_by=popularity.desc&with_genres='+randGenre()+'&page='+randPage(10)],
-      ['/discover/movie','sort_by=popularity.desc&with_genres='+randGenre()+'&page='+randPage(10)],
-      ['/trending/movie/week','page='+randPage(5)],
-      ['/movie/top_rated','page='+randPage(15)]
-    ];
-    const pickedCalls=[...calls].sort(()=>Math.random()-0.5).slice(0,4); console.log('caricaFresco calls', pickedCalls);
-    const all=[];
-    const frescoResults=await Promise.allSettled(pickedCalls.map(([path,ex])=>tmdb(path,ex)));
-    for(const r of frescoResults){ if(r.status==='fulfilled' && r.value && r.value.results) all.push(...r.value.results); }
-    const seen=new Set(); const fresh=[];
-    for(const m of all){ if(!seen.has(m.id) && m.title && m.poster_path){ seen.add(m.id); fresh.push(mapMovie(m)); } }
-    if(fresh.length>=10 && fresh.length>=movies.length){
-      movies=fresh.sort(()=>Math.random()-0.5);
-      await Promise.allSettled(movies.slice(0,8).map(async (mm)=>{ try{ const cd=await tmdb('/movie/'+mm.id+'/credits',''); if(cd.crew){ const dir=cd.crew.find(c=>c.job==='Director'); if(dir && dir.name && !/NOME|UNKNOWN/i.test(dir.name)) mm.director=dir.name; } if(cd.cast) mm.cast=cd.cast.filter(c=>c.name && !/NOME ATTORE|UNKNOWN/i.test(c.name)).slice(0,5).map(c=>c.name); }catch(e){} }));
-      document.getElementById('filmCount').textContent='('+movies.length+' • fresco)'; renderMovies();
-      return;
+    // Carica pool salvato (se esiste, non ripartire da zero)
+    let savedPool=[]; try{ const s=localStorage.getItem('mone_tmdb_pool'); if(s) savedPool=JSON.parse(s); }catch(e){}
+    let seenPages=new Set(); try{ const s=localStorage.getItem('mone_tmdb_pages'); if(s) seenPages=new Set(JSON.parse(s)); }catch(e){}
+    // Unisci pool salvato + movies attuali
+    const allById=new Map();
+    for(const m of [...savedPool, ...movies]){ if(m && m.id && m.title && m.poster) allById.set(m.id, m); }
+    // Se pool è già enorme (>=4000), non fetchare troppo: aggiungi solo 4 pagine per variare
+    const targetNewPages = allById.size>=4000 ? 4 : (allById.size>=2000 ? 6 : 10);
+    // Genera chiamate su pagine MAI viste: mix di sort, generi, decadi, voti
+    const sorts=['popularity.desc','vote_average.desc','revenue.desc','popularity.asc'];
+    const genres=[28,35,18,27,878,10749,16,53,80,14,12,36,99,10402,9648,10752,37,10751];
+    const calls=[];
+    let tries=0;
+    while(calls.length<targetNewPages && tries<80){
+      tries++;
+      const sort=sorts[Math.floor(Math.random()*sorts.length)];
+      const genre=genres[Math.floor(Math.random()*genres.length)];
+      const page=1+Math.floor(Math.random()*400); // TMDB ha 500 pagine, non solo le prime 30!
+      const decadePick=Math.random();
+      let extra='sort_by='+sort+'&page='+page;
+      if(Math.random()<0.6) extra+='&with_genres='+genre;
+      if(sort==='vote_average.desc') extra+='&vote_count.gte=200';
+      if(decadePick<0.3){ const y1=1950+Math.floor(Math.random()*70); extra+='&primary_release_date.gte='+(y1)+'-01-01&primary_release_date.lte='+(y1+9)+'-12-31'; }
+      const key=extra;
+      if(seenPages.has(key)) continue;
+      seenPages.add(key);
+      calls.push(['/discover/movie', extra]);
     }
-  }catch(e){}
-  // fallback: NON chiamare carica() (rifarebbe 25 crediti) - usa offline diretto
-  if(!movies.length) useOfflineMovies();
+    if(onStatus) onStatus('🔄 Allargo il pool: '+allById.size+' film già pronti, ne aggiungo altri '+calls.length+' pagine...');
+    // Fetch in parallelo a batch da 5
+    const fresh=[];
+    for(let i=0;i<calls.length;i+=5){
+      const batch=calls.slice(i,i+5);
+      const res=await Promise.allSettled(batch.map(([path,ex])=>tmdb(path,ex)));
+      for(const r of res){ if(r.status==='fulfilled' && r.value && r.value.results){ for(const m of r.value.results){ if(m && m.id && m.title && m.poster_path && !allById.has(m.id)){ const mm=mapMovie(m); allById.set(m.id, mm); fresh.push(mm); } } } }
+      if(onStatus) onStatus('🔄 Pool in crescita: '+allById.size+' film... (+'+fresh.length+' nuovi)');
+    }
+    // Salva pool + pagine viste
+    const poolArr=[...allById.values()];
+    try{ localStorage.setItem('mone_tmdb_pool', JSON.stringify(poolArr.slice(0,6000))); localStorage.setItem('mone_tmdb_pages', JSON.stringify([...seenPages].slice(-2000))); }catch(e){}
+    movies=poolArr.sort(()=>Math.random()-0.5);
+    // Crediti per i film che useremo in questa partita (non solo 8: fino a 40, in parallelo)
+    const needCreds=movies.slice(0,40);
+    await Promise.allSettled(needCreds.map(async (mm)=>{ if(mm.director && mm.cast && mm.cast.length) return; try{ const cd=await tmdb('/movie/'+mm.id+'/credits',''); if(cd.crew){ const dir=cd.crew.find(c=>c.job==='Director'); if(dir && dir.name && !/NOME|UNKNOWN/i.test(dir.name)) mm.director=dir.name; } if(cd.cast) mm.cast=cd.cast.filter(c=>c.name && !/NOME ATTORE|UNKNOWN/i.test(c.name)).slice(0,5).map(c=>c.name); }catch(e){} }));
+    try{ document.getElementById('filmCount').textContent='('+movies.length+' film • pool in crescita)'; }catch(e){}
+    if(onStatus) onStatus('✅ Pool: <b>'+movies.length+' film</b> — ogni partita ne aggiunge altri, non si ripete quasi mai.');
+    return movies.length;
+  }catch(e){ console.log('espandiPool fallito', e); if(!movies.length) useOfflineMovies(); return movies.length; }
 }
+async function caricaFresco(){ return espandiPoolGrande(null); }
 async function caricaMista(){
   // Mista decadi: prendi 1 pagina da 3 decadi diverse a caso
   const decadi=['pre80','80','90','2000','2010','2020'];
@@ -1416,16 +1442,13 @@ async function generaDomande(){
   // La home ha già chiamato TMDB e ha i film - riusali. Ricarica SOLO se mancano film.
   try{
     const caricaJob=(async()=>{
+      // ALGORITMO POOL INFINITO: OGNI Genera espande il pool con pagine MAI viste.
+      // Non è "se mancano film ricarico", è "ogni partita il pool cresce". Nel tempo che serve (max 25s), ma cresce sempre.
+      // Se hai già un pool salvato enorme, espande solo 4 pagine per variare. Se è piccolo, 10 pagine.
+      await espandiPoolGrande((msg)=>{ try{ const ge=document.getElementById('genStatus'); if(ge) ge.innerHTML=msg; }catch(e){} });
       if(selectedDecade!=='all' && selectedDecade!=='mista'){
         const inDecade=movies.filter(m=>getDecadeOfMovie(m)===selectedDecade).length;
-        // Se hai già abbastanza film di quella decade dalla home, NON ricaricare
         if(inDecade < numQ){ await caricaPerDecade(); }
-      } else if(selectedDecade==='mista'){
-        // Mista: se hai già >= numQ film in totale, usa quelli, non ricaricare
-        if(movies.length < numQ){ await caricaMista(); }
-      } else {
-        // Tutte: se hai già >= numQ film dalla home, usa quelli - MAI ricaricare da zero
-        if(movies.length < numQ){ await caricaFresco(); }
       }
     })();
     const timeoutJob=new Promise((_,rej)=>setTimeout(()=>rej(new Error('TMDB timeout 25s')), 25000));
@@ -1483,10 +1506,31 @@ async function generaDomande(){
   const fakeDir=['Steven Spielberg','Martin Scorsese','Christopher Nolan','Quentin Tarantino','Denis Villeneuve','Bong Joon Ho','Francis Ford Coppola','Damien Chazelle'];
   const byGenre={}; for(const m of pool){ const g=m.genres[0]||'Altro'; if(!byGenre[g]) byGenre[g]=[]; byGenre[g].push(m); }
   const genreKeys=trueShuffle(Object.keys(byGenre));
+  // MEMORIA FILM TRA PARTITE: non riproporre i film già visti nelle ultime partite (fino a 1200, poi ricomincia).
+  // Se il pool è grande (>=200), escludi gli usati. Se è piccolo, non escludere (altrimenti resti senza film).
+  try{
+    let usedFilms=[]; try{ const s=localStorage.getItem('mone_used_films'); if(s) usedFilms=JSON.parse(s); }catch(e){}
+    if(usedFilms.length && pool.length>=200){
+      const freshPool=pool.filter(m=>!usedFilms.includes(m.id));
+      if(freshPool.length>=numQ*2) pool=freshPool;
+    }
+    // Salva gli usati di questa partita alla fine (dopo aver generato domande)
+    window._saveUsedFilms=()=>{ try{ let cur=[]; try{ const s=localStorage.getItem('mone_used_films'); if(s) cur=JSON.parse(s); }catch(e){} const add=sampled.map(s=>s.id); const merged=[...new Set([...cur, ...add])]; localStorage.setItem('mone_used_films', JSON.stringify(merged.slice(-1200))); }catch(e){} };
+  }catch(e){}
   const sampled=[]; let gi=0, guard=0; const flatPool=trueShuffle(pool);
   while(sampled.length<numQ && guard<600){ guard++; const g=genreKeys[gi % genreKeys.length]; gi++; const list=trueShuffle(byGenre[g]||[]); const cand=list.find(m=>!sampled.find(s=>s.id===m.id)); if(cand) sampled.push(cand); if(gi>genreKeys.length*3 && sampled.length<numQ){ const extra=flatPool.find(m=>!sampled.find(s=>s.id===m.id)); if(extra) sampled.push(extra); else break; } }
   if(sampled.length<numQ){ for(const m of flatPool){ if(sampled.length>=numQ) break; if(!sampled.find(s=>s.id===m.id)) sampled.push(m); } }
-  const picked=[]; for(const m of sampled){ let cat=cats[Math.floor(Math.random()*cats.length)]; if(cat==='voto'||cat==='ordina') cat='clip'; picked.push({m,cat}); }
+  // ALGORITMO: 90% domande generate da TMDB (algoritmiche, mai uguali), 10% curate (citazioni/vita/easter).
+  // Prima le curate pesavano 1 su 3 e si ripetevano. Ora sono un condimento, non il piatto.
+  const ALGO_CATS=['anno','anno2','decade','registi','registi2','attori','attori2','attori3','genere','genere2','trama','trama2','primadopo','primadopo2','distanza','confronto_voto','falso','falso2','verofalso','intruso','intruso2','collega','chisono','chisono2','lingua','titolo_orig','locandina','zoom','puzzle','doppio'];
+  const CURATED_CATS=['citazioni','completa','vita','easter','segreti'];
+  const picked=[]; for(const m of sampled){
+    let cat;
+    if(Math.random()<0.90){ cat=ALGO_CATS[Math.floor(Math.random()*ALGO_CATS.length)]; }
+    else { cat=CURATED_CATS[Math.floor(Math.random()*CURATED_CATS.length)]; }
+    if(cat==='voto'||cat==='ordina') cat='clip';
+    picked.push({m,cat});
+  }
   // GENERA CON GARANZIA: continua finché non hai numQ domande, non fermarti a 1-2
   // Funzione che prova a creare una domanda per un film + categoria, ritorna null se non si può
 
@@ -1553,6 +1597,23 @@ async function generaDomande(){
     else if(cat==='doppio'){ // IL DOPPIO: domanda normale ma vale x2 - il giocatore lo vede nel titolo
       const base=tryMakeQ(m, trueShuffle(['locandina','anno','genere','attori','registi'])[0], altri, altriAll); if(!base) return null; dq=base; dq.isDoppio=true; dq.q='🎲 IL DOPPIO x2! '+dq.q+'\n(Rispondi giusto e prendi DOPPIO!)'; dq.cat='🎲 Il Doppio x2'; }
 
+
+    // ===== ALGORITMO - NUOVI TEMPLATE (30+ template x 3-4 frasi = 100+ combinazioni per film) =====
+    else if(cat==='anno2'){ const frasi=['Se dovessi collocare "'+m.title+'" su una linea del tempo, in che anno lo metteresti?','"'+m.title+'" e uscito... quando? Prova a ricordare l\'anno esatto.','In che anno e arrivato al cinema "'+m.title+'"?','"'+m.title+'" - anno di uscita?']; const wy=wrongYearsForAnno(m.year); if(wy.length<3) return null; dq=makeQ('📅 Anno',frasi[Math.floor(Math.random()*frasi.length)],m.poster,m.year,wy,'E uscito nel '+m.year+'.'); }
+    else if(cat==='decade'){ const dec=Math.floor(parseInt(m.year)/10)*10; const decs=['1950','1960','1970','1980','1990','2000','2010','2020'].filter(d=>d!==String(dec)); if(!decs.length) return null; const frasi=['In che decade e uscito "'+m.title+'"?','"'+m.title+'" e un film di quale decade?','Se ti dico "'+m.title+'", a che decade pensi?']; dq=makeQ('📅 Decade',frasi[Math.floor(Math.random()*frasi.length)],m.poster,String(dec)+'s',trueShuffle(decs).slice(0,3).map(d=>d+'s'),'E degli anni '+dec+'.'); }
+    else if(cat==='registi2'){ if(!isValidName(m.director)) return null; const w=trueShuffle(fakeDir.filter(d=>d!==m.director)).slice(0,3); const frasi=['Chi e il regista dietro "'+m.title+'"?','"'+m.title+'" - chi lo ha diretto?','Il regista di "'+m.title+'" e...']; dq=makeQ('🎥 Registi',frasi[Math.floor(Math.random()*frasi.length)],m.poster,m.director,w,m.title+' e diretto da '+m.director+'.'); }
+    else if(cat==='attori2'){ if(!m.cast||m.cast.length<2||!isValidName(m.cast[1])) return null; const at=m.cast[1]; const w=trueShuffle(altriAll.flatMap(x=>x.cast||[]).filter(a=>a!==at && isValidName(a))).slice(0,3); if(w.length<3) return null; const frasi=['Chi recita in "'+m.title+'" insieme al protagonista?','Tra questi, chi e nel cast di "'+m.title+'"?','"'+m.title+'" - chi c\'e nel cast?']; dq=makeQ('🎭 Attori',frasi[Math.floor(Math.random()*frasi.length)],m.poster,at,w,at+' recita in '+m.title+'.'); }
+    else if(cat==='attori3'){ if(!m.cast||!m.cast.length||!isValidName(m.cast[0])) return null; const at=m.cast[0]; const frasi=['In quale film recita '+at+'?',''+at+' e il protagonista di quale film?','Se ti dico '+at+', a che film pensi?']; dq=makeQ('🎭 Attori',frasi[Math.floor(Math.random()*frasi.length)],'',m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),at+' recita in '+m.title+'.'); dq.noImg=true; }
+    else if(cat==='genere2'){ const g=m.genres[0]||'Dramma'; const others=['Commedia','Horror','Fantascienza','Azione','Romantico','Thriller','Dramma','Animazione'].filter(x=>x!==g); const frasi=['"'+m.title+'" - che genere e?','Se dovessi etichettare "'+m.title+'", che genere gli daresti?','"'+m.title+'" in quale scaffale lo metteresti?']; dq=makeQ('🏷️ Genere',frasi[Math.floor(Math.random()*frasi.length)],m.poster,g,trueShuffle(others).slice(0,3),m.title+' e '+g+'.'); }
+    else if(cat==='trama2'){ if(!m.overview||m.overview.length<30) return null; const snippet=m.overview.slice(0,120); const frasi=['Leggi questa trama e indovina il film:\n"'+snippet+'..."','Di quale film e questa trama?\n"'+snippet+'..."','Questa trama ti dice qualcosa?\n"'+snippet+'..."']; dq=makeQ('📖 Trama',frasi[Math.floor(Math.random()*frasi.length)],'',m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' - '+m.overview.slice(0,160)); dq.noImg=true; }
+    else if(cat==='primadopo2'){ const other=trueShuffle(pool.filter(x=>x.id!==m.id&&x.year!==m.year)).slice(0,1)[0]; if(!other) return null; const prima=parseInt(m.year)<parseInt(other.year)?m:other; const dopo=prima===m?other:m; const frasi=['Quale e uscito PRIMA?\n"'+m.title+'" O "'+other.title+'"','Tra "'+m.title+'" e "'+other.title+'", quale e piu vecchio?','Quale dei due e uscito prima al cinema?']; dq=makeQ('⏱️ Prima o Dopo',frasi[Math.floor(Math.random()*frasi.length)],'',prima.title,[dopo.title],prima.title+' ('+prima.year+') e uscito prima di '+dopo.title+' ('+dopo.year+').',true); dq.noImg=true; }
+    else if(cat==='distanza'){ const other=trueShuffle(pool.filter(x=>x.id!==m.id&&x.year!==m.year)).slice(0,1)[0]; if(!other) return null; const dist=Math.abs(parseInt(m.year)-parseInt(other.year)); const wrongs=[String(dist+3),String(Math.max(0,dist-2)),String(dist+7)]; const frasi=['Quanti anni passano tra "'+m.title+'" ('+m.year+') e "'+other.title+'" ('+other.year+')?','"'+m.title+'" e "'+other.title+'" - quanti anni li separano?']; dq=makeQ('📅 Distanza Anni',frasi[Math.floor(Math.random()*frasi.length)],'',String(dist),wrongs,'Tra '+m.title+' ('+m.year+') e '+other.title+' ('+other.year+') passano '+dist+' anni.'); dq.noImg=true; }
+    else if(cat==='confronto_voto'){ const other=trueShuffle(pool.filter(x=>x.id!==m.id&&Math.abs((x.vote||0)-(m.vote||0))>0.5)).slice(0,1)[0]; if(!other) return null; const migliore=(m.vote||0)>(other.vote||0)?m:other; const frasi=['Quale dei due ha il voto piu alto su TMDB?\n"'+m.title+'" O "'+other.title+'"','Su TMDB, quale e piu apprezzato?\n"'+m.title+'" O "'+other.title+'"']; dq=makeQ('⭐ Confronto Voti',frasi[Math.floor(Math.random()*frasi.length)],'',migliore.title,[migliore===m?other.title:m.title],migliore.title+' ha voto '+(migliore.vote||'?')+', contro '+(migliore===m?other.vote: m.vote)+' di '+(migliore===m?other.title:m.title)+'.',true); dq.noImg=true; }
+    else if(cat==='falso2'){ if(!isValidName(m.director)) return null; const _wy2=wrongYearPlausible(m.year); if(!_wy2.length) return null; const wy2=_wy2[Math.floor(Math.random()*_wy2.length)]; const falso='E uscito nel '+wy2; const frasi=['Quale dettaglio su "'+m.title+'" e FALSO?','Tra questi, quale e falso su "'+m.title+'"?','Uno di questi e inventato. Quale?']; dq=makeQ('🕵️ Il Falso',frasi[Math.floor(Math.random()*frasi.length)],m.poster,falso,['E uscito nel '+m.year,'E diretto da '+m.director,'E un film '+(m.genres[0]||'Dramma')],falso+' e falso: '+m.title+' e uscito nel '+m.year+'.'); }
+    else if(cat==='intruso2'){ if(!m.cast||m.cast.length<3) return null; const intruso=trueShuffle(altriAll.flatMap(x=>x.cast||[]).filter(a=>!(m.cast||[]).includes(a)&&isValidName(a))).slice(0,1)[0]; if(!intruso) return null; const giusti=(m.cast||[]).slice(0,3); if(giusti.length<3) return null; const frasi=['Quale di questi NON ha recitato in "'+m.title+'"?','Trova l\'intruso: chi NON e in "'+m.title+'"?','Chi non c\'entra niente con "'+m.title+'"?']; dq=makeQ('🚫 L\'Intruso',frasi[Math.floor(Math.random()*frasi.length)],m.poster,intruso,giusti,'L\'intruso e '+intruso+' - non ha recitato in '+m.title+'.'); }
+    else if(cat==='chisono2'){ const g=m.genres[0]||'Dramma'; const dec=Math.floor(parseInt(m.year)/10)*10; const dir=m.director||'un grande regista'; const frasi=['Indovina il film con 3 indizi:\n1) Anni '+dec+'\n2) Genere '+g+'\n3) Regista '+dir+'\nChi e?','3 indizi, 1 film:\n- Anni '+dec+'\n- '+g+'\n- Diretto da '+dir,'Chi sono?\nSono uscito negli anni '+dec+', sono '+g+', mi ha diretto '+dir]; dq=makeQ('❓ Chi Sono? 3 Indizi',frasi[Math.floor(Math.random()*frasi.length)],'',m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' - anni '+dec+', '+g+', diretto da '+dir+'.'); dq.noImg=true; }
+    else if(cat==='lingua'){ const langMap={en:'Inglese',it:'Italiano',fr:'Francese',es:'Spagnolo',de:'Tedesco',ja:'Giapponese',ko:'Coreano',pt:'Portoghese',ru:'Russo',hi:'Hindi'}; const lang=langMap[m.original_language]||'Inglese'; if(m.original_language==='it' && m.title===m.original_title) return null; const others=['Inglese','Italiano','Francese','Spagnolo','Tedesco','Giapponese'].filter(x=>x!==lang); const frasi=['In che lingua originale e "'+m.title+'"?','"'+m.title+'" in che lingua e stato girato?','La lingua originale di "'+m.title+'" e...']; dq=makeQ('🌍 Lingua Originale',frasi[Math.floor(Math.random()*frasi.length)],m.poster,lang,trueShuffle(others).slice(0,3),m.title+' e in '+lang+' (titolo originale: '+m.original_title+').'); }
+    else if(cat==='titolo_orig'){ if(!m.original_title||m.original_title===m.title) return null; const others=trueShuffle(pool.filter(x=>x.original_title&&x.original_title!==m.original_title)).slice(0,3).map(x=>x.original_title); if(others.length<3) return null; const frasi=['Qual e il titolo originale di "'+m.title+'"?','"'+m.title+'" in originale si chiama...?','Il titolo originale di "'+m.title+'" e...']; dq=makeQ('🌍 Titolo Originale',frasi[Math.floor(Math.random()*frasi.length)],m.poster,m.original_title,others,'Il titolo originale e '+m.original_title+'.'); }
     else if(cat==='vita'){ const e=getVitaRandom(); dq=makeQ(e.cat, e.q, '', e.a, e.w, e.exp); dq.noImg=true; }
     else if(cat==='easter'){ const e=getEasterRandom(); dq=makeQ('🥚 Easter Egg',e.q,'',e.a,e.w,e.exp); dq.noImg=true; }
     else if(cat==='segreti'){ const e=getSegretiRandom(); dq=makeQ('🎬 Segreti di Scena',e.q,'',e.a,e.w,e.exp);  dq.noImg=true; }
@@ -1674,6 +1735,8 @@ async function generaDomande(){
       if(dq){ domande.push(dq); seenFilm.add(m.title); }
     }
   }
+  // Salva i film usati in questa partita, così la prossima non li ripropone
+  try{ if(window._saveUsedFilms) window._saveUsedFilms(); }catch(e){}
   // ANTI-CICLICITÀ FORTE: mai 2 stesse categorie di fila, mai 3 uguali in 5 domande, distribuzione bilanciata.
   // Prima: se parti con Anno, la seconda NON è Anno. Schema randomico che varia sempre.
   {
