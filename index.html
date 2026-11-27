@@ -87,19 +87,6 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
 <style>
 #introOverlay{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
 #introOverlay.hide{opacity:0;pointer-events:none;transition:opacity .6s ease}
-#introBeam{position:absolute;left:-10%;top:18%;width:75%;height:180px;background:linear-gradient(90deg, rgba(255,240,180,.95) 0%, rgba(255,220,120,.55) 25%, rgba(255,220,120,.18) 60%, transparent 100%);clip-path:polygon(0 42%,0 58%,100% 0,100% 100%);filter:blur(1px);opacity:0;transform-origin:left center;animation:beamIn 2.6s ease forwards}
-@keyframes beamIn{0%{opacity:0;transform:rotate(-4deg) scaleX(.2)}15%{opacity:1}80%{opacity:1}100%{opacity:.9;transform:rotate(0deg) scaleX(1)}}
-#introProjector{position:absolute;left:2%;top:12%;font-size:64px;filter:drop-shadow(0 0 18px rgba(255,220,120,.9));opacity:0;animation:projIn .5s ease .1s forwards}
-@keyframes projIn{to{opacity:1}}
-#introDust{position:absolute;inset:0;pointer-events:none}
-#introDust span{position:absolute;width:4px;height:4px;background:#FFE9A8;border-radius:50%;opacity:.8;animation:dustFloat 2.8s ease-in-out infinite}
-@keyframes dustFloat{0%{transform:translate(0,0);opacity:0}20%{opacity:.9}100%{transform:translate(120px,-40px);opacity:0}}
-#introText{position:relative;text-align:center;z-index:3}
-#introLogo{font-size:clamp(32px,8vw,72px);font-weight:900;letter-spacing:4px;color:#FFD93D;text-shadow:0 0 30px rgba(255,217,61,.8),0 0 60px rgba(255,217,61,.4);overflow:hidden;white-space:nowrap;border-right:4px solid #FFD93D;animation:typeWriter 2s steps(18) .4s forwards, blink .7s step-end infinite;max-width:0}
-@keyframes typeWriter{to{max-width:100%}}
-@keyframes blink{50%{border-color:transparent}}
-#introSub{font-size:clamp(13px,3.5vw,20px);letter-spacing:6px;color:#fff;opacity:0;animation:fadeIn 1s ease 2.1s forwards;margin-top:10px}
-@keyframes fadeIn{to{opacity:1}}
 #introSkip{position:absolute;bottom:22px;right:22px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;z-index:5}
 #introTag{position:absolute;bottom:22px;left:22px;color:#888;font-size:12px;letter-spacing:3px;z-index:5}
 </style>
@@ -108,7 +95,7 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
 #introOverlay{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:1;transition:opacity .45s ease}
 #introOverlay.hide{opacity:0;pointer-events:none}
 #introInner{text-align:center}
-#introLogo{font-size:clamp(44px,10vw,96px);font-weight:900;letter-spacing:4px;line-height:1;color:#C9A227;background:linear-gradient(100deg,#8A6D1B 0%,#C9A227 25%,#FFE97A 50%,#C9A227 75%,#8A6D1B 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:logoIn .5s ease .2s both, shine 1.4s ease .3s forwards}
+#introLogo{max-width:none !important;white-space:normal !important;border:none !important;overflow:visible !important;font-size:clamp(44px,10vw,96px);font-weight:900;letter-spacing:4px;line-height:1;color:#C9A227;background:linear-gradient(100deg,#8A6D1B 0%,#C9A227 25%,#FFE97A 50%,#C9A227 75%,#8A6D1B 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:logoIn .5s ease .2s both, shine 1.4s ease .3s forwards}
 @keyframes logoIn{from{opacity:0;transform:scale(.96);letter-spacing:10px}to{opacity:1;transform:scale(1);letter-spacing:4px}}
 @keyframes shine{from{background-position:200% 0}to{background-position:-100% 0}}
 #introSub{font-size:clamp(13px,3vw,20px);letter-spacing:14px;color:#fff;opacity:0;animation:subIn .5s ease 1s forwards;margin-top:12px;padding-left:14px}
@@ -117,7 +104,7 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
 @keyframes lineIn{to{width:120px}}
 #introSkip{position:absolute;bottom:20px;right:20px;background:transparent;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.7);padding:7px 12px;border-radius:999px;font-size:12px}
 </style>
-</head>
+<style>#introOverlay{opacity:1 !important;display:flex !important}#introLogo{max-width:none !important;opacity:1 !important}#introSub{opacity:0;animation:subIn .5s ease 1s forwards !important}</style></head>
 <body>
 <div id="introOverlay" onclick="skipIntro()">
   <div id="introInner"><div id="introLogo">MONE'S</div><div id="introSub">CINEMA PARTY</div><div id="introLine"></div></div>
@@ -553,7 +540,7 @@ async function generaDomande(){
   // ANTI-RIPETIZIONE CATEGORIE: mai due domande stessa categoria di fila
   domande.sort((a,b)=>a.cat.localeCompare(b.cat)); domande=trueShuffle(domande);
   for(let i=1;i<domande.length;i++){ if(domande[i].cat===domande[i-1].cat && i+1<domande.length){ const tmp=domande[i]; domande[i]=domande[i+1]; domande[i+1]=tmp; } }
-  // TEST DOPPIAGGIO v5.6: 1 carta speciale in mezzo alla partita (posizione 3 o a metà)
+  // TEST DOPPIAGGIO v5.8: 1 carta speciale in mezzo alla partita (posizione 3 o a metà)
   if(domande.length>=5){
     const d0=DOPPIAGGIO[Math.floor(Math.random()*DOPPIAGGIO.length)];
     const dqDop={cat:'🎤 Doppiaggio', q:'🎤 MOMENTO DOPPIAGGIO! Tocca a te!\nDoppia questa citazione come nel film:', img:'', opts:['⏭️ Salta questa carta','⭐ Vota dopo aver ascoltato'], correct:0, exp:'Doppiaggio: '+d0.testo+' — '+d0.film, isDoppiaggio:true, dopTesto:d0.testo, dopFilm:d0.film, dopSug:d0.suggerimento};
@@ -618,17 +605,35 @@ function mostraDomanda(){ const d=domande[qi]; if(!d) return; const _cb=document
       // Dopo 8.5s, copri di nuovo così non si vede oltre
       setTimeout(()=>{ if(document.getElementById('clipBox')){ const c2=document.getElementById('clipCover'); if(c2){ c2.style.display='flex'; c2.innerHTML='<div style="font-size:32px">🎬</div><div style="font-weight:900;margin-top:6px">Clip finita!</div><div style="font-size:12px;opacity:.7">Tocca di nuovo per rivederla</div>'; } } }, 8500);
     };
-    // DOPPIAGGIO: UI speciale registrazione + voto
+    // DOPPIAGGIO v5.8 - STRUTTURA CHIARA IN 3 PASSI + RIFERIMENTO
   if(d.isDoppiaggio){
+    let refPoster='';
+    try{
+      const match=(movies||[]).find(m=> (m.title||'').toLowerCase().includes(d.dopFilm.toLowerCase().split(' ')[0]) || d.dopFilm.toLowerCase().includes((m.title||'').toLowerCase().split(' ')[0]));
+      if(match && match.poster) refPoster=match.poster;
+    }catch(e){}
     const ansEl=document.getElementById('answers'); if(ansEl) ansEl.innerHTML='';
     const wrap=document.getElementById('qImgWrap'); if(wrap) wrap.style.display='none';
     const qImg2=document.getElementById('qImg'); if(qImg2) qImg2.style.display='none';
-    document.getElementById('qText').innerHTML='🎤 <b>MOMENTO DOPPIAGGIO!</b><br><br><span style="font-size:22px">“'+d.dopTesto+'”</span><br><br><span style="opacity:.8;font-size:15px">Film: '+d.dopFilm+'<br>'+d.dopSug+'</span><br><br><span style="font-size:13px;opacity:.7">Tocca a: '+(players.length?players[currentPlayerIdx % players.length]?.n||'te':'te')+'</span>';
-    const hint=document.getElementById('qHint'); if(hint) hint.textContent='Premi REGISTRA, doppia la frase, poi fai ascoltare e fate votare!';
+    const playerName=players.length?players[currentPlayerIdx % players.length]?.n||'te':'te';
+    document.getElementById('qText').innerHTML='';
     if(ansEl){
-      ansEl.innerHTML='<div id="dopBox" style="text-align:center;padding:10px"><button id="dopRecBtn" onclick="dopStart()" style="padding:16px 22px;background:#FF2E9A;color:#fff;border:none;border-radius:999px;font-weight:900;font-size:16px;cursor:pointer">🔴 PREMI PER REGISTRARE (10s)</button><div id="dopStatus" style="margin-top:10px;font-size:14px;opacity:.8"></div><audio id="dopAudio" controls style="display:none;width:100%;margin-top:12px"></audio><div id="dopVote" style="display:none;margin-top:14px"><div style="font-weight:900;margin-bottom:8px">Quanto è stato bravo? Vota!</div><div style="display:flex;gap:8px;justify-content:center;font-size:28px"><span onclick="dopVote(1)" style="cursor:pointer">⭐</span><span onclick="dopVote(2)" style="cursor:pointer">⭐⭐</span><span onclick="dopVote(3)" style="cursor:pointer">⭐⭐⭐</span><span onclick="dopVote(4)" style="cursor:pointer">⭐⭐⭐⭐</span><span onclick="dopVote(5)" style="cursor:pointer">⭐⭐⭐⭐⭐</span></div><div style="font-size:12px;opacity:.7;margin-top:6px">1 stella = 10pt • 5 stelle = 50pt bonus</div></div><button onclick="dopSkip()" style="margin-top:14px;padding:10px 16px;background:transparent;border:1px solid #555;color:#fff;border-radius:999px;cursor:pointer">⏭️ Salta questa carta</button></div>';
+      ansEl.innerHTML=
+      '<div style="text-align:center;max-width:480px;margin:0 auto">'
+      +'<div style="font-size:13px;letter-spacing:3px;opacity:.7">🎤 CARTA SPECIALE • MOMENTO DOPPIAGGIO</div>'
+      +'<div style="font-size:18px;font-weight:900;margin-top:8px">Tocca a: '+playerName+'</div>'
+      + (refPoster ? '<img src="'+refPoster+'" style="width:130px;border-radius:12px;margin:12px auto;display:block;border:2px solid #C9A227" />' : '<div style="font-size:64px;margin:10px 0">🎬</div>')
+      +'<div style="font-size:13px;opacity:.7">RIFERIMENTO • Film: <b style="color:#FFD93D">'+d.dopFilm+'</b></div>'
+      +'<div style="background:#111;border:1px solid #333;border-radius:14px;padding:14px;margin:12px 0"><div style="font-size:12px;letter-spacing:2px;opacity:.6">PASSO 1 • LEGGI LA FRASE</div><div style="font-size:22px;font-weight:800;line-height:1.3;margin-top:6px">“'+d.dopTesto+'”</div><div style="font-size:13px;opacity:.75;margin-top:8px">💡 Come dirla: '+d.dopSug+'</div></div>'
+      +'<div id="dopStep2" style="background:#1A0B2A;border:1px solid #FF2E9A;border-radius:14px;padding:14px;margin:12px 0"><div style="font-size:12px;letter-spacing:2px;opacity:.7">PASSO 2 • REGISTRA</div>'
+      +'<button id="dopMainBtn" onclick="dopToggle()" style="width:100%;padding:16px;background:#FF2E9A;color:#fff;border:none;border-radius:999px;font-weight:900;font-size:16px;cursor:pointer;margin-top:10px">🔴 PREMI PER REGISTRARE</button>'
+      +'<div id="dopStatus" style="margin-top:10px;font-size:14px;opacity:.85">Premi una volta per iniziare, premi di nuovo per fermare. Max 10 secondi.</div>'
+      +'<audio id="dopAudio" controls style="display:none;width:100%;margin-top:12px"></audio></div>'
+      +'<div id="dopStep3" style="display:none;background:#0B2A1A;border:1px solid #00E5C7;border-radius:14px;padding:14px;margin:12px 0"><div style="font-size:12px;letter-spacing:2px;opacity:.7">PASSO 3 • ASCOLTA E VOTA</div><div style="font-size:14px;margin-top:8px">Riascolta qui sopra, poi gli altri votano:</div><div style="display:flex;gap:6px;justify-content:center;margin-top:10px"><button onclick="dopVote(1)" style="padding:10px 12px;border-radius:999px;border:1px solid #555;background:#111;color:#fff;cursor:pointer">⭐<br><span style="font-size:11px">1 • +10</span></button><button onclick="dopVote(2)" style="padding:10px 12px;border-radius:999px;border:1px solid #555;background:#111;color:#fff;cursor:pointer">⭐⭐<br><span style="font-size:11px">2 • +20</span></button><button onclick="dopVote(3)" style="padding:10px 12px;border-radius:999px;border:1px solid #555;background:#111;color:#fff;cursor:pointer">⭐⭐⭐<br><span style="font-size:11px">3 • +30</span></button><button onclick="dopVote(4)" style="padding:10px 12px;border-radius:999px;border:1px solid #555;background:#111;color:#fff;cursor:pointer">⭐⭐⭐⭐<br><span style="font-size:11px">4 • +40</span></button><button onclick="dopVote(5)" style="padding:10px 12px;border-radius:999px;border:1px solid #555;background:#111;color:#fff;cursor:pointer">⭐⭐⭐⭐⭐<br><span style="font-size:11px">5 • +50</span></button></div></div>'
+      +'<div onclick="dopSkip()" style="margin-top:8px;font-size:13px;opacity:.6;cursor:pointer;text-decoration:underline">Non voglio doppiare, salta questa carta →</div>'
+      +'</div>';
     }
-    // Timer per doppiaggio: 30s max, poi si può votare
+    const hint=document.getElementById('qHint'); if(hint) hint.textContent='Passo 1: leggi • Passo 2: registra • Passo 3: vota. Un solo bottone.';
     clearInterval(timerInt);
     return;
   }
@@ -655,9 +660,14 @@ function conferma(){ clearInterval(timerInt); const d=domande[qi]; const ok=scel
   // Ruota turno per la prossima domanda
   if(players.length) currentPlayerIdx = (currentPlayerIdx+1) % players.length; document.getElementById('risPoints').textContent=ok?'+'+pts+' punti ('+difficulty+')'+(d.isBonus?' 🎁 BONUS x2!':'')+(d.isDoppio?' 🎲 DOPPIO x2!':'')+(streak>=3?' 🔥 STREAK x'+streak+' +50!':''): (streak>0?'Streak azzerata':'+0 punti'); if(ok){ try{ const colors=['#FFD93D','#FF2E9A','#00E5C7','#FF6B35','#fff']; for(let i=0;i<40;i++){ const c=document.createElement('div'); c.className='confetti-piece'; c.style.left=(Math.random()*100)+'vw'; c.style.background=colors[i%colors.length]; c.style.animationDelay=(Math.random()*0.4)+'s'; c.style.transform='rotate('+(Math.random()*360)+'deg)'; document.body.appendChild(c); setTimeout(()=>c.remove(), 2200); } }catch(e){} }
   renderPlayers(); document.getElementById('miniBoard').innerHTML=players.map(p=>'<div class="player"><b>'+p.n+'</b><b>'+p.p+' pt</b></div>').join(''); show('s-ris'); }
-let dopRecorder=null, dopChunks=[], dopAudioURL=null;
+let dopRecorder=null, dopChunks=[], dopAudioURL=null, dopState='idle';
+function dopToggle(){
+  if(dopState==='recording'){ if(dopRecorder) dopRecorder.stop(); return; }
+  if(dopState==='recorded'){ const au=document.getElementById('dopAudio'); if(au) au.play(); return; }
+  dopStart();
+}
 async function dopStart(){
-  const st=document.getElementById('dopStatus'); const btn=document.getElementById('dopRecBtn');
+  const st=document.getElementById('dopStatus'); const btn=document.getElementById('dopMainBtn');
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
     dopChunks=[]; dopRecorder=new MediaRecorder(stream);
@@ -666,26 +676,24 @@ async function dopStart(){
       const blob=new Blob(dopChunks,{type:'audio/webm'});
       dopAudioURL=URL.createObjectURL(blob);
       const au=document.getElementById('dopAudio'); if(au){ au.src=dopAudioURL; au.style.display='block'; }
-      if(st) st.textContent='✅ Registrato! Riascoltalo qui sopra, poi fate votare!';
-      const v=document.getElementById('dopVote'); if(v) v.style.display='block';
-      if(btn) btn.textContent='🔴 REGISTRA DI NUOVO';
+      dopState='recorded';
+      if(st) st.textContent='✅ Fatto! Premi PLAY qui sopra per riascoltarti, poi fate votare qui sotto.';
+      if(btn){ btn.textContent='▶️ RIASCOLTA IL TUO DOPPIAGGIO'; btn.style.background='#00E5C7'; btn.style.color='#111'; }
+      const s3=document.getElementById('dopStep3'); if(s3) s3.style.display='block';
       stream.getTracks().forEach(tr=>tr.stop());
     };
-    dopRecorder.start();
-    if(st) st.textContent='🔴 Sto registrando... doppia ora! (si ferma da solo dopo 10s)';
-    if(btn) btn.textContent='⏹️ STOP';
-    btn.onclick=()=>{ if(dopRecorder && dopRecorder.state==='recording') dopRecorder.stop(); };
+    dopRecorder.start(); dopState='recording';
+    if(st) st.textContent='🔴 Sto registrando... doppia ora! Premi di nuovo il bottone per fermare.';
+    if(btn){ btn.textContent='⏹️ PREMI PER FERMARE'; btn.style.background='#111'; btn.style.color='#fff'; btn.style.border='2px solid #FF2E9A'; }
     setTimeout(()=>{ if(dopRecorder && dopRecorder.state==='recording') dopRecorder.stop(); }, 10000);
   }catch(e){
-    if(st) st.textContent='⚠️ Non riesco ad accedere al microfono. Controlla i permessi del browser (devi essere su HTTPS / Vercel) e riprova. Puoi anche saltare la carta.';
-    console.log('mic error', e);
+    if(st) st.textContent='⚠️ Non riesco ad accedere al microfono. Devi essere su Vercel (HTTPS) e premere Consenti quando il browser te lo chiede. Se non vuoi, premi Salta qui sotto.';
   }
 }
 function dopVote(stars){
   const pts=stars*10;
-  const d=domande[qi];
   if(players.length){ const idx=currentPlayerIdx % players.length; players[idx].p=(players[idx].p||0)+pts; }
-  const st=document.getElementById('dopStatus'); if(st) st.textContent='⭐ Voto: '+stars+' stelle! +'+pts+' punti bonus per '+(players.length?players[currentPlayerIdx % players.length]?.n||'te':'te')+'! Tra 2 secondi si continua...';
+  const st=document.getElementById('dopStatus'); if(st) st.textContent='⭐ Voto: '+stars+' stelle! +'+pts+' punti bonus! Si continua tra 2 secondi...';
   renderPlayers();
   setTimeout(()=>{ prossima(); }, 2000);
 }
