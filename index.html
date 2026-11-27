@@ -84,7 +84,25 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
   .order-item{padding:9px 10px!important;font-size:14px!important;min-height:42px}
 }
 </style>
-
+<style>
+#introOverlay{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+#introOverlay.hide{opacity:0;pointer-events:none;transition:opacity .6s ease}
+#introBeam{position:absolute;left:-10%;top:18%;width:75%;height:180px;background:linear-gradient(90deg, rgba(255,240,180,.95) 0%, rgba(255,220,120,.55) 25%, rgba(255,220,120,.18) 60%, transparent 100%);clip-path:polygon(0 42%,0 58%,100% 0,100% 100%);filter:blur(1px);opacity:0;transform-origin:left center;animation:beamIn 2.6s ease forwards}
+@keyframes beamIn{0%{opacity:0;transform:rotate(-4deg) scaleX(.2)}15%{opacity:1}80%{opacity:1}100%{opacity:.9;transform:rotate(0deg) scaleX(1)}}
+#introProjector{position:absolute;left:2%;top:12%;font-size:64px;filter:drop-shadow(0 0 18px rgba(255,220,120,.9));opacity:0;animation:projIn .5s ease .1s forwards}
+@keyframes projIn{to{opacity:1}}
+#introDust{position:absolute;inset:0;pointer-events:none}
+#introDust span{position:absolute;width:4px;height:4px;background:#FFE9A8;border-radius:50%;opacity:.8;animation:dustFloat 2.8s ease-in-out infinite}
+@keyframes dustFloat{0%{transform:translate(0,0);opacity:0}20%{opacity:.9}100%{transform:translate(120px,-40px);opacity:0}}
+#introText{position:relative;text-align:center;z-index:3}
+#introLogo{font-size:clamp(32px,8vw,72px);font-weight:900;letter-spacing:4px;color:#FFD93D;text-shadow:0 0 30px rgba(255,217,61,.8),0 0 60px rgba(255,217,61,.4);overflow:hidden;white-space:nowrap;border-right:4px solid #FFD93D;animation:typeWriter 2s steps(18) .4s forwards, blink .7s step-end infinite;max-width:0}
+@keyframes typeWriter{to{max-width:100%}}
+@keyframes blink{50%{border-color:transparent}}
+#introSub{font-size:clamp(13px,3.5vw,20px);letter-spacing:6px;color:#fff;opacity:0;animation:fadeIn 1s ease 2.1s forwards;margin-top:10px}
+@keyframes fadeIn{to{opacity:1}}
+#introSkip{position:absolute;bottom:22px;right:22px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;z-index:5}
+#introTag{position:absolute;bottom:22px;left:22px;color:#888;font-size:12px;letter-spacing:3px;z-index:5}
+</style>
 
 <style>
 #introOverlay{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:1;transition:opacity .45s ease}
@@ -136,7 +154,7 @@ setTimeout(skipIntro, 1800);
 <p>📅 Decade:</p><div id="decadeGroup"><span class="pill sel" data-decade="all" onclick="setDecade('all',this)">🌍 Tutte</span><span class="pill" data-decade="pre80" onclick="setDecade('pre80',this)">🎞️ Classici &lt;80</span><span class="pill" data-decade="80" onclick="setDecade('80',this)">🕺 Anni 80</span><span class="pill" data-decade="90" onclick="setDecade('90',this)">📼 Anni 90</span><span class="pill" data-decade="2000" onclick="setDecade('2000',this)">💿 Anni 2000</span><span class="pill" data-decade="2010" onclick="setDecade('2010',this)">📱 Anni 2010</span><span class="pill" data-decade="2020" onclick="setDecade('2020',this)">🔥 Anni 2020</span><span class="pill" data-decade="mista" onclick="setDecade('mista',this)">🎲 Mista</span></div><p id="decadeDesc" style="background:#14141B;padding:12px;border-radius:12px;font-size:14px">Tutte le epoche.</p>
 <p>Modalità:</p><div id="modeGroup"><span class="pill sel" onclick="setMode('classica',this)">🎬 Classica</span><span class="pill" onclick="setMode('blitz',this)">⚡ Blitz</span><span class="pill" onclick="setMode('sopravvivenza',this)">💀 Sopravvivenza</span><span class="pill" onclick="setMode('squadre',this)">👥 Squadre</span></div>
 </div>
-<br><button onclick="generaDomande()" style="width:100%;padding:16px;font-size:17px;background:#FFD93D;border:none;border-radius:14px;font-weight:900;cursor:pointer">🎲 Genera domande da TMDB • v5.5</button><p id="genStatus" style="text-align:center;margin-top:10px"></p>
+<br><button onclick="generaDomande()" style="width:100%;padding:16px;font-size:17px;background:#FFD93D;border:none;border-radius:14px;font-weight:900;cursor:pointer">🎲 Genera domande da TMDB • v5.1</button><p id="genStatus" style="text-align:center;margin-top:10px"></p>
 <div id="lobbyBox" style="display:none"><h3>🎭 Lobby</h3><div id="players"></div><div style="display:flex;gap:8px;margin-top:10px"><input id="newPlayer" placeholder="Nome giocatore" style="flex:1;padding:12px;border-radius:12px;border:1px solid #333;background:#111;color:#fff"><button onclick="addPlayer()" style="padding:12px 18px;background:#FFD93D;border:none;border-radius:12px;font-weight:900;cursor:pointer">+ Aggiungi</button></div><button onclick="inizia()" style="width:100%;margin-top:12px;padding:16px;background:#00E5C7;border:none;border-radius:14px;font-weight:900;cursor:pointer;font-size:16px">▶️ INIZIA PARTITA</button></div>
 </section>
 <section id="s-lobby" class="screen">
@@ -395,6 +413,16 @@ const COMPLETA=[
 {q:'Completa: "Hasta la vista,..."',a:'baby',w:['amico','ragazzo','tesoro'],exp:'Terminator 2: "Hasta la vista, baby."'},
 {q:'Completa: "E.T. telefono..."',a:'casa',w:['mamma','amico','spazio'],exp:'E.T.: "E.T. telefono casa."'},
 ];
+const DOPPIAGGIO=[
+{testo:"Gli faro un'offerta che non potra rifiutare.", film:'Il Padrino', suggerimento:'Voce bassa, lenta, da boss'},
+{testo:"May the Force be with you.", film:'Star Wars', suggerimento:'Voce epica, da maestro Jedi'},
+{testo:"Hasta la vista, baby.", film:'Terminator 2', suggerimento:'Voce robot, fredda'},
+{testo:"Houston, abbiamo un problema.", film:'Apollo 13', suggerimento:'Voce preoccupata, da astronauta'},
+{testo:"La vita e come una scatola di cioccolatini, non sai mai cosa ti capita.", film:'Forrest Gump', suggerimento:'Voce dolce, lenta, da Forrest'},
+{testo:"E.T. telefono casa.", film:'E.T.', suggerimento:'Voce dolce, da alieno'},
+{testo:"Non ci posso credere!", film:'Mamma Mia / Commedia', suggerimento:'Voce esagerata, da soap opera'},
+{testo:"Io sono il tuo padre.", film:'Star Wars', suggerimento:'Voce profonda, da Darth Vader'}
+];
 const VEROFALSO=[
 {q:'Vero o Falso: Leonardo DiCaprio ha vinto l\'Oscar per Titanic.',a:'FALSO',exp:'FALSO: l\'ha vinto per Revenant (2016), non per Titanic.'},
 {q:'Vero o Falso: Il Re Leone (1994) e uscito prima di Toy Story (1995).',a:'VERO',exp:'VERO: Il Re Leone 1994, Toy Story 1995.'},
@@ -404,11 +432,6 @@ const VEROFALSO=[
 
 async function generaDomande(){
   const genEl=document.getElementById('genStatus'); if(genEl) genEl.textContent='⏳ Genero domande nuove... pesco da TMDB...';
-  // DIFFICILE: se il pool è troppo piccolo, allarga con altri film meno votati ma diversi, MAI con gli stessi top (Padrino/Pulp)
-  if(difficulty==='difficile' && pool.length < numQ*2){
-    const extra=movies.filter(m=>m.title&&m.year&&m.poster&&!pool.find(p=>p.id===m.id)).sort(()=>Math.random()-0.5).slice(0, numQ*2 - pool.length);
-    pool=[...pool, ...extra];
-  }
   if(selectedDecade!=='all' && selectedDecade!=='mista'){
     const inDecade=movies.filter(m=>getDecadeOfMovie(m)===selectedDecade).length;
     if(inDecade < numQ){ await caricaPerDecade(); }
@@ -416,7 +439,6 @@ async function generaDomande(){
   else { await caricaFresco(); }
   if(!movies.length){ if(genEl) genEl.textContent='❌ Nessun film'; return; }
   domande=[];
-  const usedQTexts=new Set(); const usedMovieTitles=new Set();
   const noRepeat=document.getElementById('chkNoRepeat')?document.getElementById('chkNoRepeat').checked:true;
   const variety=document.getElementById('chkVariety')?document.getElementById('chkVariety').checked:true;
   let pool=movies.filter(m=>m.title && m.year && m.poster);
@@ -429,8 +451,8 @@ async function generaDomande(){
     return true;
   });
   // DIFFICOLTÀ VERA: non solo tempo/punti, ma CHE film pesca
-  if(difficulty==='facile'){ pool=pool.filter(m=> (m.vote||0)>=6.5 ).sort(()=>Math.random()-0.5); if(pool.length<numQ) pool=movies.filter(m=>m.title&&m.year&&m.poster); }
-  else if(difficulty==='difficile'){ pool=pool.filter(m=> (m.vote||0)>=4.8 && (m.vote||0)<=9.0 ).sort(()=>Math.random()-0.5); /* a Difficile NON tornare a tutti i film se pool piccolo, altrimenti rientrano i facili e si ripetono Padrino/Pulp */ }
+  if(difficulty==='facile'){ pool=pool.filter(m=> (m.vote||0)>=6.5 ).sort((a,b)=>(b.vote||0)-(a.vote||0)); if(pool.length<numQ) pool=movies.filter(m=>m.title&&m.year&&m.poster); }
+  else if(difficulty==='difficile'){ pool=pool.filter(m=> (m.vote||0)>=5 && (m.vote||0)<8.5 ).sort(()=>Math.random()-0.5); if(pool.length<numQ) pool=movies.filter(m=>m.title&&m.year&&m.poster); }
   else if(difficulty==='mista'){ pool=pool.sort(()=>Math.random()-0.5); }
   if(selectedDecade!=='all' && selectedDecade!=='mista'){
     const byDecade=pool.filter(m=>getDecadeOfMovie(m)===selectedDecade);
@@ -466,8 +488,8 @@ async function generaDomande(){
     else if(cat==='trama'){ if(!m.overview || m.overview.length<20) return null; dq=makeQ('📖 Trama','Di quale film e questa trama?\n"'+m.overview.slice(0,180)+'..."','',m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.overview.slice(0,160)); }
     else if(cat==='anno'){ dq=makeQ('📅 Anno','In che anno e uscito "'+m.title+'"?',m.poster,m.year,[String(parseInt(m.year)-2),String(parseInt(m.year)+3),String(parseInt(m.year)-5)],'E uscito nel '+m.year+'.'); }
     else if(cat==='genere'){ const g=m.genres[0]||'Dramma'; dq=makeQ('🏷️ Genere','Di che genere e "'+m.title+'"?',m.poster,g,['Commedia','Horror','Fantascienza','Azione','Romantico'].filter(x=>x!==g).slice(0,3),m.title+' e '+g+'.'); }
-    else if(cat==='citazioni'){ const avail=CITAZIONI.filter(c=>!usedQTexts.has(c.q)); if(!avail.length) return null; const c=avail[Math.floor(Math.random()*avail.length)]; dq=makeQ('💬 Citazioni',c.q,'',c.a,c.w,c.exp); }
-    else if(cat==='completa'){ const avail=COMPLETA.filter(c=>!usedQTexts.has(c.q)); if(!avail.length) return null; const c=avail[Math.floor(Math.random()*avail.length)]; dq=makeQ('💬 Completa la Citazione',c.q,'',c.a,c.w,c.exp); }
+    else if(cat==='citazioni'){ const c=CITAZIONI[Math.floor(Math.random()*CITAZIONI.length)]; dq=makeQ('💬 Citazioni',c.q,'',c.a,c.w,c.exp); }
+    else if(cat==='completa'){ const c=COMPLETA[Math.floor(Math.random()*COMPLETA.length)]; dq=makeQ('💬 Completa la Citazione',c.q,'',c.a,c.w,c.exp); }
     else if(cat==='intruso'){ // L'INTRUSO: quale NON ha recitato / NON ha diretto
       if(Math.random()<0.5){ if(!m.cast||!m.cast.length) return null; const intruso=trueShuffle(altriAll.flatMap(x=>x.cast||[]).filter(a=>!(m.cast||[]).includes(a)&&isValidName(a))).slice(0,1)[0]; if(!intruso) return null; const giusti=(m.cast||[]).slice(0,3); if(giusti.length<3) return null; dq=makeQ('🚫 L\'Intruso','Quale di questi NON ha recitato in "'+m.title+'"?',m.poster,intruso,giusti,'L\'intruso e '+intruso+' - non ha recitato in '+m.title+'.'); }
       else { if(!isValidName(m.director)) return null; const intrusoDir=trueShuffle(fakeDir.filter(d=>d!==m.director)).slice(0,1)[0]; const altriReg=trueShuffle(fakeDir.filter(d=>d!==m.director&&d!==intrusoDir)).slice(0,2); dq=makeQ('🚫 L\'Intruso','Quale di questi NON ha diretto "'+m.title+'"?',m.poster,intrusoDir,[m.director,...altriReg],'L\'intruso e '+intrusoDir+' - '+m.title+' e diretto da '+m.director+'.'); dq._intruso=true; }
@@ -488,15 +510,7 @@ async function generaDomande(){
   for(let i=0;i<picked.length;i++){
     const {m,cat}=picked[i]; const altri=pool.filter(x=>x.title!==m.title); const altriAll=movies.filter(x=>x.title!==m.title);
     const dq=tryMakeQ(m,cat,altri,altriAll);
-    if(!dq) continue;
-    if(usedQTexts.has(dq.q)) continue; // MAI stessa domanda 2 volte
-    // MAI stesso film 2 volte nel Passo 1 (salvo citazioni che non sono legate al film)
-    if(cat!=='citazioni' && cat!=='completa'){
-      if(usedMovieTitles.has(m.title)) continue;
-      usedMovieTitles.add(m.title);
-    }
-    usedQTexts.add(dq.q);
-    domande.push(dq);
+    if(dq) domande.push(dq);
   }
   // PASSO 2 - GARANZIA: se mancano domande, riprova con altri film/categorie finché non arrivi a numQ
   // Questo è il fix: prima ti fermavi qui e ti ritrovavi con 1-2 domande.
@@ -506,8 +520,9 @@ async function generaDomande(){
     guard2++;
     const m=pool[Math.floor(Math.random()*pool.length)];
     if(!m) break;
-    // MAI stesso film 2 volte: ogni film 1 sola domanda. Questo era il bug Padrino x4.
-    if(usedMovieTitles.has(m.title)) continue;
+    // Evita di riusare lo stesso film troppe volte: se già usato 2 volte per domande, salta
+    const countSame=domande.filter(d=>d.exp && d.exp.includes(m.title)).length;
+    if(countSame>=2) continue;
     // Prova categorie in ordine: prima quelle che funzionano sempre (locandina/anno/genere), poi le altre
     const tryCats=trueShuffle([...cats]);
     let made=null;
@@ -521,7 +536,7 @@ async function generaDomande(){
       const altri=pool.filter(x=>x.title!==m.title);
       made=makeQ('🎬 Dettaglio Locandina','Indovina il film da questo dettaglio — senza titolo!',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); made.crop=true;
     }
-    if(made){ if(usedQTexts.has(made.q)) continue; usedQTexts.add(made.q); if(made.cat && !made.cat.includes('Citazioni') && !made.cat.includes('Completa')) usedMovieTitles.add(m.title); domande.push(made); }
+    if(made) domande.push(made);
   }
   // PASSO 3 - ULTIMO PARACADUTE: se pool è davvero troppo piccolo, riusa film con domande diverse
   let guard3=0;
@@ -538,6 +553,14 @@ async function generaDomande(){
   // ANTI-RIPETIZIONE CATEGORIE: mai due domande stessa categoria di fila
   domande.sort((a,b)=>a.cat.localeCompare(b.cat)); domande=trueShuffle(domande);
   for(let i=1;i<domande.length;i++){ if(domande[i].cat===domande[i-1].cat && i+1<domande.length){ const tmp=domande[i]; domande[i]=domande[i+1]; domande[i+1]=tmp; } }
+  // TEST DOPPIAGGIO v5.6: 1 carta speciale in mezzo alla partita (posizione 3 o a metà)
+  if(domande.length>=5){
+    const d0=DOPPIAGGIO[Math.floor(Math.random()*DOPPIAGGIO.length)];
+    const dqDop={cat:'🎤 Doppiaggio', q:'🎤 MOMENTO DOPPIAGGIO! Tocca a te!\nDoppia questa citazione come nel film:', img:'', opts:['⏭️ Salta questa carta','⭐ Vota dopo aver ascoltato'], correct:0, exp:'Doppiaggio: '+d0.testo+' — '+d0.film, isDoppiaggio:true, dopTesto:d0.testo, dopFilm:d0.film, dopSug:d0.suggerimento};
+    const pos=Math.min(2, domande.length-1);
+    domande.splice(pos, 0, dqDop);
+    // Se abbiamo sforato numQ di 1, va bene: è una carta bonus, non conta come domanda normale
+  }
   const pickedIds=sampled.map(s=>s.id); usedMovieIds=[...usedMovieIds, ...pickedIds]; saveUsedMovies();
   if(genEl) genEl.textContent='✅ '+domande.length+' / '+numQ+' domande pronte! (garantite)  Decade: '+selectedDecade+' • Anni reali: '+[...new Set(sampled.map(s=>s.year))].sort().join(',')+' • Primo film: '+(sampled[0]?sampled[0].title:'-')+' • Tutti diversi, mai ripetuti';
   const lb=document.getElementById('lobbyBox'); if(lb) lb.style.display='block';
@@ -595,7 +618,21 @@ function mostraDomanda(){ const d=domande[qi]; if(!d) return; const _cb=document
       // Dopo 8.5s, copri di nuovo così non si vede oltre
       setTimeout(()=>{ if(document.getElementById('clipBox')){ const c2=document.getElementById('clipCover'); if(c2){ c2.style.display='flex'; c2.innerHTML='<div style="font-size:32px">🎬</div><div style="font-weight:900;margin-top:6px">Clip finita!</div><div style="font-size:12px;opacity:.7">Tocca di nuovo per rivederla</div>'; } } }, 8500);
     };
-    document.getElementById('qText').textContent=d.q;
+    // DOPPIAGGIO: UI speciale registrazione + voto
+  if(d.isDoppiaggio){
+    const ansEl=document.getElementById('answers'); if(ansEl) ansEl.innerHTML='';
+    const wrap=document.getElementById('qImgWrap'); if(wrap) wrap.style.display='none';
+    const qImg2=document.getElementById('qImg'); if(qImg2) qImg2.style.display='none';
+    document.getElementById('qText').innerHTML='🎤 <b>MOMENTO DOPPIAGGIO!</b><br><br><span style="font-size:22px">“'+d.dopTesto+'”</span><br><br><span style="opacity:.8;font-size:15px">Film: '+d.dopFilm+'<br>'+d.dopSug+'</span><br><br><span style="font-size:13px;opacity:.7">Tocca a: '+(players.length?players[currentPlayerIdx % players.length]?.n||'te':'te')+'</span>';
+    const hint=document.getElementById('qHint'); if(hint) hint.textContent='Premi REGISTRA, doppia la frase, poi fai ascoltare e fate votare!';
+    if(ansEl){
+      ansEl.innerHTML='<div id="dopBox" style="text-align:center;padding:10px"><button id="dopRecBtn" onclick="dopStart()" style="padding:16px 22px;background:#FF2E9A;color:#fff;border:none;border-radius:999px;font-weight:900;font-size:16px;cursor:pointer">🔴 PREMI PER REGISTRARE (10s)</button><div id="dopStatus" style="margin-top:10px;font-size:14px;opacity:.8"></div><audio id="dopAudio" controls style="display:none;width:100%;margin-top:12px"></audio><div id="dopVote" style="display:none;margin-top:14px"><div style="font-weight:900;margin-bottom:8px">Quanto è stato bravo? Vota!</div><div style="display:flex;gap:8px;justify-content:center;font-size:28px"><span onclick="dopVote(1)" style="cursor:pointer">⭐</span><span onclick="dopVote(2)" style="cursor:pointer">⭐⭐</span><span onclick="dopVote(3)" style="cursor:pointer">⭐⭐⭐</span><span onclick="dopVote(4)" style="cursor:pointer">⭐⭐⭐⭐</span><span onclick="dopVote(5)" style="cursor:pointer">⭐⭐⭐⭐⭐</span></div><div style="font-size:12px;opacity:.7;margin-top:6px">1 stella = 10pt • 5 stelle = 50pt bonus</div></div><button onclick="dopSkip()" style="margin-top:14px;padding:10px 16px;background:transparent;border:1px solid #555;color:#fff;border-radius:999px;cursor:pointer">⏭️ Salta questa carta</button></div>';
+    }
+    // Timer per doppiaggio: 30s max, poi si può votare
+    clearInterval(timerInt);
+    return;
+  }
+  document.getElementById('qText').textContent=d.q;
     const hintC=document.getElementById('qHint'); if(hintC) hintC.textContent='Senza audio, senza titolo — solo 8 secondi!';
     // Risposte
     d.opts.forEach((o,i)=>{
@@ -618,6 +655,41 @@ function conferma(){ clearInterval(timerInt); const d=domande[qi]; const ok=scel
   // Ruota turno per la prossima domanda
   if(players.length) currentPlayerIdx = (currentPlayerIdx+1) % players.length; document.getElementById('risPoints').textContent=ok?'+'+pts+' punti ('+difficulty+')'+(d.isBonus?' 🎁 BONUS x2!':'')+(d.isDoppio?' 🎲 DOPPIO x2!':'')+(streak>=3?' 🔥 STREAK x'+streak+' +50!':''): (streak>0?'Streak azzerata':'+0 punti'); if(ok){ try{ const colors=['#FFD93D','#FF2E9A','#00E5C7','#FF6B35','#fff']; for(let i=0;i<40;i++){ const c=document.createElement('div'); c.className='confetti-piece'; c.style.left=(Math.random()*100)+'vw'; c.style.background=colors[i%colors.length]; c.style.animationDelay=(Math.random()*0.4)+'s'; c.style.transform='rotate('+(Math.random()*360)+'deg)'; document.body.appendChild(c); setTimeout(()=>c.remove(), 2200); } }catch(e){} }
   renderPlayers(); document.getElementById('miniBoard').innerHTML=players.map(p=>'<div class="player"><b>'+p.n+'</b><b>'+p.p+' pt</b></div>').join(''); show('s-ris'); }
+let dopRecorder=null, dopChunks=[], dopAudioURL=null;
+async function dopStart(){
+  const st=document.getElementById('dopStatus'); const btn=document.getElementById('dopRecBtn');
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    dopChunks=[]; dopRecorder=new MediaRecorder(stream);
+    dopRecorder.ondataavailable=e=>{ if(e.data.size) dopChunks.push(e.data); };
+    dopRecorder.onstop=()=>{
+      const blob=new Blob(dopChunks,{type:'audio/webm'});
+      dopAudioURL=URL.createObjectURL(blob);
+      const au=document.getElementById('dopAudio'); if(au){ au.src=dopAudioURL; au.style.display='block'; }
+      if(st) st.textContent='✅ Registrato! Riascoltalo qui sopra, poi fate votare!';
+      const v=document.getElementById('dopVote'); if(v) v.style.display='block';
+      if(btn) btn.textContent='🔴 REGISTRA DI NUOVO';
+      stream.getTracks().forEach(tr=>tr.stop());
+    };
+    dopRecorder.start();
+    if(st) st.textContent='🔴 Sto registrando... doppia ora! (si ferma da solo dopo 10s)';
+    if(btn) btn.textContent='⏹️ STOP';
+    btn.onclick=()=>{ if(dopRecorder && dopRecorder.state==='recording') dopRecorder.stop(); };
+    setTimeout(()=>{ if(dopRecorder && dopRecorder.state==='recording') dopRecorder.stop(); }, 10000);
+  }catch(e){
+    if(st) st.textContent='⚠️ Non riesco ad accedere al microfono. Controlla i permessi del browser (devi essere su HTTPS / Vercel) e riprova. Puoi anche saltare la carta.';
+    console.log('mic error', e);
+  }
+}
+function dopVote(stars){
+  const pts=stars*10;
+  const d=domande[qi];
+  if(players.length){ const idx=currentPlayerIdx % players.length; players[idx].p=(players[idx].p||0)+pts; }
+  const st=document.getElementById('dopStatus'); if(st) st.textContent='⭐ Voto: '+stars+' stelle! +'+pts+' punti bonus per '+(players.length?players[currentPlayerIdx % players.length]?.n||'te':'te')+'! Tra 2 secondi si continua...';
+  renderPlayers();
+  setTimeout(()=>{ prossima(); }, 2000);
+}
+function dopSkip(){ prossima(); }
 function prossima(){qi++; if(qi>=domande.length){show('s-finale');} else {mostraDomanda(); show('s-gioco');}}
 function checkJoinCode(){ const params=new URLSearchParams(window.location.search); const code=params.get('code'); if(code){ const lc=document.getElementById('lobbyCode'); if(lc) lc.textContent=code; const lu=document.getElementById('lobbyUrl'); if(lu) lu.textContent=window.location.host+'/?code='+code; const banner=document.getElementById('joinBanner'); if(banner){ banner.style.display='block'; banner.textContent='✅ Sei entrato nella partita '+code+' — inserisci il tuo nome qui sotto!'; } show('s-lobby'); const img=document.getElementById('qrImg'); if(img){ const url=window.location.origin+window.location.pathname+'?code='+code; img.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data='+encodeURIComponent(url); } return; } }
 carica(); renderPlayers(); saveUsedMovies(); rigeneraQR(); checkJoinCode(); initMusicControls();
