@@ -84,7 +84,7 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
   .order-item{padding:9px 10px!important;font-size:14px!important;min-height:42px}
 }
 
-/* ===== GRAFICA PREMIUM v7.2 • Senza Anime
+/* ===== GRAFICA PREMIUM v7.2 • Senza Anime - Fix Salva Film Home
 body{background:radial-gradient(1200px 600px at 50% -10%, #1A1405 0%, #0A0A0F 55%, #000 100%) !important;color:#F5F2EB !important;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif !important;-webkit-font-smoothing:antialiased}
 header{background:rgba(8,8,12,.85) !important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(201,162,39,.22) !important;padding:12px 20px !important;box-shadow:0 8px 32px rgba(0,0,0,.5)}
 .logo{font-weight:900 !important;font-size:20px !important;letter-spacing:.18em !important;text-transform:uppercase}
@@ -514,11 +514,13 @@ async function caricaMista(){
   const scelte=[...decadi].sort(()=>Math.random()-0.5).slice(0,3);
   const genreMap={28:'Azione',12:'Avventura',16:'Animazione',35:'Commedia',80:'Crime',99:'Documentario',18:'Dramma',10751:'Famiglia',14:'Fantasy',36:'Storia',27:'Horror',10402:'Musica',9648:'Mistero',10749:'Romantico',878:'Fantascienza',10770:'TV',53:'Thriller',10752:'Guerra',37:'Western'};
   const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
+  const oldMoviesMista=[...movies];
   const all=[];
   const mistaResults=await Promise.allSettled(scelte.map((dec)=>{ const range=getDecadeRange(dec); if(!range) return Promise.resolve(null); return tmdb('/discover/movie','primary_release_date.gte='+range[0]+'&primary_release_date.lte='+range[1]+'&sort_by=popularity.desc&vote_count.gte=100&page='+(1+Math.floor(Math.random()*12))); }));
   for(const r of mistaResults){ if(r.status==='fulfilled' && r.value && r.value.results) all.push(...r.value.results); }
   const seen=new Set(); movies=[];
   for(const m of all){ if(!seen.has(m.id) && m.title && m.poster_path){ seen.add(m.id); movies.push(mapMovie(m)); } }
+  if(!movies.length){ console.log('caricaMista 0 film - RIPRISTINO home'); movies=oldMoviesMista; try{ renderMovies(); }catch(e){} return; }
   movies=movies.sort(()=>Math.random()-0.5);
   await Promise.allSettled(movies.slice(0,6).map(async (mm)=>{ try{ const cd=await tmdb('/movie/'+mm.id+'/credits',''); if(cd.crew){ const dir=cd.crew.find(c=>c.job==='Director'); if(dir && dir.name && !/NOME|UNKNOWN/i.test(dir.name)) mm.director=dir.name; } if(cd.cast) mm.cast=cd.cast.filter(c=>c.name && !/NOME ATTORE|UNKNOWN/i.test(c.name)).slice(0,5).map(c=>c.name); }catch(e){} }));
   document.getElementById('filmCount').textContent='('+movies.length+' • mista)'; renderMovies();
@@ -529,6 +531,7 @@ async function caricaPerDecade(){
   const startYear=parseInt(range[0].slice(0,4)); const endYear=parseInt(range[1].slice(0,4));
   const genreMap={28:'Azione',12:'Avventura',16:'Animazione',35:'Commedia',80:'Crime',99:'Documentario',18:'Dramma',10751:'Famiglia',14:'Fantasy',36:'Storia',27:'Horror',10402:'Musica',9648:'Mistero',10749:'Romantico',878:'Fantascienza',10770:'TV',53:'Thriller',10752:'Guerra',37:'Western'};
   const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
+  const oldMovies=[...movies];
   const all=[];
   // ORA il filtro data è DENTRO endpoint, quindi anche la vecchia api lo capisce
   const tries=[
@@ -552,13 +555,14 @@ async function caricaPerDecade(){
   movies=movies.sort(()=>Math.random()-0.5);
   await Promise.allSettled(movies.slice(0,6).map(async (mm)=>{ try{ const cd=await tmdb('/movie/'+mm.id+'/credits',''); if(cd.crew){ const dir=cd.crew.find(c=>c.job==='Director'); if(dir && dir.name && !/NOME|UNKNOWN/i.test(dir.name)) mm.director=dir.name; } if(cd.cast) mm.cast=cd.cast.filter(c=>c.name && !/NOME ATTORE|UNKNOWN/i.test(c.name)).slice(0,5).map(c=>c.name); }catch(e){} }));
   if(movies.length===0){
-    console.log('caricaPerDecade 0 film - tengo i film della home, non svuoto');
-    // NON svuotare movies: la home ha già film buoni, usali
+    console.log('caricaPerDecade 0 film - RIPRISTINO i film della home');
+    movies=oldMovies; try{ renderMovies(); }catch(e){}
     return;
   }
   document.getElementById('filmCount').textContent='('+movies.length+' • '+selectedDecade+')'; renderMovies();
 }
 async function carica(){
+  const _oldCarica=[...movies];
   const genreMap={28:'Azione',12:'Avventura',16:'Animazione',35:'Commedia',80:'Crime',99:'Documentario',18:'Dramma',10751:'Famiglia',14:'Fantasy',36:'Storia',27:'Horror',10402:'Musica',9648:'Mistero',10749:'Romantico',878:'Fantascienza',10770:'TV',53:'Thriller',10752:'Guerra',37:'Western'};
   const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
   try{
@@ -572,6 +576,7 @@ async function carica(){
     for(const m of all){ if(!seen.has(m.id) && m.title && m.poster_path){ seen.add(m.id); movies.push(mapMovie(m)); } }
     movies=movies.sort(()=>Math.random()-0.5);
     await Promise.allSettled(movies.slice(0,6).map(async (mm)=>{ try{ const cd=await tmdb('/movie/'+mm.id+'/credits',''); if(cd.crew){ const dir=cd.crew.find(c=>c.job==='Director'); if(dir && dir.name && !/NOME|UNKNOWN/i.test(dir.name)) mm.director=dir.name; } if(cd.cast) mm.cast=cd.cast.filter(c=>c.name && !/NOME ATTORE|UNKNOWN/i.test(c.name)).slice(0,5).map(c=>c.name); }catch(e){} }));
+    if(!movies.length){ movies=_oldCarica; try{ renderMovies(); }catch(e){} return; }
     document.getElementById('filmCount').textContent='('+movies.length+')'; renderMovies();
   }catch(e){
     movies=[{id:238,title:'Il Padrino',year:'1972',vote:9.2,poster:'https://image.tmdb.org/t/p/w500/3bhkrj58Vtu7enYsRolD1fZdja1.jpg',overview:'La famiglia Corleone.',genres:['Crime','Dramma'],director:'Francis Ford Coppola',cast:['Marlon Brando','Al Pacino']},{id:680,title:'Pulp Fiction',year:'1994',vote:8.9,poster:'https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg',overview:'Storie intrecciate.',genres:['Crime','Dramma'],director:'Quentin Tarantino',cast:['John Travolta','Samuel L. Jackson']}];
@@ -1326,7 +1331,7 @@ async function generaDomande(){
     })();
     const timeoutJob=new Promise((_,rej)=>setTimeout(()=>rej(new Error('TMDB timeout 25s')), 25000));
     await Promise.race([caricaJob, timeoutJob]);
-  }catch(e){ console.log('TMDB fallito/timeout, tengo i film della home', e); if(!movies.length) useOfflineMovies(); }
+  }catch(e){ console.log('TMDB fallito/timeout, tengo i film della home', e); try{ const ge=document.getElementById('genStatus'); if(ge && movies.length) ge.innerHTML='⚠️ TMDB ha fatto un colpo a vuoto ('+e.message+') — uso i <b>'+movies.length+' film della home</b>, si gioca lo stesso!'; }catch(_){} if(!movies.length) useOfflineMovies(); }
   if(!movies.length){ useOfflineMovies(); if(genEl) genEl.innerHTML='⚠️ TMDB non risponde — uso <b>modalità offline</b> (30 film famosi). Si gioca lo stesso! <button onclick="generaDomande()" style="background:#FFD93D;border:none;padding:8px 14px;border-radius:10px;font-weight:900;cursor:pointer;margin-left:8px">🔄 Riprova TMDB</button>'; }
   else if(movies.length && movies[0] && movies[0].id>=9000){ if(genEl) genEl.innerHTML='⚠️ TMDB non risponde — <b>modalità offline</b> (30 film). Si gioca lo stesso!'; }
   else if(movies.length){ if(genEl) genEl.innerHTML='✅ <b>'+movies.length+' film TMDB</b> pronti — buona partita!'; }
