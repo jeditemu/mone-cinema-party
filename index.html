@@ -219,7 +219,7 @@ setTimeout(skipIntro, 1800);
 <p>📅 Decade:</p><div id="decadeGroup"><span class="pill sel" data-decade="all" onclick="setDecade('all',this)">🌍 Tutte</span><span class="pill" data-decade="pre80" onclick="setDecade('pre80',this)">🎞️ Classici &lt;80</span><span class="pill" data-decade="80" onclick="setDecade('80',this)">🕺 Anni 80</span><span class="pill" data-decade="90" onclick="setDecade('90',this)">📼 Anni 90</span><span class="pill" data-decade="2000" onclick="setDecade('2000',this)">💿 Anni 2000</span><span class="pill" data-decade="2010" onclick="setDecade('2010',this)">📱 Anni 2010</span><span class="pill" data-decade="2020" onclick="setDecade('2020',this)">🔥 Anni 2020</span><span class="pill" data-decade="mista" onclick="setDecade('mista',this)">🎲 Mista</span></div><p id="decadeDesc" style="background:#14141B;padding:12px;border-radius:12px;font-size:14px">Tutte le epoche.</p>
 <p>Modalità:</p><div id="modeGroup"><span class="pill sel" onclick="setMode('classica',this)">🎬 Classica</span><span class="pill" onclick="setMode('blitz',this)">⚡ Blitz</span><span class="pill" onclick="setMode('sopravvivenza',this)">💀 Sopravvivenza</span><span class="pill" onclick="setMode('squadre',this)">👥 Squadre</span></div>
 </div>
-<br><button onclick="generaDomande()" style="width:100%;padding:16px;font-size:17px;background:#FFD93D;border:none;border-radius:14px;font-weight:900;cursor:pointer">🎲 Genera domande da TMDB • v5.1</button><p id="genStatus" style="text-align:center;margin-top:10px"></p>
+<br><button onclick="generaDomande()" style="width:100%;padding:16px;font-size:17px;background:#FFD93D;border:none;border-radius:14px;font-weight:900;cursor:pointer">🎲 Genera domande da TMDB • v7.2</button><p id="genStatus" style="text-align:center;margin-top:10px"></p>
 <div id="lobbyBox" style="display:none"><h3>🎭 Lobby</h3><div id="players"></div><div style="display:flex;gap:8px;margin-top:10px"><input id="newPlayer" placeholder="Nome giocatore" style="flex:1;padding:12px;border-radius:12px;border:1px solid #333;background:#111;color:#fff"><button onclick="addPlayer()" style="padding:12px 18px;background:#FFD93D;border:none;border-radius:12px;font-weight:900;cursor:pointer">+ Aggiungi</button></div><button onclick="inizia()" style="width:100%;margin-top:12px;padding:16px;background:#00E5C7;border:none;border-radius:14px;font-weight:900;cursor:pointer;font-size:16px">▶️ INIZIA PARTITA</button></div>
 </section>
 <section id="s-lobby" class="screen">
@@ -1525,6 +1525,12 @@ async function generaDomande(){
   // ANTI-RIPETIZIONE CATEGORIE: mai due domande stessa categoria di fila
   domande.sort((a,b)=>a.cat.localeCompare(b.cat)); domande=trueShuffle(domande);
   for(let i=1;i<domande.length;i++){ if(domande[i].cat===domande[i-1].cat && i+1<domande.length){ const tmp=domande[i]; domande[i]=domande[i+1]; domande[i+1]=tmp; } }
+  // FIX v7.2: dopo Genera, MOSTRA la lobby (era display:none) così vedi Aggiungi + INIZIA
+  try{
+    const lb=document.getElementById('lobbyBox'); if(lb) lb.style.display='block';
+    if(genEl) genEl.innerHTML='✅ <b>'+domande.length+' domande pronte!</b> Ora aggiungi i giocatori qui sotto e premi <b>▶️ INIZIA PARTITA</b>';
+    if(lb) lb.scrollIntoView({behavior:'smooth', block:'start'});
+  }catch(e){}
   }
 function mostraDomanda(){
   const d=domande[qi]; if(!d) return;
