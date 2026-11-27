@@ -38,6 +38,10 @@ header{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap
 .poster-full{width:210px;height:315px;margin:0 auto;border-radius:14px;overflow:hidden;position:relative;border:3px solid #C9A227;box-shadow:0 10px 40px rgba(0,0,0,.6);background:#111}
 .poster-full img{width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;animation:none!important;transform:none!important}
 .poster-full::after{display:none}
+/* FIX ICONA SOTTO LOCANDINA: quando c'è poster-full, l'icona non deve mai apparire */
+.poster-full ~ #mascotDiv, .poster-full + #mascotDiv { display:none !important; }
+#qImgWrap.poster-full { margin-bottom:14px; }
+
 
 .poster-peek::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 45%, transparent 55%, rgba(0,0,0,.35) 100%);pointer-events:none}
 @keyframes peekIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
@@ -196,8 +200,19 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
   <button id="introSkip" onclick="event.stopPropagation();skipIntro()">Salta ›</button>
 </div>
 <script>
-function skipIntro(){ const o=document.getElementById('introOverlay'); if(o && !o.classList.contains('hide')){ o.classList.add('hide'); setTimeout(()=>o.remove(), 480); } }
-setTimeout(skipIntro, 1800);
+  // 🎬 INTRO "MONE'S ta-dum" - originale, non copia Netflix: boom profondo + 2 note luminose, 1.8s
+  let _introCtx=null, _introPlayed=false;
+  function playMoneTaDum(){ if(_introPlayed) return; _introPlayed=true; try{
+    _introCtx=_introCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const ctx=_introCtx; const t0=ctx.currentTime+0.05;
+    const o1=ctx.createOscillator(); o1.type='sine'; o1.frequency.setValueAtTime(65,t0); o1.frequency.exponentialRampToValueAtTime(45,t0+0.6);
+    const g1=ctx.createGain(); g1.gain.setValueAtTime(0.0001,t0); g1.gain.exponentialRampToValueAtTime(0.22,t0+0.05); g1.gain.exponentialRampToValueAtTime(0.0001,t0+1.1);
+    o1.connect(g1); g1.connect(ctx.destination); o1.start(t0); o1.stop(t0+1.2);
+    [440,660].forEach((f,i)=>{ const o=ctx.createOscillator(); o.type='triangle'; o.frequency.value=f; const g=ctx.createGain(); const s=t0+0.55+i*0.22; g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.12,s+0.03); g.gain.exponentialRampToValueAtTime(0.0001,s+0.9); o.connect(g); g.connect(ctx.destination); o.start(s); o.stop(s+1.0); });
+  }catch(e){} }
+  setTimeout(()=>{ try{ playMoneTaDum(); }catch(e){} }, 200);
+  function skipIntro(){ try{ playMoneTaDum(); }catch(e){} const o=document.getElementById('introOverlay'); if(o && !o.classList.contains('hide')){ o.classList.add('hide'); setTimeout(()=>o.remove(), 480); } }
+  setTimeout(skipIntro, 1800);
 </script>
 
 <header><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center"><div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#FFD93D,#C9A227);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 18px rgba(201,162,39,.45)">🎬</div><div class="logo"><span>MONE's</span>&nbsp;CINEMA PARTY</div><span class="badge"><span class="live-dot"></span> ●</span><div class="music-ctrl"><button id="musicBtn" onclick="toggleMusic()">🔥 Camino: OFF</button><button class="ambient-btn" data-ambient="camino" onclick="setAmbient('camino')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🔥 Camino</button><button class="ambient-btn" data-ambient="pioggia" onclick="setAmbient('pioggia')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🌧️ Pioggia</button><button class="ambient-btn" data-ambient="foresta" onclick="setAmbient('foresta')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🌲 Foresta</button><span>🔈</span><input id="volSlider" type="range" min="0" max="100" value="40" style="--fill:40%"><span id="volLabel" style="font-size:13px;font-weight:900;min-width:38px">40%</span></div></div></header>
@@ -478,7 +493,44 @@ function startMusic(){
 function stopMusic(){ stopAmbientMP3(); musicOn=false; if(musicTimer) clearTimeout(musicTimer); fireNodes.forEach(n=>{ try{ n.src.stop(); }catch(e){} }); fireNodes=[]; const btn=document.getElementById('musicBtn'); if(btn){ btn.textContent='🔥 Camino: OFF'; btn.style.color='#fff'; } }
 function playNoteSoft(freqMidi, when, dur, type, vol){ const freq=440*Math.pow(2,(freqMidi-69)/12); const osc=audioCtx.createOscillator(); osc.type=type; osc.frequency.value=freq; const gain=audioCtx.createGain(); const v=vol*musicVolume*2.5; gain.gain.setValueAtTime(0.0001,when); gain.gain.exponentialRampToValueAtTime(Math.max(v,0.0001),when+0.03); gain.gain.exponentialRampToValueAtTime(0.0001,when+dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(when); osc.stop(when+dur+0.05); }
 
-function playDing(){ if(!audioCtx||!musicOn) return; try{ const t0=audioCtx.currentTime; const buf=makeNoiseBuffer(audioCtx,0.1); const s=audioCtx.createBufferSource(); s.buffer=buf; const hp=audioCtx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=2000; const g=audioCtx.createGain(); g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.12*musicVolume,t0+0.005); g.gain.exponentialRampToValueAtTime(0.0001,t0+0.08); s.connect(hp); hp.connect(g); g.connect(audioCtx.destination); s.start(t0); s.stop(t0+0.1); }catch(e){} }
+// SUONI RISPOSTA - volume moderato (0.12), mai invadenti, mai sovrapposti
+let _lastSoundAt=0;
+function _canPlaySound(){ const now=Date.now(); if(now-_lastSoundAt<250) return false; _lastSoundAt=now; return true; }
+function playDing(){ // ✅ GIUSTA: ding pulito a 2 note (Mi5 -> Sol5), morbido
+  if(!audioCtx||!musicOn||!_canPlaySound()) return; try{
+    const t0=audioCtx.currentTime;
+    [659.25, 783.99].forEach((f,i)=>{
+      const o=audioCtx.createOscillator(); o.type='sine'; o.frequency.value=f;
+      const g=audioCtx.createGain(); const s=t0+i*0.09;
+      g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.12*musicVolume,s+0.02); g.gain.exponentialRampToValueAtTime(0.0001,s+0.45);
+      o.connect(g); g.connect(audioCtx.destination); o.start(s); o.stop(s+0.5);
+    });
+  }catch(e){}
+}
+function playWrong(){ // ❌ SBAGLIATA: thud basso e corto (180Hz -> 110Hz), morbido, non punitivo
+  if(!audioCtx||!musicOn||!_canPlaySound()) return; try{
+    const t0=audioCtx.currentTime;
+    const o=audioCtx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(180,t0); o.frequency.exponentialRampToValueAtTime(110,t0+0.18);
+    const g=audioCtx.createGain(); g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.10*musicVolume,t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+0.22);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0+0.25);
+  }catch(e){}
+}
+function playIntroTaDum(){ // 🎬 INTRO "MONE'S ta-dum" originale: boom profondo + campanella luminosa, 1.8s, non copia Netflix
+  if(!audioCtx) return; try{
+    const t0=audioCtx.currentTime+0.05;
+    // Boom profondo
+    const o1=audioCtx.createOscillator(); o1.type='sine'; o1.frequency.setValueAtTime(65,t0); o1.frequency.exponentialRampToValueAtTime(45,t0+0.6);
+    const g1=audioCtx.createGain(); g1.gain.setValueAtTime(0.0001,t0); g1.gain.exponentialRampToValueAtTime(0.25,t0+0.05); g1.gain.exponentialRampToValueAtTime(0.0001,t0+1.1);
+    o1.connect(g1); g1.connect(audioCtx.destination); o1.start(t0); o1.stop(t0+1.2);
+    // Campanella luminosa (2 note, come un "ta-dum" ma nostro)
+    [440, 660].forEach((f,i)=>{
+      const o=audioCtx.createOscillator(); o.type='triangle'; o.frequency.value=f;
+      const g=audioCtx.createGain(); const s=t0+0.55+i*0.22;
+      g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.14,s+0.03); g.gain.exponentialRampToValueAtTime(0.0001,s+0.9);
+      o.connect(g); g.connect(audioCtx.destination); o.start(s); o.stop(s+1.0);
+    });
+  }catch(e){}
+}
 function initMusicControls(){ const s=document.getElementById('volSlider'); if(s){ s.style.setProperty('--fill', s.value+'%'); s.addEventListener('input',function(){ setMusicVolume(this.value); }); s.addEventListener('change',function(){ setMusicVolume(this.value); }); } }
 // ===== TMDB =====
 async function tmdb(path, extra){ let lang='it-IT'; let ex=extra||''; if(ex.includes('language=')){ const mm=ex.match(/language=([^&]+)/); if(mm) lang=mm[1]; ex=ex.replace(/language=[^&]+&?/,''); } const full = path + '?language='+lang + (ex?'&'+ex:''); const url='/api/tmdb?endpoint='+encodeURIComponent(full); const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(), 15000); try{ const r=await fetch(url,{signal:ctrl.signal}); clearTimeout(to); const text=await r.text(); let data; try{ data=JSON.parse(text); }catch(e){ throw new Error('API non-JSON'); } if(!r.ok) throw new Error('API '+r.status); return data; }catch(e){ clearTimeout(to); throw e; } }
@@ -1658,6 +1710,9 @@ function mostraDomanda(){
   // ANTI-BLOCCO: se domanda rotta/manca, salta alla prossima invece di bloccare il gioco alla 12ª
   if(!d || !d.opts || !Array.isArray(d.opts) || d.opts.length<2){ qi++; if(qi>=domande.length){ mostraFinale(); return; } mostraDomanda(); return; }
   if(d.noImg) d.img=''; // MAI immagine per Prima/Dopo, Easter, Segreti, Vita, Citazioni, ecc.
+  window._qStartAt=Date.now(); window._qTempoScelto=tempoScelto; // Per bonus velocità
+  // FIX ICONA SOTTO LOCANDINA: se c'è locandina, l'icona popcorn NON deve esistere proprio (non solo nascosta)
+  if(d.img){ const _mm0=document.getElementById('mascotDiv'); if(_mm0) _mm0.remove(); }
   // Forza noImg anche per categorie che non devono mai avere immagine
   if(/Prima o Dopo|Easter Egg|Segreti|Vita da Star|Citazioni|Completa la Citazione|Chi Sono|Trama/.test(d.cat||'')){ d.img=''; d.noImg=true; }
   window._answered=false; scelta=-1;
@@ -1669,7 +1724,7 @@ function mostraDomanda(){
     // Altrimenti (Anno, Registi, Genere, Intruso, Falso, ecc.) -> locandina INTERA rettangolare, come nelle vecchie versioni.
     if(d.crop || d.zoom || d.isPuzzle){ wrap.className='poster-peek'; wrap.style.height='230px'; wrap.style.width='230px'; }
     else { wrap.className='poster-full'; wrap.style.height='315px'; wrap.style.width='210px'; }
-  } const _mm=document.getElementById('mascotDiv'); if(_mm) _mm.style.display='none'; } else {
+  } const _mm=document.getElementById('mascotDiv'); if(_mm) _mm.remove(); } else {
     qImg.style.display='none'; wrap.style.height='auto'; wrap.className='';
     let _m=document.getElementById('mascotDiv'); if(!_m){ _m=document.createElement('div'); _m.id='mascotDiv'; _m.className='cinema-mascot-big'; const _qt=document.getElementById('qText'); if(_qt && _qt.parentNode) _qt.parentNode.insertBefore(_m, _qt); else wrap.parentNode.insertBefore(_m, wrap.nextSibling); }
     const catIcons={'Locandina':'🎬','Attori':'🎭','Registi':'🎥','Trama':'📖','Anno':'📅','Genere':'🏷️','Citazioni':'💬','Intruso':'🚫','Prima o Dopo':'⏱️','Falso':'🕵️','Completa':'💬','Collega':'🔗','Chi Sono':'❓','Vero o Falso':'✅','Zoom':'🔍','Puzzle':'🧩','Doppio':'🎲','Clip':'🎬','Clip Trailer':'🎬'};
@@ -1761,7 +1816,10 @@ function mostraDomanda(){
     const chipsD = [d.duelA, d.duelB].map(nm=>{ const pi=players.findIndex(pl=>pl.n===nm); return '<button onclick="claimAllPlay('+pi+',this)" style="padding:10px 18px;border-radius:999px;border:2px solid #FFD93D;background:#111;color:#fff;font-weight:900;cursor:pointer;font-size:15px">'+nm+'</button>'; }).join('');
     answersHTML = '<div style="background:linear-gradient(135deg,#111,#2A1A00);border:2px solid #FFD93D;border-radius:16px;padding:14px;margin-bottom:12px;text-align:center"><div style="font-weight:900;font-size:18px;color:#FFD93D">🏆 DUELLO FINALE</div><div style="font-size:14px;margin-top:4px">'+d.duelA+' O '+d.duelB+'</div><div style="font-size:13px;opacity:.8">Chi indovina vince la serata. Chi sbaglia la perde.</div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px">'+chipsD+'</div><div id="allPlayClaimLabel" style="font-size:13px;font-weight:800;margin-top:8px;color:#FFD93D">Tocca il tuo nome per sfidare!</div></div>' + answersHTML;
   }
-  document.getElementById('answers').innerHTML=answersHTML; clearInterval(timerInt); tempo=tempoScelto; document.getElementById('timer').textContent=tempo+'s'; const fill=document.getElementById('timerFill'); if(fill) fill.style.width='100%'; timerInt=setInterval(()=>{tempo--; document.getElementById('timer').textContent=tempo+'s'; if(fill) fill.style.width=(tempo/tempoScelto*100)+'%'; if(tempo<=0){clearInterval(timerInt); if(!window._answered){ window._answered=true; scelta=-1; conferma(); }}},1000); }catch(e){ console.log('Domanda rotta, salto alla prossima',e); qi++; if(qi>=domande.length){ mostraFinale(); return; } mostraDomanda(); return; }
+  document.getElementById('answers').innerHTML=answersHTML; clearInterval(timerInt); tempo=tempoScelto; document.getElementById('timer').textContent=tempo+'s'; const fill=document.getElementById('timerFill'); if(fill) fill.style.width='100%'; timerInt=setInterval(()=>{tempo--; document.getElementById('timer').textContent=tempo+'s'; if(fill) fill.style.width=(tempo/tempoScelto*100)+'%'; if(tempo<=0){clearInterval(timerInt); if(!window._answered){ window._answered=true; scelta=-1; conferma(); }}},1000);
+  // FIX FINALE ICONA: se c'è locandina, niente icona sotto. Se non c'è, l'icona resta.
+  try{ if(d.img){ const _mmF=document.getElementById('mascotDiv'); if(_mmF) _mmF.remove(); } }catch(e){}
+  }catch(e){ console.log('Domanda rotta, salto alla prossima',e); qi++; if(qi>=domande.length){ mostraFinale(); return; } mostraDomanda(); return; }
 }
 function claimAllPlay(pi, el){
   allPlayClaimedIdx=pi;
@@ -1771,18 +1829,32 @@ function claimAllPlay(pi, el){
   // Per il punteggio, il prenotato diventa il giocatore di turno per questa domanda
   if(players.length) currentPlayerIdx=pi;
 }
-function rispondi(i){ if(window._answered) return; window._answered=true; scelta=i; clearInterval(timerInt); if(musicOn){ try{ playDing(); }catch(e){} } const d=domande[qi]; document.querySelectorAll('.ans').forEach((a,idx)=>{ a.classList.add('dim'); if(idx===d.correct) a.classList.add('correct'); if(idx===i && i!==d.correct) a.classList.add('wrong'); }); setTimeout(()=>{ conferma(); }, 750); }
-function conferma(){ clearInterval(timerInt); const d=domande[qi]; const ok=scelta===d.correct; document.getElementById('risTitle').textContent=ok?'✅ CORRETTA!':'❌ Sbagliata! Era: '+d.opts[d.correct]; document.getElementById('risExp').textContent=d.exp; let basePts=ok?(difficulty==='facile'?100:difficulty==='media'?250:difficulty==='difficile'?500:250):0;
-  if(ok && d.isBonus) basePts*=2;
-  if(ok && d.isDoppio) basePts*=2;
-  if(ok && d.isAllPlay) basePts*=2;
-  if(ok && d.isDuel) basePts+=500;
-  if(ok){ streak++; if(streak>=3) basePts+=50; } else { streak=0; }
+function rispondi(i){ if(window._answered) return; window._answered=true; scelta=i; clearInterval(timerInt); if(musicOn){ try{ if(i===d.correct) playDing(); else playWrong(); }catch(e){} } const d=domande[qi]; document.querySelectorAll('.ans').forEach((a,idx)=>{ a.classList.add('dim'); if(idx===d.correct) a.classList.add('correct'); if(idx===i && i!==d.correct) a.classList.add('wrong'); }); setTimeout(()=>{ conferma(); }, 750); }
+function conferma(){ clearInterval(timerInt); const d=domande[qi]; const ok=scelta===d.correct; document.getElementById('risTitle').textContent=ok?'✅ CORRETTA!':'❌ Sbagliata! Era: '+d.opts[d.correct]; document.getElementById('risExp').textContent=d.exp; let basePts=0; let _speedB=0,_streakB=0,_comboB=0,_multL='';
+  if(ok){
+    const baseVal=(difficulty==='facile'?100:difficulty==='media'?250:difficulty==='difficile'?500:250);
+    basePts=baseVal;
+    const elapsed=(Date.now()-(window._qStartAt||Date.now()))/1000; const total=window._qTempoScelto||30; const frac=Math.max(0,Math.min(1,1-elapsed/Math.max(1,total)));
+    if(frac>=0.75) _speedB=100; else if(frac>=0.5) _speedB=50; else if(frac>=0.25) _speedB=25;
+    streak++;
+    if(streak>=8) _streakB=250; else if(streak>=5) _streakB=120; else if(streak>=3) _streakB=50;
+    if(streak===2) _comboB=25;
+    basePts=basePts+_speedB+_streakB+_comboB;
+    if(d.isBonus){ basePts*=2; _multL+=' 🎁 BONUS x2'; }
+    if(d.isDoppio){ basePts*=2; _multL+=' 🎲 DOPPIO x2'; }
+    if(d.isAllPlay){ basePts*=2; _multL+=' ⚡ ALL PLAY x2'; }
+    if(d.isDuel){ basePts+=500; _multL+=' 🏆 DUELLO +500'; }
+    window._lastScoreDetail='Base '+baseVal+(_speedB?(' + Velocità '+_speedB):'')+(_streakB?(' + Streak x'+streak+' '+_streakB):'')+(_comboB?(' + Combo '+_comboB):'')+_multL;
+  } else { streak=0; window._lastScoreDetail=''; }
   const pts=basePts;
   // FIX PUNTEGGIO: somma davvero al giocatore di turno
   if(players.length){ const idx=currentPlayerIdx % players.length; players[idx].p = (players[idx].p||0) + pts; }
   // Ruota turno per la prossima domanda
-  if(players.length) currentPlayerIdx = (currentPlayerIdx+1) % players.length; document.getElementById('risPoints').textContent=ok?'+'+pts+' punti ('+difficulty+')'+(d.isBonus?' 🎁 BONUS x2!':'')+(d.isDoppio?' 🎲 DOPPIO x2!':'')+(d.isAllPlay?' ⚡ ALL PLAY x2!':'')+(d.isDuel?' 🏆 DUELLO +500!':'')+(streak>=3?' 🔥 STREAK x'+streak+' +50!':''): (streak>0?'Streak azzerata':'+0 punti'); if(ok){ try{ const colors=['#FFD93D','#FF2E9A','#00E5C7','#FF6B35','#fff']; for(let i=0;i<40;i++){ const c=document.createElement('div'); c.className='confetti-piece'; c.style.left=(Math.random()*100)+'vw'; c.style.background=colors[i%colors.length]; c.style.animationDelay=(Math.random()*0.4)+'s'; c.style.transform='rotate('+(Math.random()*360)+'deg)'; document.body.appendChild(c); setTimeout(()=>c.remove(), 2200); } }catch(e){} }
+  if(players.length) currentPlayerIdx = (currentPlayerIdx+1) % players.length; document.getElementById('risPoints').textContent=ok?('+'+pts+' punti  •  '+(window._lastScoreDetail||'')): (streak>0?'Streak azzerata':'+0 punti'); if(ok){ try{
+    // PREMIUM: niente coriandoli che cadono. Bagliore dorato + pulsazione della carta, come Netflix.
+    const ris=document.getElementById('s-ris'); if(ris){ ris.classList.remove('premium-glow'); void ris.offsetWidth; ris.classList.add('premium-glow'); setTimeout(()=>ris.classList.remove('premium-glow'), 1200); }
+    const ansBtns=document.querySelectorAll('.ans'); ansBtns.forEach(b=>{ if(b.classList.contains('correct')){ b.classList.remove('premium-pulse'); void b.offsetWidth; b.classList.add('premium-pulse'); } });
+  }catch(e){} }
   renderPlayers(); document.getElementById('miniBoard').innerHTML=players.map(p=>'<div class="player"><b>'+p.n+'</b><b>'+p.p+' pt</b></div>').join(''); show('s-ris'); }
 
 function rivincita(){ if(!players.length){ nuovaPartita(); return; } players.forEach(p=>{ p.p=0; }); qi=0; currentPlayerIdx=0; duelMode=false; duelDone=false; duelWinner=null; allPlayClaimedIdx=null; generaDomande().then(()=>{ mostraDomanda(); show('s-gioco'); }); }
