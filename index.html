@@ -1412,13 +1412,30 @@ async function generaDomande(){
     // 4) Non trovato -> '' , MAI un film a caso
     return '';
   }
+
+  // HELPER ANNI PLAUSIBILI: mai futuro oltre 2026, mai prima del 1930, mai uguale al vero
+  function wrongYearPlausible(realYear){
+    const y=parseInt(realYear||'2000'); const deltas=[-7,-5,-4,-3,-2,2,3,4,5,7];
+    const out=[];
+    for(const d of deltas){ const c=y+d; if(c!==y && c>=1930 && c<=2026) out.push(String(c)); }
+    // Se il film è del 2026, tutti i delta positivi sono futuro -> usa solo negativi (già filtrati)
+    // Se il film è vecchissimo, usa solo positivi
+    return out;
+  }
+  function wrongYearsForAnno(realYear){
+    const all=wrongYearPlausible(realYear);
+    // Mescola e prendi 3 diversi
+    const sh=[...all].sort(()=>Math.random()-0.5);
+    return sh.slice(0,3);
+  }
+
   function tryMakeQ(m, cat, altri, altriAll){
     let dq=null;
     if(cat==='locandina'){ dq=makeQ('🎬 Dettaglio Locandina','Indovina il film da questo dettaglio — senza titolo!',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.crop=true; }
     else if(cat==='attori'){ if(!m.cast || !m.cast.length || !isValidName(m.cast[0])) return null; const at=m.cast[0]; if(Math.random()<0.5){ dq=makeQ('🎭 Attori','In quale film recita '+at+'?','',m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),at+' recita in '+m.title+'.'); dq.crop=true; } else { const w=trueShuffle(altriAll.flatMap(x=>x.cast||[]).filter(a=>a!==at && isValidName(a))).slice(0,3); if(w.length<3) return null; dq=makeQ('🎭 Attori','Chi recita in "'+m.title+'"?',m.poster,at,w,at+' recita in '+m.title+'.'); } }
     else if(cat==='registi'){ if(!isValidName(m.director)) return null; const w=trueShuffle(fakeDir.filter(d=>d!==m.director)).slice(0,3); dq=makeQ('🎥 Registi','Chi ha diretto "'+m.title+'"?',m.poster,m.director,w,m.title+' e diretto da '+m.director+'.'); }
     else if(cat==='trama'){ if(!m.overview || m.overview.length<20) return null; dq=makeQ('📖 Trama','Di quale film e questa trama?\n"'+m.overview.slice(0,180)+'..."','',m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.overview.slice(0,160)); }
-    else if(cat==='anno'){ dq=makeQ('📅 Anno','In che anno e uscito "'+m.title+'"?',m.poster,m.year,[String(parseInt(m.year)-2),String(parseInt(m.year)+3),String(parseInt(m.year)-5)],'E uscito nel '+m.year+'.'); }
+    else if(cat==='anno'){ const wy=wrongYearsForAnno(m.year); if(wy.length<3) return null; dq=makeQ('📅 Anno','In che anno e uscito "'+m.title+'"?',m.poster,m.year,wy,'E uscito nel '+m.year+'.'); }
     else if(cat==='genere'){ const g=m.genres[0]||'Dramma'; dq=makeQ('🏷️ Genere','Di che genere e "'+m.title+'"?',m.poster,g,['Commedia','Horror','Fantascienza','Azione','Romantico'].filter(x=>x!==g).slice(0,3),m.title+' e '+g+'.'); }
     else if(cat==='citazioni'){ const c=getCitazioneRandom(); dq=makeQ('💬 Citazioni',c.q,'',c.a,c.w,c.exp); }
     else if(cat==='completa'){ const c=getCompletaRandom(); dq=makeQ('💬 Completa la Citazione',c.q,'',c.a,c.w,c.exp); }
@@ -1427,11 +1444,11 @@ async function generaDomande(){
       else { if(!isValidName(m.director)) return null; const intrusoDir=trueShuffle(fakeDir.filter(d=>d!==m.director)).slice(0,1)[0]; const altriReg=trueShuffle(fakeDir.filter(d=>d!==m.director&&d!==intrusoDir)).slice(0,2); dq=makeQ('🚫 L\'Intruso','Quale di questi NON ha diretto "'+m.title+'"?',m.poster,intrusoDir,[m.director,...altriReg],'L\'intruso e '+intrusoDir+' - '+m.title+' e diretto da '+m.director+'.'); dq._intruso=true; }
     }
     else if(cat==='primadopo'){ const other=trueShuffle(pool.filter(x=>x.id!==m.id&&x.year!==m.year)).slice(0,1)[0]; if(!other) return null; const prima=parseInt(m.year)<parseInt(other.year)?m:other; const dopo=prima===m?other:m; const wrongs=[dopo.title, ...trueShuffle(pool.filter(x=>x.title!==m.title&&x.title!==other.title)).slice(0,2).map(x=>x.title)]; dq=makeQ('⏱️ Prima o Dopo','Cosa e uscito PRIMA?\n"'+m.title+'" O "'+other.title+'"',prima.poster||m.poster,prima.title,wrongs,prima.title+' ('+prima.year+') e uscito prima di '+dopo.title+' ('+dopo.year+').'); dq._primaTitle=prima.title; }
-    else if(cat==='falso'){ if(!isValidName(m.director)) return null; const wrongDir=trueShuffle(fakeDir.filter(d=>d!==m.director)).slice(0,1)[0]; const wrongYear=String(parseInt(m.year)+7); const wrongActor=trueShuffle(altriAll.flatMap(x=>x.cast||[]).filter(a=>!(m.cast||[]).includes(a)&&isValidName(a))).slice(0,1)[0]||'Tom Cruise'; const falso='E stato diretto da '+wrongDir; dq=makeQ('🕵️ Il Falso','Quale dettaglio su "'+m.title+'" e FALSO?',m.poster,falso,['E uscito nel '+m.year,'E diretto da '+m.director,'Ha come protagonista '+(m.cast&&m.cast[0]||'un attore famoso')],falso+' e FALSO! '+m.title+' e diretto da '+m.director+' ed e uscito nel '+m.year+'.'); }
+    else if(cat==='falso'){ if(!isValidName(m.director)) return null; const wrongDir=trueShuffle(fakeDir.filter(d=>d!==m.director)).slice(0,1)[0]; const _wy=wrongYearPlausible(m.year); if(!_wy.length) return null; const wrongYear=_wy[Math.floor(Math.random()*_wy.length)]; const wrongActor=trueShuffle(altriAll.flatMap(x=>x.cast||[]).filter(a=>!(m.cast||[]).includes(a)&&isValidName(a))).slice(0,1)[0]||'Tom Cruise'; const falso='E stato diretto da '+wrongDir; dq=makeQ('🕵️ Il Falso','Quale dettaglio su "'+m.title+'" e FALSO?',m.poster,falso,['E uscito nel '+m.year,'E diretto da '+m.director,'Ha come protagonista '+(m.cast&&m.cast[0]||'un attore famoso')],falso+' e FALSO! '+m.title+' e diretto da '+m.director+' ed e uscito nel '+m.year+'.'); }
     else if(cat==='collega'){ // Trova un attore che collega m con un altro film del pool
       const cand=pool.filter(x=>x.id!==m.id&&x.cast&&m.cast&&x.cast.some(a=>m.cast.includes(a))); if(!cand.length) return null; const other=trueShuffle(cand).slice(0,1)[0]; const shared=other.cast.filter(a=>m.cast.includes(a))[0]; if(!shared) return null; const wrongs=trueShuffle(altriAll.flatMap(x=>x.cast||[]).filter(a=>a!==shared&&isValidName(a))).slice(0,3); if(wrongs.length<3) return null; dq=makeQ('🔗 Collega i Punti','Quale attore collega "'+m.title+'" e "'+other.title+'"?',m.poster,shared,wrongs,shared+' recita sia in '+m.title+' che in '+other.title+'.'); }
     else if(cat==='chisono'){ const g=m.genres[0]||'Dramma'; const dec=Math.floor(parseInt(m.year)/10)*10; dq=makeQ('❓ Chi Sono? 3 Indizi','Indovina il film con 3 indizi:\n1) E uscito negli anni '+dec+'\n2) E un film '+g+'\n3) E diretto da '+(m.director||'un grande regista')+'\nChi e?',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' - anni '+dec+', '+g+', diretto da '+(m.director||'?')+'.'); }
-    else if(cat==='verofalso'){ const isTrue=Math.random()<0.5; let q,exp,correctAns; if(isTrue){ q='Vero o Falso: "'+m.title+'" e uscito nel '+m.year+' ed e un film '+(m.genres[0]||'Dramma')+'.'; exp='VERO: '+m.title+' e uscito nel '+m.year+'.'; correctAns='✅ VERO'; } else { const wrongYear=String(parseInt(m.year)+9); q='Vero o Falso: "'+m.title+'" e uscito nel '+wrongYear+'.'; exp='FALSO: '+m.title+' e uscito nel '+m.year+', non nel '+wrongYear+'.'; correctAns='❌ FALSO'; } const opts=correctAns==='✅ VERO'?['✅ VERO','❌ FALSO']:['❌ FALSO','✅ VERO']; dq={cat:'✅ Vero o Falso',q,img:m.poster,opts,correct:opts.indexOf(correctAns),exp}; }
+    else if(cat==='verofalso'){ const isTrue=Math.random()<0.5; let q,exp,correctAns; if(isTrue){ q='Vero o Falso: "'+m.title+'" e uscito nel '+m.year+' ed e un film '+(m.genres[0]||'Dramma')+'.'; exp='VERO: '+m.title+' e uscito nel '+m.year+'.'; correctAns='✅ VERO'; } else { const cand=wrongYearPlausible(m.year); if(!cand.length) return null; const wrongYear=cand[Math.floor(Math.random()*cand.length)]; q='Vero o Falso: "'+m.title+'" e uscito nel '+wrongYear+'.'; exp='FALSO: '+m.title+' e uscito nel '+m.year+', non nel '+wrongYear+'.'; correctAns='❌ FALSO'; } const opts=correctAns==='✅ VERO'?['✅ VERO','❌ FALSO']:['❌ FALSO','✅ VERO']; dq={cat:'✅ Vero o Falso',q,img:m.poster,opts,correct:opts.indexOf(correctAns),exp}; }
     else if(cat==='zoom'){ dq=makeQ('🔍 Zoom Locandina','ZOOM x3! Indovina il film da questo dettaglio super zoommato - guarda bene i colori e le forme!',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.crop=true; dq.zoom=true; }
     else if(cat==='doppio'){ // IL DOPPIO: domanda normale ma vale x2 - il giocatore lo vede nel titolo
       const base=tryMakeQ(m, trueShuffle(['locandina','anno','genere','attori','registi'])[0], altri, altriAll); if(!base) return null; dq=base; dq.isDoppio=true; dq.q='🎲 IL DOPPIO x2! '+dq.q+'\n(Rispondi giusto e prendi DOPPIO!)'; dq.cat='🎲 Il Doppio x2'; }
@@ -1476,17 +1493,26 @@ async function generaDomande(){
     }
     if(made) domande.push(made);
   }
-  // PASSO 3 - ULTIMO PARACADUTE: se pool è davvero troppo piccolo, riusa film con domande diverse
+  // PASSO 3 - MAI STESSO FILM 2 VOLTE: se mancano domande, usa SOLO film MAI usati in questa sessione.
+  // Se hai chiesto 10/15/20 domande, hai 10/15/20 film DIVERSI. Mai ripetere.
+  // Se il pool è finito (caso rarissimo), meglio 9 domande con film diversi che 10 con un film ripetuto.
   let guard3=0;
-  while(domande.length<numQ && guard3<200){
+  const usedTitles=new Set(domande.map(d=>{ const mm=d.q.match(/"([^"]+)"/); return mm?mm[1]:''; }));
+  // Aggiungi anche i titoli dei film di sampled (quelli già usati per generare)
+  for(const s of sampled) usedTitles.add(s.title);
+  // Aggiungi titoli da exp (es. "Il Padrino — 1972") per le curate
+  for(const d of domande){ if(d.exp){ const ef=d.exp.split(' — ')[0].split(' - ')[0].trim(); if(ef) usedTitles.add(ef); } }
+  while(domande.length<numQ && guard3<300){
     guard3++;
-    const m=movies[Math.floor(Math.random()*movies.length)];
+    const freshMovies=movies.filter(x=>x.title && !usedTitles.has(x.title) && x.poster);
+    if(!freshMovies.length) break; // Pool finito: STOP, non riusare mai un film
+    const m=freshMovies[Math.floor(Math.random()*freshMovies.length)];
     if(!m || !m.poster) continue;
     const altri=movies.filter(x=>x.title!==m.title);
     const fallbacks=['locandina','anno','genere'];
     const cat=fallbacks[guard3%fallbacks.length];
     const dq=tryMakeQ(m,cat,altri,movies);
-    if(dq) domande.push(dq);
+    if(dq){ domande.push(dq); usedTitles.add(m.title); }
   }
   // FIX POSTER COERENZA v7.2 - la locandina DEVE essere del film della domanda, mai di un altro film.
   // Se la domanda cita un film tra virgolette, usa SOLO la sua locandina. Se non la trovi, nascondi la locandina (icona), mai mostrare una a caso.
@@ -1522,6 +1548,31 @@ async function generaDomande(){
       }
     }catch(e){}
   });
+  // DEDUP FILM FINALE: mai 2 domande sullo stesso film in una sessione (10/15/20 -> 10/15/20 film diversi)
+  {
+    const seenFilm=new Set(); const deduped=[];
+    for(const dq of domande){
+      const mm=dq.q.match(/"([^"]+)"/); const title=mm?mm[1]:'';
+      // Per le curate, prendi il film da exp
+      let key=title;
+      if(!key && dq.exp){ key=dq.exp.split(' — ')[0].split(' - ')[0].trim(); }
+      if(key && seenFilm.has(key)) continue; // Salta: film già usato
+      if(key) seenFilm.add(key);
+      deduped.push(dq);
+    }
+    domande=deduped;
+    // Se il dedup ha tolto domande, prova a riempire con film mai usati
+    let g2=0;
+    while(domande.length<numQ && g2<200){
+      g2++;
+      const fresh=movies.filter(x=>x.title && !seenFilm.has(x.title) && x.poster);
+      if(!fresh.length) break;
+      const m=fresh[Math.floor(Math.random()*fresh.length)];
+      const altri=movies.filter(x=>x.title!==m.title);
+      const dq=tryMakeQ(m,['locandina','anno','genere'][g2%3],altri,movies);
+      if(dq){ domande.push(dq); seenFilm.add(m.title); }
+    }
+  }
   // ANTI-RIPETIZIONE CATEGORIE: mai due domande stessa categoria di fila
   domande.sort((a,b)=>a.cat.localeCompare(b.cat)); domande=trueShuffle(domande);
   for(let i=1;i<domande.length;i++){ if(domande[i].cat===domande[i-1].cat && i+1<domande.length){ const tmp=domande[i]; domande[i]=domande[i+1]; domande[i+1]=tmp; } }
