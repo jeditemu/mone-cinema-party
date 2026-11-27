@@ -84,7 +84,7 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
   .order-item{padding:9px 10px!important;font-size:14px!important;min-height:42px}
 }
 
-/* ===== GRAFICA PREMIUM v7.6 - Netflix-style nero + oro ===== */
+/* ===== GRAFICA PREMIUM v7.7 - Netflix-style nero + oro ===== */
 body{background:radial-gradient(1200px 600px at 50% -10%, #1A1405 0%, #0A0A0F 55%, #000 100%) !important;color:#F5F2EB !important;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif !important;-webkit-font-smoothing:antialiased}
 header{background:rgba(8,8,12,.85) !important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(201,162,39,.22) !important;padding:12px 20px !important;box-shadow:0 8px 32px rgba(0,0,0,.5)}
 .logo{font-weight:900 !important;font-size:20px !important;letter-spacing:.18em !important;text-transform:uppercase}
@@ -141,7 +141,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 </style>
 <style>#introOverlay{opacity:1 !important;display:flex !important}#introLogo{max-width:none !important;opacity:1 !important}#introSub{opacity:0;animation:subIn .5s ease 1s forwards !important}</style>
 <style>
-/* SLIDER CAMINO v7.6 - Pallino giallo, niente stecchetta rettangolare */
+/* SLIDER CAMINO v7.7 - Pallino giallo, niente stecchetta rettangolare */
 #volSlider{ -webkit-appearance:none !important; appearance:none !important; width:90px !important; flex:none !important; min-width:80px !important; height:26px !important; background:transparent !important; outline:none !important; margin:0 !important; padding:0 !important; box-sizing:border-box !important; cursor:pointer !important; --fill:40%; }
 #volSlider::-webkit-slider-runnable-track{ height:8px !important; border-radius:999px !important; background:linear-gradient(90deg,#FFD93D var(--fill), #3A3A3A var(--fill)) !important; border:none !important; }
 #volSlider::-webkit-slider-thumb{ -webkit-appearance:none !important; appearance:none !important; width:22px !important; height:22px !important; margin-top:-7px !important; border-radius:50% !important; background:radial-gradient(circle at 35% 35%, #FFF59D, #FFD93D 60%, #E6B800) !important; border:2px solid #111 !important; box-shadow:0 0 0 3px rgba(255,217,61,.25), 0 2px 10px rgba(0,0,0,.6) !important; cursor:grab !important; }
@@ -168,7 +168,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 </style>
 
 <style>
-/* MOBILE v7.6 - 1 sola riga nav, niente scroll, tutto in 1 schermata */
+/* MOBILE v7.7 - 1 sola riga nav, niente scroll, tutto in 1 schermata */
 @media (max-width:600px){
   .nav{ flex-wrap:nowrap !important; gap:4px !important; padding:6px 6px !important; height:52px !important; }
   .nav button{ flex:1 1 0 !important; padding:7px 2px !important; font-size:11px !important; border-radius:10px !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; min-width:0 !important; }
@@ -198,7 +198,7 @@ setTimeout(skipIntro, 1800);
 
 
 <header><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center"><div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#FFD93D,#C9A227);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 18px rgba(201,162,39,.45)">🎬</div><div class="logo"><span>MONE's</span>&nbsp;CINEMA PARTY</div><span class="badge"><span class="live-dot"></span> ●</span><div class="music-ctrl"><button id="musicBtn" onclick="toggleMusic()">🔥 Camino: OFF</button><button class="ambient-btn" data-ambient="camino" onclick="setAmbient('camino')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🔥 Camino</button><button class="ambient-btn" data-ambient="pioggia" onclick="setAmbient('pioggia')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🌧️ Pioggia</button><button class="ambient-btn" data-ambient="foresta" onclick="setAmbient('foresta')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🌲 Foresta</button><span>🔈</span><input id="volSlider" type="range" min="0" max="100" value="40" style="--fill:40%"><span id="volLabel" style="font-size:13px;font-weight:900;min-width:38px">40%</span></div></div></header>
-<div style="text-align:center;font-size:10px;opacity:.5;margin:2px 0">v7.6 • <span style="color:#2ecc71">●</span></div><div class="wrap">
+<div style="text-align:center;font-size:10px;opacity:.5;margin:2px 0">v7.7 • <span style="color:#2ecc71">●</span></div><div class="wrap">
 <section id="s-home" class="screen active">
 <div class="hero"><div id="heroPosters"></div><div class="hero-overlay"></div><div class="hero-content"><div style="display:flex;justify-content:center;margin-bottom:14px"><div style="background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.4);padding:10px 18px;border-radius:999px;font-weight:900;letter-spacing:.22em;font-size:12px;color:#FFD93D">★ SERATA CINEMA ★</div></div><div style="font-size:12px;letter-spacing:4px;font-weight:900;color:#C9A227;text-align:center;margin-top:6px">CINEMA PARTY</div><h1><span>MONE's</span><br>CINEMA PARTY</h1><p>Il quiz cinematografico per tutta la sala! TV = tabellone • Telefono = joypad</p><button class="btn btn-yellow" onclick="show('s-crea')">▶️ GIOCA</button><button class="btn btn-pink" onclick="alert('1. Crea partita 2. Scansiona QR 3. Rispondi sul telefono e vinci!')">❓ COME SI GIOCA</button></div></div>
 <h2>🎬 Film del momento <span id="filmCount"></span></h2><p id="filmStatus" style="display:none"></p><div id="movieGrid" class="grid"></div>
@@ -293,7 +293,7 @@ let audioCtx=null, musicOn=false, musicTimer=null, musicVolume=0.40, fireNodes=[
 function setMusicVolume(v){ musicVolume=Math.max(0,Math.min(100,Number(v)))/100; const pct=Math.round(musicVolume*100); const l=document.getElementById('volLabel'); if(l) l.textContent=pct+'%'; const s=document.getElementById('volSlider'); if(s){ if(Number(s.value)!==pct) s.value=pct; s.style.setProperty('--fill', pct+'%'); } try{ if(typeof localStorage!=='undefined') localStorage.setItem('mone_volume', String(pct)); }catch(e){} if(audioCtx && typeof fireNodes!=='undefined' && fireNodes.length){ fireNodes.forEach(n=>{ try{ if(n.gain) n.gain.gain.value = (n.base||0.012)*musicVolume*2; }catch(e){} }); } if(typeof ambientMP3Audio!=='undefined' && ambientMP3Audio){ try{ ambientMP3Audio.volume=musicVolume; }catch(e){} } if(typeof currentAudio!=='undefined' && currentAudio){ try{ currentAudio.volume=musicVolume; }catch(e){} } }
 let ambientType='camino';
 
-// AMBIENTI MP3 v7.6 - Se carichi MP3 su GitHub, li usa. Altrimenti usa il suono generato (camino/pioggia/foresta) come prima.
+// AMBIENTI MP3 v7.7 - Se carichi MP3 su GitHub, li usa. Altrimenti usa il suono generato (camino/pioggia/foresta) come prima.
 // COME CARICARE: su GitHub, nel repo, crea cartella 'sounds' e carica 3 file: camino.mp3, pioggia.mp3, foresta.mp3 (o .wav/.ogg)
 // Su Vercel saranno su: https://TUO-SITO.vercel.app/sounds/camino.mp3 ecc. Il gioco li prova in automatico.
 const AMBIENT_MP3={ camino:'sounds/camino.mp3', pioggia:'sounds/pioggia.mp3', foresta:'sounds/foresta.mp3' };
@@ -496,7 +496,8 @@ async function caricaFresco(){
     ];
     const pickedCalls=[...calls].sort(()=>Math.random()-0.5).slice(0,4); console.log('caricaFresco calls', pickedCalls);
     const all=[];
-    for(const [path,ex] of pickedCalls){ try{ const d=await tmdb(path,ex); if(d.results) all.push(...d.results); }catch(e){} }
+    const frescoResults=await Promise.allSettled(pickedCalls.map(([path,ex])=>tmdb(path,ex)));
+    for(const r of frescoResults){ if(r.status==='fulfilled' && r.value && r.value.results) all.push(...r.value.results); }
     const seen=new Set(); const fresh=[];
     for(const m of all){ if(!seen.has(m.id) && m.title && m.poster_path){ seen.add(m.id); fresh.push(mapMovie(m)); } }
     if(fresh.length>=10){
@@ -516,10 +517,8 @@ async function caricaMista(){
   const genreMap={28:'Azione',12:'Avventura',16:'Animazione',35:'Commedia',80:'Crime',99:'Documentario',18:'Dramma',10751:'Famiglia',14:'Fantasy',36:'Storia',27:'Horror',10402:'Musica',9648:'Mistero',10749:'Romantico',878:'Fantascienza',10770:'TV',53:'Thriller',10752:'Guerra',37:'Western'};
   const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
   const all=[];
-  for(const dec of scelte){
-    const range=getDecadeRange(dec); if(!range) continue;
-    try{ const d=await tmdb('/discover/movie','primary_release_date.gte='+range[0]+'&primary_release_date.lte='+range[1]+'&sort_by=popularity.desc&vote_count.gte=100&page='+(1+Math.floor(Math.random()*12))); if(d.results) all.push(...d.results); }catch(e){}
-  }
+  const mistaResults=await Promise.allSettled(scelte.map((dec)=>{ const range=getDecadeRange(dec); if(!range) return Promise.resolve(null); return tmdb('/discover/movie','primary_release_date.gte='+range[0]+'&primary_release_date.lte='+range[1]+'&sort_by=popularity.desc&vote_count.gte=100&page='+(1+Math.floor(Math.random()*12))); }));
+  for(const r of mistaResults){ if(r.status==='fulfilled' && r.value && r.value.results) all.push(...r.value.results); }
   const seen=new Set(); movies=[];
   for(const m of all){ if(!seen.has(m.id) && m.title && m.poster_path){ seen.add(m.id); movies.push(mapMovie(m)); } }
   movies=movies.sort(()=>Math.random()-0.5);
@@ -541,9 +540,9 @@ async function caricaPerDecade(){
   ];
   // + 2 tentativi per anno singolo dentro la decade (pesca profonda)
   for(let i=0;i<2;i++){ const ry=startYear+Math.floor(Math.random()*(endYear-startYear+1)); tries.push(['/discover/movie','primary_release_year='+ry+'&sort_by=popularity.desc&page='+(1+Math.floor(Math.random()*8))]); }
-  for(const [path,ex] of tries){
-    try{ const d=await tmdb(path,ex); console.log('Decade try', ex.slice(0,60), '->', d.results?d.results.length:0); if(d.results) all.push(...d.results); }catch(e){ console.log('Decade try fallita', e.message); }
-  }
+  // v7.7 FIX: tries in PARALLELO, non in sequenza - da 10s a 2s
+  const decResults=await Promise.allSettled(tries.map(([path,ex])=>tmdb(path,ex)));
+  for(const r of decResults){ if(r.status==='fulfilled' && r.value && r.value.results) all.push(...r.value.results); }
   const seen=new Set(); movies=[];
   for(const m of all){
     const y=m.release_date?parseInt(m.release_date.slice(0,4)):0;
@@ -554,10 +553,12 @@ async function caricaPerDecade(){
   console.log('Decade finale', selectedDecade, movies.length);
   movies=movies.sort(()=>Math.random()-0.5);
   await Promise.allSettled(movies.slice(0,6).map(async (mm)=>{ try{ const cd=await tmdb('/movie/'+mm.id+'/credits',''); if(cd.crew){ const dir=cd.crew.find(c=>c.job==='Director'); if(dir && dir.name && !/NOME|UNKNOWN/i.test(dir.name)) mm.director=dir.name; } if(cd.cast) mm.cast=cd.cast.filter(c=>c.name && !/NOME ATTORE|UNKNOWN/i.test(c.name)).slice(0,5).map(c=>c.name); }catch(e){} }));
-  document.getElementById('filmCount').textContent='('+movies.length+' • '+selectedDecade+')'; renderMovies();
   if(movies.length===0){
-    const gs=document.getElementById('genStatus'); if(gs) gs.textContent='⚠️ TMDB ha risposto 0 film per '+selectedDecade+'. Prova di nuovo Genera, o prova Tutte. Se continua, la api/tmdb.js su Vercel è vecchia: ricarica TUTTA la cartella con api/ dentro.';
+    console.log('caricaPerDecade 0 film - tengo i film della home, non svuoto');
+    // NON svuotare movies: la home ha già film buoni, usali
+    return;
   }
+  document.getElementById('filmCount').textContent='('+movies.length+' • '+selectedDecade+')'; renderMovies();
 }
 async function carica(){
   const genreMap={28:'Azione',12:'Avventura',16:'Animazione',35:'Commedia',80:'Crime',99:'Documentario',18:'Dramma',10751:'Famiglia',14:'Fantasy',36:'Storia',27:'Horror',10402:'Musica',9648:'Mistero',10749:'Romantico',878:'Fantascienza',10770:'TV',53:'Thriller',10752:'Guerra',37:'Western'};
@@ -584,7 +585,7 @@ function renderMovies(){ renderHeroPosters(); document.getElementById('movieGrid
 function shuffle(a){ const arr=[...a]; for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
 function isValidName(n){ return n && typeof n==='string' && n.trim().length>1 && !/NOME|ATTORE|REGISTA|UNKNOWN|TBD|N\/A/i.test(n); }
 function makeQ(cat,q,img,correctAns,wrongs,exp,force2=false){
-  // FIX v7.6: se force2=true (Vero/Falso, 2 risposte secche) -> lascia SOLO 2 opzioni, mai 4. Se no, 4 opzioni.
+  // FIX v7.7: se force2=true (Vero/Falso, 2 risposte secche) -> lascia SOLO 2 opzioni, mai 4. Se no, 4 opzioni.
   let w=[...(wrongs||[])].filter(x=>x && x!==correctAns);
   w=[...new Set(w)];
   if(force2 || w.length===1){
@@ -673,7 +674,7 @@ const VEROFALSO=[
 
 
 
-// CLIP ROUND v7.6 - Scene It? style - Trailer ufficiale + 5 domande verificate dai fotogrammi
+// CLIP ROUND v7.7 - Scene It? style - Trailer ufficiale + 5 domande verificate dai fotogrammi
 const CLIP_ROUNDS=[
  {id:'pulp', title:'Pulp Fiction', trailerId:'tGpTpVyI_OQ', trailerName:'Pulp Fiction | Official Trailer (HD) - MIRAMAX', desc:'Guarda il trailer (30-40s), poi 5 domande senza rivederlo. Occhio ai dettagli!',
   qs:[
@@ -750,7 +751,7 @@ function answerClipQuestion(i, chosen){
 }
 
 
-// AUDIO ROUND v7.6 - 100 domande: 70 colonne sonore (preview iTunes 30s, legale) + 30 dialoghi (voce TTS, legale)
+// AUDIO ROUND v7.7 - 100 domande: 70 colonne sonore (preview iTunes 30s, legale) + 30 dialoghi (voce TTS, legale)
 const AUDIO_ROUND=[
  // 70 COLONNE SONORE - audioTerm = ricerca su iTunes per preview
  {type:'soundtrack', search:'John Williams Star Wars Main Theme', q:'Di che film è questa colonna sonora?', a:'Star Wars', w:['Jurassic Park','Indiana Jones','Harry Potter'], film:'Star Wars', exp:'Star Wars Main Theme di John Williams.'},
@@ -1204,7 +1205,7 @@ const TECH_CINEMA=[
 {q:'Cosa fa il direttore della fotografia?',a:'Decide luci, inquadrature e look del film',w:['Sceglie i costumi','Scrive la sceneggiatura','Fa il montaggio'],film:'Blade Runner 2049',exp:'Il DoP decide luci e inquadrature, è il look del film.'}
 ];
 
-// --- LOBBY + AVATAR PIXEL ART 8-BIT v7.6 - 18 personaggi, più grandi (64px) e riconoscibili ---
+// --- LOBBY + AVATAR PIXEL ART 8-BIT v7.7 - 18 personaggi, più grandi (64px) e riconoscibili ---
 const AVATARS=[
  {name:'Alien', emoji:'👽', colors:{K:'#111',G:'#39FF14',W:'#fff'}, map:['....GGGG....','...GGGGGG...','..GGGGGGGG..','..GWWGGWWG..','..GWKGGKWG..','...GGGGGG...','....GGGG....','...GGGGGG...','..GG..GG...','..GG..GG...','............','............']},
  {name:'Indiana Jones', emoji:'🤠', colors:{K:'#111',N:'#8B4513',W:'#fff',S:'#C9A227'}, map:['....NNNN....','...NNNNNN...','..NNNNNNNN..','..WWWWWWWW..','..KWWWWWWK..','...SSSSSS...','....SSSS....','...SSSSSS...','..S.SS.S...','..SSSSSSSS..','............','............']},
@@ -1273,7 +1274,7 @@ async function inizia(){
 }
 
 
-// FALLBACK OFFLINE v7.6 - Se TMDB non risponde, il gioco NON si blocca: usa 30 film famosi già pronti
+// FALLBACK OFFLINE v7.7 - Se TMDB non risponde, il gioco NON si blocca: usa 30 film famosi già pronti
 const OFFLINE_MOVIES=[
  {id:9001,title:'Il Padrino',year:'1972',vote:9.2,poster:'',overview:'Un boss mafioso cede il potere al figlio.',genres:['Crime','Dramma'],director:'Francis Ford Coppola',cast:['Marlon Brando','Al Pacino']},
  {id:9002,title:'Pulp Fiction',year:'1994',vote:8.9,poster:'',overview:'Storie intrecciate di killer, boxe e rapine.',genres:['Crime','Dramma'],director:'Quentin Tarantino',cast:['John Travolta','Samuel L. Jackson']},
@@ -1313,7 +1314,7 @@ function useOfflineMovies(){
 }
 
 
-// ANIME v7.6 - 40 domande sugli anime più famosi, con poster = icona (mai locandina sbagliata)
+// ANIME v7.7 - 40 domande sugli anime più famosi, con poster = icona (mai locandina sbagliata)
 const ANIME_Q=[
  {q:'Chi è il protagonista di "Naruto"?',a:'Naruto Uzumaki',w:['Sasuke Uchiha','Sakura Haruno','Kakashi Hatake'],exp:'Naruto Uzumaki, il ninja che vuole diventare Hokage.',film:'Naruto'},
  {q:'In "One Piece", chi è il capitano dei Mugiwara?',a:'Monkey D. Rufy',w:['Roronoa Zoro','Sanji','Nami'],exp:'Monkey D. Rufy, vuole diventare Re dei Pirati.',film:'One Piece'},
@@ -1369,7 +1370,7 @@ async function generaDomande(){
   const genEl=document.getElementById('genStatus'); if(genEl) genEl.innerHTML='<span class="gen-loading"><span class="green-dot"></span> Genero domande...</span>';
   try{
     const caricaJob=(async()=>{ if(selectedDecade!=='all' && selectedDecade!=='mista'){ const inDecade=movies.filter(m=>getDecadeOfMovie(m)===selectedDecade).length; if(inDecade < numQ){ await caricaPerDecade(); } } else if(selectedDecade==='mista'){ await caricaMista(); } else { await caricaFresco(); } })();
-    const timeoutJob=new Promise((_,rej)=>setTimeout(()=>rej(new Error('TMDB timeout 12s')), 12000));
+    const timeoutJob=new Promise((_,rej)=>setTimeout(()=>rej(new Error('TMDB timeout 25s')), 25000));
     await Promise.race([caricaJob, timeoutJob]);
   }catch(e){ console.log('TMDB fallito/timeout, uso offline', e); useOfflineMovies(); }
   if(!movies.length){ useOfflineMovies(); if(genEl) genEl.innerHTML='⚠️ TMDB non risponde — uso <b>modalità offline</b> (30 film famosi). Si gioca lo stesso! <button onclick="generaDomande()" style="background:#FFD93D;border:none;padding:8px 14px;border-radius:10px;font-weight:900;cursor:pointer;margin-left:8px">🔄 Riprova TMDB</button>'; }
@@ -1398,8 +1399,10 @@ async function generaDomande(){
     pool=byDecade;
     console.log('Filtro decade STRICT:', selectedDecade, 'film rimasti:', pool.length, 'anni:', [...new Set(pool.map(m=>m.year))].sort().join(','));
     if(pool.length===0){
-      if(genEl) genEl.textContent='⚠️ TMDB non ha restituito film per '+selectedDecade+' (prova a premere di nuovo Genera - a volte TMDB fa un colpo a vuoto). Se continua, prova Tutte le epoche per testare se l\'API va.';
-      return;
+      console.log('Decade vuota', selectedDecade, '- uso TUTTO il pool, non mi blocco');
+      if(genEl) genEl.innerHTML='⚠️ Nessun film per '+selectedDecade+' in questo giro — uso <b>Tutte le epoche</b> per questa partita.';
+      pool=movies.filter(m=>m.title && m.year && (m.poster || (m.id&&m.id>=9000)));
+      if(!pool.length){ useOfflineMovies(); pool=movies.filter(m=>m.title && m.year); }
     }
   }
   // FIX POOL PICCOLO (Padrino/Pulp): se dopo aver escluso gli usati restano pochi film, NON usare quel pool piccolo.
@@ -1428,7 +1431,7 @@ async function generaDomande(){
   // GENERA CON GARANZIA: continua finché non hai numQ domande, non fermarti a 1-2
   // Funzione che prova a creare una domanda per un film + categoria, ritorna null se non si può
 
-  // HELPER v7.6: trova locandina del film VERO della domanda. Se non la trova, restituisce '' (icona), MAI una locandina a caso.
+  // HELPER v7.7: trova locandina del film VERO della domanda. Se non la trova, restituisce '' (icona), MAI una locandina a caso.
   function findPosterForFilm(filmName){
     if(!filmName) return '';
     const norm = s=> (s||'').toLowerCase().replace(/[^a-z0-9àèéìòù ]/g,' ').replace(/\s+/g,' ').trim();
@@ -1525,7 +1528,7 @@ async function generaDomande(){
     const dq=tryMakeQ(m,cat,altri,movies);
     if(dq) domande.push(dq);
   }
-  // FIX POSTER COERENZA v7.6 - la locandina DEVE essere del film della domanda, mai di un altro film.
+  // FIX POSTER COERENZA v7.7 - la locandina DEVE essere del film della domanda, mai di un altro film.
   // Se la domanda cita un film tra virgolette, usa SOLO la sua locandina. Se non la trovi, nascondi la locandina (icona), mai mostrare una a caso.
   domande.forEach(dq=>{
     try{
