@@ -34,6 +34,11 @@ header{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap
 /* Oblò locandina - mai rettangolo cheap, mai titolo */
 .poster-peek{width:230px;height:230px;margin:0 auto;border-radius:50%;overflow:hidden;position:relative;border:4px solid #C9A227;box-shadow:0 0 0 6px rgba(201,162,39,.15), 0 10px 40px rgba(0,0,0,.6);animation:peekIn .6s ease, peekFloat 3s ease-in-out infinite 0.6s}
 .poster-peek img{width:100%;height:100%;object-fit:cover;animation:peekZoom 6s ease-in-out infinite alternate}
+/* POSTER FULL v7.2 - locandina intera, non quadratino. Solo per domande che NON devono indovinare dal dettaglio */
+.poster-full{width:210px;height:315px;margin:0 auto;border-radius:14px;overflow:hidden;position:relative;border:3px solid #C9A227;box-shadow:0 10px 40px rgba(0,0,0,.6);background:#111}
+.poster-full img{width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;animation:none!important;transform:none!important}
+.poster-full::after{display:none}
+
 .poster-peek::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 45%, transparent 55%, rgba(0,0,0,.35) 100%);pointer-events:none}
 @keyframes peekIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes peekFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -65,7 +70,7 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
   #qHint{font-size:12px;margin:4px 0}
   .poster-peek{width:130px!important;height:130px!important;border-width:3px}
   #qImgWrap{margin:6px auto}
-  #qImg{max-width:180px!important}
+  #qImg{max-width:210px!important} /* poster-full 210px, non più quadratino 180 */
   .answers{grid-template-columns:1fr 1fr!important;gap:8px;margin-top:8px}
   .ans{padding:10px 8px;font-size:14px;line-height:1.2;min-height:44px;border-radius:12px}
   .confetti-piece{position:fixed;top:-10px;width:10px;height:14px;z-index:9999;pointer-events:none;animation:confFall 1.6s ease-in forwards;border-radius:2px}
@@ -270,7 +275,7 @@ function getDecadeRange(dec){
 function getDecadeOfMovie(m){ const y=parseInt(m.year||'0'); if(y<1980) return 'pre80'; if(y<1990) return '80'; if(y<2000) return '90'; if(y<2010) return '2000'; if(y<2020) return '2010'; return '2020'; }
 let currentPlayerIdx=0;
 let streak=0
-let difficulty='facile', tempoScelto=30, activeCats=new Set(['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','doppio','easter','segreti','frasi','tech','vita']);
+let difficulty='facile', tempoScelto=30, activeCats=new Set(['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','puzzle','doppio','easter','segreti','frasi','tech','vita']);
 let movies=[], domande=[], qi=0, players=[], scelta=-1, timerInt, tempo=20, numQ=10; let allPlayClaimedIdx=null, allPlayTried=[]; let duelMode=false, duelDone=false, duelWinner=null, duelQuestion=null;
 function setPreset(name, el){ document.getElementById('advancedBox').style.display='none';
   document.querySelectorAll('.preset-card').forEach(c=>c.style.outline='none');
@@ -643,22 +648,45 @@ const CITAZIONI=[
 {q:'"Con grande potere derivano grandi responsabilità" — in quale film?',a:'Spider-Man',w:['Batman','Superman','Avengers'],exp:'E Spider-Man - Zio Ben.'},
 {q:'"Perche sei cosi serio?" — in quale film?',a:'Il Cavaliere Oscuro',w:['Batman Begins','Joker','Il Ritorno del Cavaliere Oscuro'],exp:'E Il Cavaliere Oscuro - Joker.'},
 {q:'"La verità e là fuori" — di che serie?',a:'X-Files',w:['Stranger Things','Lost','Twin Peaks'],exp:'E X-Files.'},
+{q:'"Sei solo chiacchiere e distintivo" — in quale film?',a:'Il Gladiatore',w:['Braveheart','Troia','300'],exp:'È Il Gladiatore.'},
+{q:'"Non è questo il paese delle meraviglie?" — in quale film?',a:'Alice nel Paese delle Meraviglie',w:['Il Mago di Oz','Peter Pan','Narnia'],exp:'È Alice nel Paese delle Meraviglie.'},
+{q:'"Dobbiamo tornare indietro, Marty!" — in quale saga?',a:'Ritorno al Futuro',w:['Ghostbusters','Indiana Jones','Star Wars'],exp:'È Ritorno al Futuro.'},
+{q:'"La mia mamma diceva sempre..." — in quale film?',a:'Forrest Gump',w:['Rain Man','Il Miglio Verde','Cast Away'],exp:'È Forrest Gump.'},
+{q:'"Che tu possa vivere in tempi interessanti" — in quale film?',a:'Il Signore degli Anelli',w:['Harry Potter','Le Cronache di Narnia','Willow'],exp:'È Il Signore degli Anelli.'},
+{q:'"Wilson! Wilson!" — in quale film?',a:'Cast Away',w:['Apollo 13','La Spiaggia','Into the Wild'],exp:'È Cast Away.'},
+{q:'"Io vedo la gente morta" — in quale film?',a:'Il Sesto Senso',w:['The Others','Shining','Poltergeist'],exp:'È Il Sesto Senso.'},
+{q:'"Non ho paura di morire, ho paura di non vivere" — in quale film?',a:'Il Miglio Verde',w:['Le Ali della Libertà','Forrest Gump','Philadelphia'],exp:'È Il Miglio Verde.'},
+{q:'"Il vento sta cambiando" — in quale film?',a:'Mary Poppins',w:['Il Mago di Oz','Matilda','Nanny McPhee'],exp:'È Mary Poppins.'},
+{q:'"Questo è Sparta!" — in quale film?',a:'300',w:['Troia','Il Gladiatore','Alexander'],exp:'È 300.'},
+{q:'"Io sono Groot" — in quale saga?',a:'Guardiani della Galassia',w:['Avengers','Thor','Ant-Man'],exp:'È Guardiani della Galassia.'},
+{q:'"Wakanda per sempre!" — in quale film?',a:'Black Panther',w:['Avengers: Endgame','Doctor Strange','Thor: Ragnarok'],exp:'È Black Panther.'},
+{q:'"La paura è la mente che uccide" — in quale film?',a:'Dune',w:['Interstellar','Arrival','Blade Runner 2049'],exp:'È Dune.'},
+{q:'"Non è chi sono dentro, ma cosa faccio" — in quale film?',a:'Batman Begins',w:['Il Cavaliere Oscuro','Spider-Man','Superman'],exp:'È Batman Begins.'},
+{q:'"Perché così serio?" — in quale film?',a:'Il Cavaliere Oscuro',w:['Joker','Batman Begins','Il Ritorno del Cavaliere Oscuro'],exp:'È Il Cavaliere Oscuro.'},
+{q:'"Io sono Iron Man" — in quale film?',a:'Avengers: Endgame',w:['Iron Man','Avengers: Infinity War','Captain America'],exp:'È Avengers: Endgame.'},
+{q:'"Avengers, uniti!" — in quale film?',a:'Avengers: Endgame',w:['Avengers','Avengers: Age of Ultron','Avengers: Infinity War'],exp:'È Avengers: Endgame.'},
+{q:'"Conosco il kung fu" — in quale film?',a:'Matrix',w:['John Wick','Kill Bill','Karate Kid'],exp:'È Matrix.'},
+{q:'"Segui il Bianconiglio" — in quale film?',a:'Matrix',w:['Alice nel Paese delle Meraviglie','Inception','Il Labirinto del Fauno'],exp:'È Matrix.'},
+{q:'"La vita trova sempre un modo" — in quale film?',a:'Jurassic Park',w:['King Kong','Godzilla','Avatar'],exp:'È Jurassic Park.'},
 ];
 let _citazioniUsate=new Set();
-function getCitazioneRandom(){
-  const disp=CITAZIONI.filter((_,i)=>!_citazioniUsate.has(i));
-  if(!disp.length){ _citazioniUsate.clear(); return CITAZIONI[Math.floor(Math.random()*CITAZIONI.length)]; }
-  const c=disp[Math.floor(Math.random()*disp.length)];
-  _citazioniUsate.add(CITAZIONI.indexOf(c));
-  return c;
+// ANTI-RIPETIZIONE TRA PARTITE: gli usati restano in localStorage finché non finisci TUTTO il pool.
+// Prima: ogni nuova partita faceva _citazioniUsate.clear() -> "May the Force" poteva uscire in OGNI partita.
+function _loadUsedCurated(){ try{ const s=localStorage.getItem('mone_used_curated'); return s?JSON.parse(s):{cit:[],com:[],vita:[],east:[],segr:[]}; }catch(e){ return {cit:[],com:[],vita:[],east:[],segr:[]}; } }
+function _saveUsedCurated(o){ try{ localStorage.setItem('mone_used_curated', JSON.stringify(o)); }catch(e){} }
+function _pickCurated(arr, key){
+  const used=_loadUsedCurated(); let list=used[key]||[];
+  let disp=arr.map((_,i)=>i).filter(i=>!list.includes(i));
+  if(!disp.length){ list=[]; disp=arr.map((_,i)=>i); }
+  const pick=disp[Math.floor(Math.random()*disp.length)];
+  list.push(pick); used[key]=list; _saveUsedCurated(used);
+  return arr[pick];
 }
-function getCompletaRandom(){
-  const disp=COMPLETA.filter((_,i)=>!_citazioniUsate.has('c'+i));
-  if(!disp.length){ return COMPLETA[Math.floor(Math.random()*COMPLETA.length)]; }
-  const c=disp[Math.floor(Math.random()*disp.length)];
-  _citazioniUsate.add('c'+COMPLETA.indexOf(c));
-  return c;
-}
+function getCitazioneRandom(){ return _pickCurated(CITAZIONI,'cit'); }
+function getCompletaRandom(){ return _pickCurated(COMPLETA,'com'); }
+function getVitaRandom(){ return _pickCurated(VITA_STAR,'vita'); }
+function getEasterRandom(){ return _pickCurated(EASTER_EGG,'east'); }
+function getSegretiRandom(){ return _pickCurated(SEGRETI_SCENA,'segr'); }
 const COMPLETA=[
 {q:'Completa: "La vita e come una scatola di cioccolatini..."',a:'...non sai mai cosa ti capita',w:['...devi sempre aprirla','...e dolce ma fa male','...finisce troppo presto'],exp:'Forrest Gump: "La vita e come una scatola di cioccolatini, non sai mai cosa ti capita."'},
 {q:'Completa: "Gli faro un\'offerta che non potra..."',a:'rifiutare',w:['dimenticare','capire','accettare'],exp:'Il Padrino: "Gli faro un\'offerta che non potra rifiutare."'},
@@ -666,6 +694,25 @@ const COMPLETA=[
 {q:'Completa: "Houston, abbiamo un..."',a:'problema',w:['messaggio','segreto','miracolo'],exp:'Apollo 13: "Houston, abbiamo un problema."'},
 {q:'Completa: "Hasta la vista,..."',a:'baby',w:['amico','ragazzo','tesoro'],exp:'Terminator 2: "Hasta la vista, baby."'},
 {q:'Completa: "E.T. telefono..."',a:'casa',w:['mamma','amico','spazio'],exp:'E.T.: "E.T. telefono casa."'},
+{q:'Completa: "Non puoi maneggiare la..."',a:'verità',w:['paura','forza','realtà'],exp:'Codice d\'onore: "Non puoi maneggiare la verità!"'},
+{q:'Completa: "Io sono il tuo..."',a:'padre',w:['fratello','maestro','amico'],exp:'Star Wars: "Io sono tuo padre."'},
+{q:'Completa: "Toto, ho l\'impressione che non siamo più in..."',a:'Kansas',w:['America','città','Africa'],exp:'Il Mago di Oz: "Toto, ho l\'impressione che non siamo più in Kansas."'},
+{q:'Completa: "Corri, Forrest,..."',a:'corri',w:['vola','scappa','fermati'],exp:'Forrest Gump: "Corri, Forrest, corri!"'},
+{q:'Completa: "Elementare,..."',a:'Watson',w:['Holmes','amico','dottore'],exp:'Sherlock Holmes: "Elementare, Watson."'},
+{q:'Completa: "La vita è come una..."',a:'scatola di cioccolatini',w:['montagna russa','corsa infinita','bolla di sapone'],exp:'Forrest Gump: "La vita è come una scatola di cioccolatini."'},
+{q:'Completa: "Nessuno mette Baby..."',a:'in un angolo',w:['in punizione','in imbarazzo','da parte'],exp:'Dirty Dancing: "Nessuno mette Baby in un angolo."'},
+{q:'Completa: "Al mio segnale, scatenate..."',a:"l'inferno",w:['la guerra','i leoni','il caos'],exp:'Il Gladiatore: "Al mio segnale, scatenate l\'inferno."'},
+{q:'Completa: "Sono il re del..."',a:'mondo',w:['mare','cielo','palco'],exp:'Titanic: "Sono il re del mondo!"'},
+{q:'Completa: "Che la forza sia..."',a:'con te',w:['con noi','sempre','in te'],exp:'Star Wars: "Che la forza sia con te."'},
+{q:'Completa: "Voglio la verità, tutta la verità..."',a:'nient\'altro che la verità',w:['e solo la verità','senza bugie','e basta'],exp:'Codice d\'onore: "Voglio la verità, tutta la verità, nient\'altro che la verità."'},
+{q:'Completa: "Il mio tesoro..."',a:'prezioso',w:['bello','splendido','unico'],exp:'Il Signore degli Anelli: "Il mio tesoro... prezioso."'},
+{q:'Completa: "Con un grande potere derivano..."',a:'grandi responsabilità',w:['grandi problemi','grandi rischi','grandi onori'],exp:'Spider-Man: "Con un grande potere derivano grandi responsabilità."'},
+{q:'Completa: "Domani è un altro..."',a:'giorno',w:['mattino','anno','film'],exp:'Via col Vento: "Domani è un altro giorno."'},
+{q:'Completa: "Non ci serve..."',a:'dove andiamo non ci servono strade',w:['questa macchina','il futuro','la benzina'],exp:'Ritorno al Futuro: "Dove andiamo non ci servono strade."'},
+{q:'Completa: "Hakuna..."',a:'Matata',w:['Lala','Simba','Nala'],exp:'Il Re Leone: "Hakuna Matata."'},
+{q:'Completa: "All\'infinito e..."',a:'oltre',w:['sempre','lontano','in alto'],exp:'Toy Story: "All\'infinito e oltre!"'},
+{q:'Completa: "Questa è la..."',a:'mia offerta che non puoi rifiutare',w:['mia ultima parola','mia vendetta','mia occasione'],exp:'Il Padrino: "Gli farò un\'offerta che non puoi rifiutare."'},
+{q:'Completa: "Buongiorno, Vietnam!..."',a:'Buongiorno',w:['Ciao','Salve','Ehi'],exp:'Good Morning Vietnam: "Buongiorno, Vietnam!"'},
 ];
 const VEROFALSO=[
 {q:'Vero o Falso: Leonardo DiCaprio ha vinto l\'Oscar per Titanic.',a:'FALSO',exp:'FALSO: l\'ha vinto per Revenant (2016), non per Titanic.'},
@@ -1257,12 +1304,12 @@ function renderPlayers(){
   const fp3p=document.getElementById('fp3p'); if(fp3p) fp3p.textContent=(sorted[2]?sorted[2].p:0)+' pt';
   const mb=document.getElementById('miniBoard'); if(mb) mb.innerHTML=players.map(p=>'<div class="player" style="display:flex;align-items:center;gap:8px">'+avatarPixelHTML(p.avatar,36)+'<b>'+p.n+'</b><b>'+p.p+' pt</b></div>').join('');
 }
-function nuovaPartita(){ duelMode=false; duelDone=false; duelWinner=null; allPlayClaimedIdx=null; currentPlayerIdx=0; players=[]; domande=[]; qi=0; if(typeof _citazioniUsate!=='undefined') _citazioniUsate.clear(); renderPlayers(); show('s-crea'); }
+function nuovaPartita(){ duelMode=false; duelDone=false; duelWinner=null; allPlayClaimedIdx=null; currentPlayerIdx=0; players=[]; domande=[]; qi=0; if(typeof _citazioniUsate!=='undefined') /* clear DISATTIVATO: non resettare mai tra partite */ renderPlayers(); show('s-crea'); }
 async function inizia(){
   currentPlayerIdx=0;
   if(!players.length){ alert('Aggiungi almeno 1 giocatore prima di iniziare!'); show('s-lobby'); return; }
   players.forEach(p=>{ if(!p.avatar){ const used=players.map(x=>x.avatar?.name); const avail=AVATARS.filter(a=>!used.includes(a.name)); p.avatar=avail.length?avail[Math.floor(Math.random()*avail.length)]:AVATARS[Math.floor(Math.random()*AVATARS.length)]; } });
-  if(typeof _citazioniUsate!=='undefined') _citazioniUsate.clear();
+  if(typeof _citazioniUsate!=='undefined') /* clear DISATTIVATO: non resettare mai tra partite */
   if(!domande.length) await generaDomande();
   if(!domande.length){ console.log('DOMANDE VUOTE - forza offline+anime'); useOfflineMovies(); await generaDomande(); }
   if(!domande.length){ // 7.2: se ancora 0, usa film offline e rigenera
@@ -1450,12 +1497,13 @@ async function generaDomande(){
     else if(cat==='chisono'){ const g=m.genres[0]||'Dramma'; const dec=Math.floor(parseInt(m.year)/10)*10; dq=makeQ('❓ Chi Sono? 3 Indizi','Indovina il film con 3 indizi:\n1) E uscito negli anni '+dec+'\n2) E un film '+g+'\n3) E diretto da '+(m.director||'un grande regista')+'\nChi e?',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' - anni '+dec+', '+g+', diretto da '+(m.director||'?')+'.');  dq.noImg=true; }
     else if(cat==='verofalso'){ const isTrue=Math.random()<0.5; let q,exp,correctAns; if(isTrue){ q='Vero o Falso: "'+m.title+'" e uscito nel '+m.year+' ed e un film '+(m.genres[0]||'Dramma')+'.'; exp='VERO: '+m.title+' e uscito nel '+m.year+'.'; correctAns='✅ VERO'; } else { const cand=wrongYearPlausible(m.year); if(!cand.length) return null; const wrongYear=cand[Math.floor(Math.random()*cand.length)]; q='Vero o Falso: "'+m.title+'" e uscito nel '+wrongYear+'.'; exp='FALSO: '+m.title+' e uscito nel '+m.year+', non nel '+wrongYear+'.'; correctAns='❌ FALSO'; } const opts=correctAns==='✅ VERO'?['✅ VERO','❌ FALSO']:['❌ FALSO','✅ VERO']; dq={cat:'✅ Vero o Falso',q,img:m.poster,opts,correct:opts.indexOf(correctAns),exp}; }
     else if(cat==='zoom'){ dq=makeQ('🔍 Zoom Locandina','ZOOM x3! Indovina il film da questo dettaglio super zoommato - guarda bene i colori e le forme!',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.crop=true; dq.zoom=true; }
+    else if(cat==='puzzle'){ dq=makeQ('🧩 Puzzle Locandina','PUZZLE! Indovina il film da questo PEZZO di locandina! Tocca "🔍 Mostra altro pezzo" per vedere di più: 5% → 10% → 15% → 25% → 40% → tutta!',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.isPuzzle=true; dq.puzzleStage=0; }
     else if(cat==='doppio'){ // IL DOPPIO: domanda normale ma vale x2 - il giocatore lo vede nel titolo
       const base=tryMakeQ(m, trueShuffle(['locandina','anno','genere','attori','registi'])[0], altri, altriAll); if(!base) return null; dq=base; dq.isDoppio=true; dq.q='🎲 IL DOPPIO x2! '+dq.q+'\n(Rispondi giusto e prendi DOPPIO!)'; dq.cat='🎲 Il Doppio x2'; }
 
-    else if(cat==='vita'){ const e=VITA_STAR[Math.floor(Math.random()*VITA_STAR.length)]; dq=makeQ(e.cat, e.q, '', e.a, e.w, e.exp); dq.noImg=true; }
-    else if(cat==='easter'){ const e=EASTER_EGG[Math.floor(Math.random()*EASTER_EGG.length)]; dq=makeQ('🥚 Easter Egg',e.q,'',e.a,e.w,e.exp); dq.noImg=true; }
-    else if(cat==='segreti'){ const e=SEGRETI_SCENA[Math.floor(Math.random()*SEGRETI_SCENA.length)]; dq=makeQ('🎬 Segreti di Scena',e.q,'',e.a,e.w,e.exp);  dq.noImg=true; }
+    else if(cat==='vita'){ const e=getVitaRandom(); dq=makeQ(e.cat, e.q, '', e.a, e.w, e.exp); dq.noImg=true; }
+    else if(cat==='easter'){ const e=getEasterRandom(); dq=makeQ('🥚 Easter Egg',e.q,'',e.a,e.w,e.exp); dq.noImg=true; }
+    else if(cat==='segreti'){ const e=getSegretiRandom(); dq=makeQ('🎬 Segreti di Scena',e.q,'',e.a,e.w,e.exp);  dq.noImg=true; }
     else if(cat==='frasi'){ const e=FRASI_ICONICHE[Math.floor(Math.random()*FRASI_ICONICHE.length)]; const poster=findPosterForFilm(e.film)||''; dq=makeQ('💬 Frasi Iconiche',e.q,poster,e.a,e.w,e.exp); }
     else if(cat==='tech'){ const e=TECH_CINEMA[Math.floor(Math.random()*TECH_CINEMA.length)]; const poster=findPosterForFilm(e.film)||''; dq=makeQ('🎥 Tecnologia Cinema',e.q,poster,e.a,e.w,e.exp); }
 
@@ -1574,9 +1622,29 @@ async function generaDomande(){
       if(dq){ domande.push(dq); seenFilm.add(m.title); }
     }
   }
-  // ANTI-RIPETIZIONE CATEGORIE: mai due domande stessa categoria di fila
-  domande.sort((a,b)=>a.cat.localeCompare(b.cat)); domande=trueShuffle(domande);
-  for(let i=1;i<domande.length;i++){ if(domande[i].cat===domande[i-1].cat && i+1<domande.length){ const tmp=domande[i]; domande[i]=domande[i+1]; domande[i+1]=tmp; } }
+  // ANTI-CICLICITÀ FORTE: mai 2 stesse categorie di fila, mai 3 uguali in 5 domande, distribuzione bilanciata.
+  // Prima: se parti con Anno, la seconda NON è Anno. Schema randomico che varia sempre.
+  {
+    // Raggruppa per categoria
+    const byCat={}; for(const dq of domande){ (byCat[dq.cat]=byCat[dq.cat]||[]).push(dq); }
+    for(const k in byCat){ const a=byCat[k]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=a[i]; a[i]=a[j]; a[j]=tmp; } }
+    const catsLeft=Object.keys(byCat);
+    const ordered=[]; let lastCat=null, last2Cat=null;
+    // Greedy: a ogni passo scegli una categoria diversa dalle ultime 2, preferendo quelle con più domande rimaste (bilanciato)
+    while(ordered.length<domande.length){
+      let candidates=catsLeft.filter(c=>byCat[c].length>0 && c!==lastCat && c!==last2Cat);
+      if(!candidates.length) candidates=catsLeft.filter(c=>byCat[c].length>0 && c!==lastCat);
+      if(!candidates.length) candidates=catsLeft.filter(c=>byCat[c].length>0);
+      if(!candidates.length) break;
+      // Tra i candidati, preferisci quello con più rimaste, ma con un po' di random per non fare sempre lo stesso schema
+      candidates.sort((a,b)=>byCat[b].length-byCat[a].length);
+      const top=candidates.slice(0, Math.min(3, candidates.length));
+      const pick=top[Math.floor(Math.random()*top.length)];
+      ordered.push(byCat[pick].shift());
+      last2Cat=lastCat; lastCat=pick;
+    }
+    domande=ordered;
+  }
   // FIX v7.2: dopo Genera, MOSTRA la lobby (era display:none) così vedi Aggiungi + INIZIA
   try{
     const lb=document.getElementById('lobbyBox'); if(lb) lb.style.display='block';
@@ -1596,14 +1664,48 @@ function mostraDomanda(){
   const qImg=document.getElementById('qImg'); const wrap=document.getElementById('qImgWrap');
   const qc0=document.getElementById('qCat'); if(qc0) qc0.textContent=d.cat||'';
   const qp0=document.getElementById('qProgress'); if(qp0) qp0.textContent='Domanda '+(qi+1)+' / '+domande.length;
-  if(d.img && qImg){ qImg.src=d.img; qImg.style.display='block'; if(wrap){ wrap.style.display='block'; wrap.className='poster-peek'; wrap.style.height='230px'; } const _mm=document.getElementById('mascotDiv'); if(_mm) _mm.style.display='none'; } else {
+  if(d.img && qImg){ qImg.src=d.img; qImg.style.display='block'; if(wrap){ wrap.style.display='block';
+    // LOCANDINA INTERA vs OBLÒ: se devi indovinare dal dettaglio (locandina/zoom/puzzle) -> oblò circolare con zoom.
+    // Altrimenti (Anno, Registi, Genere, Intruso, Falso, ecc.) -> locandina INTERA rettangolare, come nelle vecchie versioni.
+    if(d.crop || d.zoom || d.isPuzzle){ wrap.className='poster-peek'; wrap.style.height='230px'; wrap.style.width='230px'; }
+    else { wrap.className='poster-full'; wrap.style.height='315px'; wrap.style.width='210px'; }
+  } const _mm=document.getElementById('mascotDiv'); if(_mm) _mm.style.display='none'; } else {
     qImg.style.display='none'; wrap.style.height='auto'; wrap.className='';
     let _m=document.getElementById('mascotDiv'); if(!_m){ _m=document.createElement('div'); _m.id='mascotDiv'; _m.className='cinema-mascot-big'; const _qt=document.getElementById('qText'); if(_qt && _qt.parentNode) _qt.parentNode.insertBefore(_m, _qt); else wrap.parentNode.insertBefore(_m, wrap.nextSibling); }
-    const catIcons={'Locandina':'🎬','Attori':'🎭','Registi':'🎥','Trama':'📖','Anno':'📅','Genere':'🏷️','Citazioni':'💬','Intruso':'🚫','Prima o Dopo':'⏱️','Falso':'🕵️','Completa':'💬','Collega':'🔗','Chi Sono':'❓','Vero o Falso':'✅','Zoom':'🔍','Doppio':'🎲','Clip':'🎬','Clip Trailer':'🎬'};
+    const catIcons={'Locandina':'🎬','Attori':'🎭','Registi':'🎥','Trama':'📖','Anno':'📅','Genere':'🏷️','Citazioni':'💬','Intruso':'🚫','Prima o Dopo':'⏱️','Falso':'🕵️','Completa':'💬','Collega':'🔗','Chi Sono':'❓','Vero o Falso':'✅','Zoom':'🔍','Puzzle':'🧩','Doppio':'🎲','Clip':'🎬','Clip Trailer':'🎬'};
     let catKey=''; for(const k of Object.keys(catIcons)){ if((d.cat||'').includes(k)) catKey=k; }
     _m.textContent = catIcons[catKey]||'🍿'; _m.className='cinema-mascot-big'; _m.style.cssText='width:180px !important;height:180px !important;min-width:180px;min-height:180px;font-size:110px !important;line-height:1;margin:12px auto 14px auto !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center;background:radial-gradient(circle at 50% 35%, #2A2A2A, #111) !important;border:4px solid #C9A227 !important;border-radius:50% !important;box-shadow:0 0 0 6px rgba(201,162,39,.15), 0 10px 30px rgba(0,0,0,.5) !important;flex-shrink:0;';
     const hint=document.getElementById('qHint'); if(hint) hint.textContent='Tocca una risposta — è immediata!';
-  } document.getElementById('qText').textContent=d.q;
+  }
+  // 🧩 PUZZLE LOCANDINA: mostra a pezzi - 5% -> 10% -> 15% -> 25% -> 40% -> 100%, cambiando zona ogni volta
+  if(d.isPuzzle && d.img && qImg){
+    try{
+      const stages=[
+        {pct:5, inset:'38% 38% 38% 38%', label:'5% - solo un pezzettino!'},
+        {pct:10, inset:'34% 34% 34% 0%', label:'10% - si allarga a sinistra'},
+        {pct:15, inset:'0% 30% 30% 30%', label:'15% - ora in alto'},
+        {pct:25, inset:'25% 25% 25% 25%', label:'25% - un quarto di locandina'},
+        {pct:40, inset:'18% 18% 18% 18%', label:'40% - quasi ci siamo!'},
+        {pct:100, inset:'0% 0% 0% 0%', label:'100% - tutta la locandina!'},
+      ];
+      const st=stages[Math.min(d.puzzleStage||0, stages.length-1)];
+      qImg.src=d.img; qImg.style.display='block';
+      if(wrap){ wrap.style.display='block'; wrap.className=''; wrap.style.cssText='width:210px;height:315px;margin:0 auto;border-radius:14px;overflow:hidden;position:relative;border:3px solid #C9A227;box-shadow:0 10px 40px rgba(0,0,0,.6);background:#111'; }
+      qImg.style.cssText='width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;animation:none!important;transform:none!important;clip-path:inset('+st.inset+');';
+      const _mm2=document.getElementById('mascotDiv'); if(_mm2) _mm2.style.display='none';
+      // Bottone "Mostra altro pezzo" - lo metto sopra le risposte
+      let pb=document.getElementById('puzzleBtn');
+      if(!pb){ pb=document.createElement('button'); pb.id='puzzleBtn'; const qt=document.getElementById('qText'); if(qt && qt.parentNode) qt.parentNode.insertBefore(pb, qt); }
+      pb.style.cssText='display:block;width:100%;max-width:420px;margin:10px auto;padding:12px;background:#FFD93D;border:none;border-radius:12px;font-weight:900;cursor:pointer;font-size:15px';
+      pb.textContent='🔍 Mostra altro pezzo ('+st.label+') — Tocca per vedere di più';
+      pb.onclick=()=>{ if((d.puzzleStage||0)<stages.length-1){ d.puzzleStage=(d.puzzleStage||0)+1; mostraDomanda(); } };
+      // Se è al 100%, nascondi il bottone
+      if((d.puzzleStage||0)>=stages.length-1) pb.style.display='none';
+    }catch(e){}
+  } else {
+    const _pb=document.getElementById('puzzleBtn'); if(_pb) _pb.style.display='none';
+  }
+  document.getElementById('qText').textContent=d.q;
   if(d.type==='clip'){
     // Nascondi img, mostra player clip
     qImg.style.display='none';
