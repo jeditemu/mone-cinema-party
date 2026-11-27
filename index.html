@@ -28,6 +28,18 @@ header{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap
 .q{font-size:28px;font-weight:900;color:#fff}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .ans{padding:22px;border-radius:18px;font-size:19px;font-weight:900;color:#FFFFFF!important;background:#26262E;border:2px solid rgba(255,255,255,.18);cursor:pointer;animation:pop .3s ease both;box-shadow:0 4px 18px rgba(0,0,0,.4)}
 .ans small{color:#C9A227;font-weight:900}.ans:hover{border-color:#C9A227;transform:translateY(-2px)}
+
+/* 💰 COLPO GROSSO x2 - badge dorato pulsante, non più scritta piatta */
+.colpo-grosso-badge{ display:inline-block; background:linear-gradient(135deg,#FFD93D,#C9A227); color:#111; font-weight:900; font-size:13px; padding:6px 12px; border-radius:999px; margin-bottom:10px; animation:colpoPulse 1.2s ease-in-out infinite; box-shadow:0 0 20px rgba(255,217,61,.6); }
+@keyframes colpoPulse{ 0%,100%{ transform:scale(1); box-shadow:0 0 10px rgba(255,217,61,.4); } 50%{ transform:scale(1.08); box-shadow:0 0 30px rgba(255,217,61,.9); } }
+
+/* TRAMA MAI MOZZATA: qText va a capo, non taglia, non nasconde */
+#qText{ white-space:pre-wrap !important; word-break:break-word !important; overflow-wrap:break-word !important; max-height:none !important; overflow:visible !important; line-height:1.45 !important; }
+.ans.correct{ background:linear-gradient(135deg,#16A34A,#22C55E)!important; color:#fff!important; border-color:#FFD93D!important; border-width:3px!important; animation:correctPop .5s ease, correctGlow 1s ease !important; box-shadow:0 0 30px rgba(34,197,94,.8), 0 0 60px rgba(255,217,61,.4)!important; }
+@keyframes correctPop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.12); } 100%{ transform:scale(1.05); } }
+@keyframes correctGlow{ 0%{ box-shadow:0 0 0 rgba(34,197,94,0); } 50%{ box-shadow:0 0 40px rgba(34,197,94,.9); } 100%{ box-shadow:0 0 20px rgba(34,197,94,.5); } }
+.ans.correct b, .ans.correct span{ animation:textZoom .5s ease; }
+@keyframes textZoom{ 0%{ transform:scale(1); } 50%{ transform:scale(1.25); } 100%{ transform:scale(1.15); } }
 .ans.correct{background:#22C55E!important;color:#fff!important;border-color:#22C55E!important;animation:correctPop .4s ease}
 .ans.wrong{background:#EF4444!important;color:#fff!important;border-color:#EF4444!important;animation:shake .4s ease}
 .ans.dim{opacity:.45}
@@ -228,7 +240,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 <div style="display:grid;gap:10px;margin:12px 0">
   <div class="preset-card" onclick="setPreset('veloce',this)" style="background:linear-gradient(135deg,#C9A227,#FFD93D);color:#111;padding:16px;border-radius:16px;cursor:pointer"><b style="font-size:18px">⚡ Serata Veloce</b><div style="font-size:13px;margin-top:4px">10 domande • Facile • Tutte le epoche • 30s — per iniziare subito</div></div>
   <div class="preset-card" onclick="setPreset('classica',this)" style="background:#1A1A2A;border:2px solid #C9A227;padding:16px;border-radius:16px;cursor:pointer"><b style="font-size:18px">🎬 Serata Classica</b><div style="font-size:13px;margin-top:4px;opacity:.8">15 domande • Media • Tutte le epoche • 20s — la serata perfetta</div></div>
-  <div class="preset-card" onclick="setPreset('esperto',this)" style="background:#1A1A2A;border:2px solid #FF2E9A;padding:16px;border-radius:16px;cursor:pointer"><b style="font-size:18px">🔥 Serata Esperto</b><div style="font-size:13px;margin-top:4px;opacity:.8">20 domande • Difficile • Tutte le epoche • 12s — solo per veri cinefili</div></div>
+  <div class="preset-card" onclick="setPreset('esperto',this)" style="background:#1A1A2A;border:2px solid #FF2E9A;padding:16px;border-radius:16px;cursor:pointer"><b style="font-size:18px">🔥 Serata Esperto</b><div style="font-size:13px;margin-top:4px;opacity:.8">20 domande • Difficile • Tutte le epoche • 12s — solo per veri cinefili</div></div>   <div class="preset-card" onclick="setPreset('party',this)" style="background:linear-gradient(135deg,#FF2E9A,#FFD93D);color:#111;padding:16px;border-radius:16px;cursor:pointer"><b style="font-size:18px">🎉 Serata Party — NUOVA</b><div style="font-size:13px;margin-top:4px">25 domande • Mista • Tutte le epoche • 20s — Puzzle + Doppio + Duello + Bonus, la serata lunga e matta</div></div>
 </div>
 <div style="text-align:center;margin:8px 0"><button onclick="document.getElementById('advancedBox').style.display=document.getElementById('advancedBox').style.display==='none'?'block':'none'" style="background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 16px;border-radius:999px;cursor:pointer;font-size:13px">⚙️ Personalizza (facoltativo) ↓</button></div>
 <div id="advancedBox" style="display:none">
@@ -298,6 +310,13 @@ function setPreset(name, el){ document.getElementById('advancedBox').style.displ
   if(name==='veloce'){ setPill('qCount', document.querySelector('#qCount .pill'), 10); const d=document.querySelector('#diffGroup .pill'); if(d) setDiff('facile', d); selectedDecade='all'; document.querySelectorAll('#decadeGroup .pill').forEach(p=>p.classList.remove('sel')); const _ap=document.querySelector('#decadeGroup .pill'); if(_ap) _ap.classList.add('sel'); }
   else if(name==='classica'){ const qc=document.querySelectorAll('#qCount .pill')[1]; if(qc) setPill('qCount', qc, 15); const dm=document.querySelectorAll('#diffGroup .pill')[1]; if(dm) setDiff('media', dm); selectedDecade='all'; document.querySelectorAll('#decadeGroup .pill').forEach(p=>p.classList.remove('sel')); const _ap=document.querySelector('#decadeGroup .pill'); if(_ap) _ap.classList.add('sel'); }
   else if(name==='esperto'){ const qc=document.querySelectorAll('#qCount .pill')[2]; if(qc) setPill('qCount', qc, 20); const dd=document.querySelectorAll('#diffGroup .pill')[2]; if(dd) setDiff('difficile', dd); selectedDecade='all'; document.querySelectorAll('#decadeGroup .pill').forEach(p=>p.classList.remove('sel')); const _ap=document.querySelector('#decadeGroup .pill'); if(_ap) _ap.classList.add('sel'); }
+  else if(name==='party'){ // 🎉 SERATA PARTY - la 4a: 25 domande, mista, 20s, tutte le categorie + Puzzle + Colpo Grosso
+    const qcs=document.querySelectorAll('#qCount .pill'); let qc25=null; for(const pp of qcs){ if(pp.textContent.trim()==='25') qc25=pp; } if(qc25) setPill('qCount', qc25, 25); else numQ=25;
+    const dm=document.querySelectorAll('#diffGroup .pill')[3]; if(dm) setDiff('mista', dm); else difficulty='mista';
+    selectedDecade='all'; document.querySelectorAll('#decadeGroup .pill').forEach(p=>p.classList.remove('sel')); const _ap=document.querySelector('#decadeGroup .pill'); if(_ap) _ap.classList.add('sel');
+    // Party = tutte le categorie attive
+    try{ const allCats=['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','puzzle','doppio','easter','segreti','frasi','tech','vita']; for(const c of allCats) activeCats.add(c); document.querySelectorAll('[data-cat]').forEach(el=>el.classList.add('sel')); }catch(e){}
+  }
 }
 function setDiff(d,el){ difficulty=d; document.querySelectorAll('#diffGroup .pill').forEach(p=>p.classList.remove('sel')); if(el) el.classList.add('sel'); tempoScelto = d==='facile'?30 : d==='media'?20 : d==='difficile'?12 : 20; const desc={facile:'Facile: 30 secondi, +100 punti.',media:'Media: 20 secondi, +200 punti.',difficile:'Difficile: 10 secondi, +400 punti.',mista:'Mista: difficolta casuale.'}; document.getElementById('diffDesc').textContent=desc[d]; if(d==='facile') setTime(30,null); if(d==='media') setTime(20,null); if(d==='difficile') setTime(10,null); }
 function setTime(s,el){ tempoScelto=s; if(el){ document.querySelectorAll('#timeGroup .pill').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); } else { document.querySelectorAll('#timeGroup .pill').forEach(p=>{ p.classList.toggle('sel', p.textContent.trim()===s+'s'); }); } }
@@ -496,8 +515,10 @@ function playNoteSoft(freqMidi, when, dur, type, vol){ const freq=440*Math.pow(2
 // SUONI RISPOSTA - volume moderato (0.12), mai invadenti, mai sovrapposti
 let _lastSoundAt=0;
 function _canPlaySound(){ const now=Date.now(); if(now-_lastSoundAt<250) return false; _lastSoundAt=now; return true; }
-function playDing(){ // ✅ GIUSTA: ding pulito a 2 note (Mi5 -> Sol5), morbido
-  if(!audioCtx||!musicOn||!_canPlaySound()) return; try{
+let sfxOn=true; // SFX separati dalla musica: se la musica è spenta, i suoni di risposta suonano comunque
+function _ensureAudioCtx(){ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); }catch(e){} return audioCtx; }
+function playDing(){ // ✅ GIUSTA: ding pulito a 2 note, suona SEMPRE (anche se musica spenta), volume moderato
+  if(!sfxOn||!_canPlaySound()) return; _ensureAudioCtx(); if(!audioCtx) return; try{
     const t0=audioCtx.currentTime;
     [659.25, 783.99].forEach((f,i)=>{
       const o=audioCtx.createOscillator(); o.type='sine'; o.frequency.value=f;
@@ -507,8 +528,8 @@ function playDing(){ // ✅ GIUSTA: ding pulito a 2 note (Mi5 -> Sol5), morbido
     });
   }catch(e){}
 }
-function playWrong(){ // ❌ SBAGLIATA: thud basso e corto (180Hz -> 110Hz), morbido, non punitivo
-  if(!audioCtx||!musicOn||!_canPlaySound()) return; try{
+function playWrong(){ // ❌ SBAGLIATA: thud basso e corto, suona SEMPRE (anche se musica spenta)
+  if(!sfxOn||!_canPlaySound()) return; _ensureAudioCtx(); if(!audioCtx) return; try{
     const t0=audioCtx.currentTime;
     const o=audioCtx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(180,t0); o.frequency.exponentialRampToValueAtTime(110,t0+0.18);
     const g=audioCtx.createGain(); g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.10*musicVolume,t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+0.22);
@@ -534,6 +555,10 @@ function playIntroTaDum(){ // 🎬 INTRO "MONE'S ta-dum" originale: boom profond
 function initMusicControls(){ const s=document.getElementById('volSlider'); if(s){ s.style.setProperty('--fill', s.value+'%'); s.addEventListener('input',function(){ setMusicVolume(this.value); }); s.addEventListener('change',function(){ setMusicVolume(this.value); }); } }
 // ===== TMDB =====
 async function tmdb(path, extra){ let lang='it-IT'; let ex=extra||''; if(ex.includes('language=')){ const mm=ex.match(/language=([^&]+)/); if(mm) lang=mm[1]; ex=ex.replace(/language=[^&]+&?/,''); } const full = path + '?language='+lang + (ex?'&'+ex:''); const url='/api/tmdb?endpoint='+encodeURIComponent(full); const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(), 15000); try{ const r=await fetch(url,{signal:ctrl.signal}); clearTimeout(to); const text=await r.text(); let data; try{ data=JSON.parse(text); }catch(e){ throw new Error('API non-JSON'); } if(!r.ok) throw new Error('API '+r.status); return data; }catch(e){ clearTimeout(to); throw e; } }
+
+// FILTRO CIRILLICO: nessun film con caratteri cirillici, mai. Titolo, titolo originale, overview, lingua ru/uk/bg/sr.
+function hasCyrillic(s){ return /[\u0400-\u04FF\u0500-\u052F]/.test(s||''); }
+function isCyrillicMovie(m){ if(!m) return true; if(['ru','uk','bg','sr','mk','be'].includes(m.original_language)) return true; if(hasCyrillic(m.title)||hasCyrillic(m.original_title)||hasCyrillic(m.overview)) return true; return false; }
 async function espandiPoolGrande(onStatus){
   // ALGORITMO POOL INFINITO: ogni Genera aggiunge pagine TMDB MAI viste. Il pool non si azzera mai.
   // Obiettivo: 3000+ film, poi continua a crescere. Ogni partita aggiunge 8-12 pagine nuove (160-240 film).
@@ -575,7 +600,7 @@ async function espandiPoolGrande(onStatus){
     for(let i=0;i<calls.length;i+=5){
       const batch=calls.slice(i,i+5);
       const res=await Promise.allSettled(batch.map(([path,ex])=>tmdb(path,ex)));
-      for(const r of res){ if(r.status==='fulfilled' && r.value && r.value.results){ for(const m of r.value.results){ if(m && m.id && m.title && m.poster_path && !allById.has(m.id)){ const mm=mapMovie(m); allById.set(m.id, mm); fresh.push(mm); } } } }
+      for(const r of res){ if(r.status==='fulfilled' && r.value && r.value.results){ for(const m of r.value.results){ if(m && m.id && m.title && m.poster_path && !allById.has(m.id) && !isCyrillicMovie(m)){ const mm=mapMovie(m); allById.set(m.id, mm); fresh.push(mm); } } } }
       if(onStatus) onStatus('🔄 Pool in crescita: '+allById.size+' film... (+'+fresh.length+' nuovi)');
     }
     // Salva pool + pagine viste
@@ -1370,7 +1395,7 @@ function addPlayer(){
   renderPlayers();
 }
 function renderPlayers(){
-  const el=document.getElementById('players'); if(el) el.innerHTML=players.length?players.map(p=>'<div class="player" style="display:flex;align-items:center;gap:12px">'+avatarPixelHTML(p.avatar,64)+'<div style="flex:1;text-align:left"><b style="font-size:17px">'+p.n+'</b><div style="font-size:12px;color:#FFD93D;font-weight:800">'+(p.avatar?p.avatar.name:'')+' '+(p.avatar?p.avatar.emoji:'')+'</div></div><b>'+p.p+' pt</b></div>').join(''):'';
+  const el=document.getElementById('players'); if(el) el.innerHTML=players.length?players.map(p=>'<div class="player" style="display:flex;align-items:center;gap:12px">'+avatarPixelHTML(p.avatar,64)+'<div style="flex:1;text-align:left"><b style="font-size:17px">'+p.n+'</b><div style="font-size:12px;color:#FFD93D;font-weight:800">'+(p.avatar?p.avatar.name:'')+'</div></div><b>'+p.p+' pt</b></div>').join(''):'';
   const c=document.getElementById('playersCount'); if(c) c.textContent='Giocatori ('+players.length+'/6)';
   const e=document.getElementById('emptyLobby'); if(e) e.style.display=players.length?'none':'block';
   const sorted=[...players].sort((a,b)=>b.p-a.p);
@@ -1460,7 +1485,7 @@ async function generaDomande(){
   domande=[];
   const noRepeat=document.getElementById('chkNoRepeat')?document.getElementById('chkNoRepeat').checked:true;
   const variety=document.getElementById('chkVariety')?document.getElementById('chkVariety').checked:true;
-  let pool=movies.filter(m=>m.title && m.year && (m.poster || (m.id&&m.id>=9000)));
+  let pool=movies.filter(m=>m.title && m.year && (m.poster || (m.id&&m.id>=9000)) && !isCyrillicMovie(m));
   if(!pool.length){ pool=movies.filter(m=>m.title && m.year); }
   if(!pool.length){ useOfflineMovies(); pool=movies.filter(m=>m.title && m.year); }
   const asianRe = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\u0e00-\u0e7f\u0900-\u097f]/;
@@ -1543,7 +1568,7 @@ async function generaDomande(){
     const all = [...pool, ...(movies||[])];
     // 1) Match esatto
     let found = all.find(x=> norm(x.title)===target);
-    if(found && found.poster) return found.poster;
+    if(found && found.poster && !isCyrillicMovie(found)) return found.poster;
     // 2) Titolo contiene tutto il nome (es. "E.T. l’extraterrestre" contiene "E.T.")
     found = all.find(x=> norm(x.title).includes(target) || target.includes(norm(x.title)));
     if(found && found.poster) return found.poster;
@@ -1590,12 +1615,25 @@ async function generaDomande(){
     else if(cat==='falso'){ if(!isValidName(m.director)) return null; const wrongDir=trueShuffle(fakeDir.filter(d=>d!==m.director)).slice(0,1)[0]; const _wy=wrongYearPlausible(m.year); if(!_wy.length) return null; const wrongYear=_wy[Math.floor(Math.random()*_wy.length)]; const wrongActor=trueShuffle(altriAll.flatMap(x=>x.cast||[]).filter(a=>!(m.cast||[]).includes(a)&&isValidName(a))).slice(0,1)[0]||'Tom Cruise'; const falso='E stato diretto da '+wrongDir; dq=makeQ('🕵️ Il Falso','Quale dettaglio su "'+m.title+'" e FALSO?',m.poster,falso,['E uscito nel '+m.year,'E diretto da '+m.director,'Ha come protagonista '+(m.cast&&m.cast[0]||'un attore famoso')],falso+' e FALSO! '+m.title+' e diretto da '+m.director+' ed e uscito nel '+m.year+'.'); }
     else if(cat==='collega'){ // Trova un attore che collega m con un altro film del pool
       const cand=pool.filter(x=>x.id!==m.id&&x.cast&&m.cast&&x.cast.some(a=>m.cast.includes(a))); if(!cand.length) return null; const other=trueShuffle(cand).slice(0,1)[0]; const shared=other.cast.filter(a=>m.cast.includes(a))[0]; if(!shared) return null; const wrongs=trueShuffle(altriAll.flatMap(x=>x.cast||[]).filter(a=>a!==shared&&isValidName(a))).slice(0,3); if(wrongs.length<3) return null; dq=makeQ('🔗 Collega i Punti','Quale attore collega "'+m.title+'" e "'+other.title+'"?',m.poster,shared,wrongs,shared+' recita sia in '+m.title+' che in '+other.title+'.'); }
-    else if(cat==='chisono'){ const g=m.genres[0]||'Dramma'; const dec=Math.floor(parseInt(m.year)/10)*10; dq=makeQ('❓ Chi Sono? 3 Indizi','Indovina il film con 3 indizi:\n1) E uscito negli anni '+dec+'\n2) E un film '+g+'\n3) E diretto da '+(m.director||'un grande regista')+'\nChi e?',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' - anni '+dec+', '+g+', diretto da '+(m.director||'?')+'.');  dq.noImg=true; }
+    else if(cat==='chisono'){ // INDIZI VARI: non sempre genere+regista. Pesca 3 indizi diversi tra 6 tipi, mai "grande regista"
+      const dec=Math.floor(parseInt(m.year)/10)*10; const g=m.genres[0]||'Dramma';
+      const poolIndizi=[];
+      poolIndizi.push('È uscito negli anni '+dec);
+      poolIndizi.push('È un film '+g);
+      if(m.director && isValidName(m.director)) poolIndizi.push('È diretto da '+m.director);
+      if(m.cast && m.cast[0] && isValidName(m.cast[0])) poolIndizi.push('Nel cast c\'è '+m.cast[0]);
+      if(m.cast && m.cast[1] && isValidName(m.cast[1])) poolIndizi.push('Nel cast c\'è anche '+m.cast[1]);
+      if(m.vote) poolIndizi.push('Su TMDB ha voto circa '+Math.round(m.vote));
+      if(m.original_language && m.original_language!=='en') poolIndizi.push('È in lingua originale '+(m.original_language==='it'?'italiana':m.original_language==='fr'?'francese':m.original_language==='es'?'spagnola':m.original_language));
+      else poolIndizi.push('È in lingua originale inglese');
+      if(m.overview && m.overview.length>40) poolIndizi.push('La trama inizia così: "'+m.overview.slice(0,60)+'..."');
+      const pickedIndizi=trueShuffle(poolIndizi).slice(0,3);
+      dq=makeQ('❓ Chi Sono? 3 Indizi','Indovina il film con 3 indizi:\n1) '+pickedIndizi[0]+'\n2) '+pickedIndizi[1]+'\n3) '+pickedIndizi[2]+'\nChi è?',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' - '+pickedIndizi.join(', ')+'.'); dq.noImg=true; }
     else if(cat==='verofalso'){ const isTrue=Math.random()<0.5; let q,exp,correctAns; if(isTrue){ q='Vero o Falso: "'+m.title+'" e uscito nel '+m.year+' ed e un film '+(m.genres[0]||'Dramma')+'.'; exp='VERO: '+m.title+' e uscito nel '+m.year+'.'; correctAns='✅ VERO'; } else { const cand=wrongYearPlausible(m.year); if(!cand.length) return null; const wrongYear=cand[Math.floor(Math.random()*cand.length)]; q='Vero o Falso: "'+m.title+'" e uscito nel '+wrongYear+'.'; exp='FALSO: '+m.title+' e uscito nel '+m.year+', non nel '+wrongYear+'.'; correctAns='❌ FALSO'; } const opts=correctAns==='✅ VERO'?['✅ VERO','❌ FALSO']:['❌ FALSO','✅ VERO']; dq={cat:'✅ Vero o Falso',q,img:m.poster,opts,correct:opts.indexOf(correctAns),exp}; }
     else if(cat==='zoom'){ dq=makeQ('🔍 Zoom Locandina','ZOOM x3! Indovina il film da questo dettaglio super zoommato - guarda bene i colori e le forme!',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.crop=true; dq.zoom=true; }
     else if(cat==='puzzle'){ dq=makeQ('🧩 Puzzle Locandina','PUZZLE! Indovina il film da questo PEZZO di locandina! Tocca "🔍 Mostra altro pezzo" per vedere di più: 5% → 10% → 15% → 25% → 40% → tutta!',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.isPuzzle=true; dq.puzzleStage=0; }
     else if(cat==='doppio'){ // IL DOPPIO: domanda normale ma vale x2 - il giocatore lo vede nel titolo
-      const base=tryMakeQ(m, trueShuffle(['locandina','anno','genere','attori','registi'])[0], altri, altriAll); if(!base) return null; dq=base; dq.isDoppio=true; dq.q='🎲 IL DOPPIO x2! '+dq.q+'\n(Rispondi giusto e prendi DOPPIO!)'; dq.cat='🎲 Il Doppio x2'; }
+      const base=tryMakeQ(m, trueShuffle(['locandina','anno','genere','attori','registi'])[0], altri, altriAll); if(!base) return null; dq=base; dq.isDoppio=true; dq.q='💰 COLPO GROSSO x2! '+dq.q+'\n(Questa vale DOPPIO — non sbagliare!)'; dq.cat='💰 Colpo Grosso x2'; }
 
 
     // ===== ALGORITMO - NUOVI TEMPLATE (30+ template x 3-4 frasi = 100+ combinazioni per film) =====
@@ -1611,14 +1649,14 @@ async function generaDomande(){
     else if(cat==='confronto_voto'){ const other=trueShuffle(pool.filter(x=>x.id!==m.id&&Math.abs((x.vote||0)-(m.vote||0))>0.5)).slice(0,1)[0]; if(!other) return null; const migliore=(m.vote||0)>(other.vote||0)?m:other; const frasi=['Quale dei due ha il voto piu alto su TMDB?\n"'+m.title+'" O "'+other.title+'"','Su TMDB, quale e piu apprezzato?\n"'+m.title+'" O "'+other.title+'"']; dq=makeQ('⭐ Confronto Voti',frasi[Math.floor(Math.random()*frasi.length)],'',migliore.title,[migliore===m?other.title:m.title],migliore.title+' ha voto '+(migliore.vote||'?')+', contro '+(migliore===m?other.vote: m.vote)+' di '+(migliore===m?other.title:m.title)+'.',true); dq.noImg=true; }
     else if(cat==='falso2'){ if(!isValidName(m.director)) return null; const _wy2=wrongYearPlausible(m.year); if(!_wy2.length) return null; const wy2=_wy2[Math.floor(Math.random()*_wy2.length)]; const falso='E uscito nel '+wy2; const frasi=['Quale dettaglio su "'+m.title+'" e FALSO?','Tra questi, quale e falso su "'+m.title+'"?','Uno di questi e inventato. Quale?']; dq=makeQ('🕵️ Il Falso',frasi[Math.floor(Math.random()*frasi.length)],m.poster,falso,['E uscito nel '+m.year,'E diretto da '+m.director,'E un film '+(m.genres[0]||'Dramma')],falso+' e falso: '+m.title+' e uscito nel '+m.year+'.'); }
     else if(cat==='intruso2'){ if(!m.cast||m.cast.length<3) return null; const intruso=trueShuffle(altriAll.flatMap(x=>x.cast||[]).filter(a=>!(m.cast||[]).includes(a)&&isValidName(a))).slice(0,1)[0]; if(!intruso) return null; const giusti=(m.cast||[]).slice(0,3); if(giusti.length<3) return null; const frasi=['Quale di questi NON ha recitato in "'+m.title+'"?','Trova l\'intruso: chi NON e in "'+m.title+'"?','Chi non c\'entra niente con "'+m.title+'"?']; dq=makeQ('🚫 L\'Intruso',frasi[Math.floor(Math.random()*frasi.length)],m.poster,intruso,giusti,'L\'intruso e '+intruso+' - non ha recitato in '+m.title+'.'); }
-    else if(cat==='chisono2'){ const g=m.genres[0]||'Dramma'; const dec=Math.floor(parseInt(m.year)/10)*10; const dir=m.director||'un grande regista'; const frasi=['Indovina il film con 3 indizi:\n1) Anni '+dec+'\n2) Genere '+g+'\n3) Regista '+dir+'\nChi e?','3 indizi, 1 film:\n- Anni '+dec+'\n- '+g+'\n- Diretto da '+dir,'Chi sono?\nSono uscito negli anni '+dec+', sono '+g+', mi ha diretto '+dir]; dq=makeQ('❓ Chi Sono? 3 Indizi',frasi[Math.floor(Math.random()*frasi.length)],'',m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' - anni '+dec+', '+g+', diretto da '+dir+'.'); dq.noImg=true; }
+    else if(cat==='chisono2'){ const g=m.genres[0]||'Dramma'; const dec=Math.floor(parseInt(m.year)/10)*10; const dir=(m.director && isValidName(m.director))?m.director:(m.cast && m.cast[0]?('con '+m.cast[0]+' nel cast'):'di un regista misterioso'); const frasi=['Indovina il film con 3 indizi:\n1) Anni '+dec+'\n2) Genere '+g+'\n3) Regista '+dir+'\nChi e?','3 indizi, 1 film:\n- Anni '+dec+'\n- '+g+'\n- Diretto da '+dir,'Chi sono?\nSono uscito negli anni '+dec+', sono '+g+', mi ha diretto '+dir]; dq=makeQ('❓ Chi Sono? 3 Indizi',frasi[Math.floor(Math.random()*frasi.length)],'',m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' - anni '+dec+', '+g+', diretto da '+dir+'.'); dq.noImg=true; }
     else if(cat==='lingua'){ const langMap={en:'Inglese',it:'Italiano',fr:'Francese',es:'Spagnolo',de:'Tedesco',ja:'Giapponese',ko:'Coreano',pt:'Portoghese',ru:'Russo',hi:'Hindi'}; const lang=langMap[m.original_language]||'Inglese'; if(m.original_language==='it' && m.title===m.original_title) return null; const others=['Inglese','Italiano','Francese','Spagnolo','Tedesco','Giapponese'].filter(x=>x!==lang); const frasi=['In che lingua originale e "'+m.title+'"?','"'+m.title+'" in che lingua e stato girato?','La lingua originale di "'+m.title+'" e...']; dq=makeQ('🌍 Lingua Originale',frasi[Math.floor(Math.random()*frasi.length)],m.poster,lang,trueShuffle(others).slice(0,3),m.title+' e in '+lang+' (titolo originale: '+m.original_title+').'); }
     else if(cat==='titolo_orig'){ if(!m.original_title||m.original_title===m.title) return null; const others=trueShuffle(pool.filter(x=>x.original_title&&x.original_title!==m.original_title)).slice(0,3).map(x=>x.original_title); if(others.length<3) return null; const frasi=['Qual e il titolo originale di "'+m.title+'"?','"'+m.title+'" in originale si chiama...?','Il titolo originale di "'+m.title+'" e...']; dq=makeQ('🌍 Titolo Originale',frasi[Math.floor(Math.random()*frasi.length)],m.poster,m.original_title,others,'Il titolo originale e '+m.original_title+'.'); }
     else if(cat==='vita'){ const e=getVitaRandom(); dq=makeQ(e.cat, e.q, '', e.a, e.w, e.exp); dq.noImg=true; }
     else if(cat==='easter'){ const e=getEasterRandom(); dq=makeQ('🥚 Easter Egg',e.q,'',e.a,e.w,e.exp); dq.noImg=true; }
     else if(cat==='segreti'){ const e=getSegretiRandom(); dq=makeQ('🎬 Segreti di Scena',e.q,'',e.a,e.w,e.exp);  dq.noImg=true; }
-    else if(cat==='frasi'){ const e=FRASI_ICONICHE[Math.floor(Math.random()*FRASI_ICONICHE.length)]; const poster=findPosterForFilm(e.film)||''; dq=makeQ('💬 Frasi Iconiche',e.q,poster,e.a,e.w,e.exp); }
-    else if(cat==='tech'){ const e=TECH_CINEMA[Math.floor(Math.random()*TECH_CINEMA.length)]; const poster=findPosterForFilm(e.film)||''; dq=makeQ('🎥 Tecnologia Cinema',e.q,poster,e.a,e.w,e.exp); }
+    else if(cat==='frasi'){ const e=FRASI_ICONICHE[Math.floor(Math.random()*FRASI_ICONICHE.length)]; dq=makeQ('💬 Frasi Iconiche',e.q,'',e.a,e.w,e.exp); dq.noImg=true; }
+    else if(cat==='tech'){ const e=TECH_CINEMA[Math.floor(Math.random()*TECH_CINEMA.length)]; dq=makeQ('🎥 Tecnologia Cinema',e.q,'',e.a,e.w,e.exp); dq.noImg=true; }
 
     return dq;
   }
@@ -1771,7 +1809,7 @@ function mostraDomanda(){
   try{
   const d=domande[qi];
   // ANTI-BLOCCO: se domanda rotta/manca, salta alla prossima invece di bloccare il gioco alla 12ª
-  if(!d || !d.opts || !Array.isArray(d.opts) || d.opts.length<2){ qi++; if(qi>=domande.length){ mostraFinale(); return; } mostraDomanda(); return; }
+  if(!d || !d.opts || !Array.isArray(d.opts) || d.opts.length<2){ qi++; if(qi>=domande.length){ try{ if(!duelDone && players.length>=2 && domande.length>1){ startDuel(); } else { mostraFinale(); } }catch(e){ mostraFinale(); } return; } mostraDomanda(); return; }
   if(d.noImg) d.img=''; // MAI immagine per Prima/Dopo, Easter, Segreti, Vita, Citazioni, ecc.
   window._qStartAt=Date.now(); window._qTempoScelto=tempoScelto; // Per bonus velocità
   // FIX ICONA SOTTO LOCANDINA: se c'è locandina, l'icona popcorn NON deve esistere proprio (non solo nascosta)
@@ -1824,6 +1862,23 @@ function mostraDomanda(){
     const _pb=document.getElementById('puzzleBtn'); if(_pb) _pb.style.display='none';
   }
   document.getElementById('qText').textContent=d.q;
+  // 💰 COLPO GROSSO: badge dorato pulsante sopra la domanda, non più scritta piatta
+  try{
+    let badge=document.getElementById('colpoBadge');
+    if(d.isDoppio){
+      if(!badge){ badge=document.createElement('div'); badge.id='colpoBadge'; badge.className='colpo-grosso-badge'; const qt=document.getElementById('qText'); if(qt && qt.parentNode) qt.parentNode.insertBefore(badge, qt); }
+      badge.textContent='💰 COLPO GROSSO x2 — Questa vale DOPPIO!'; badge.style.display='inline-block';
+    } else if(badge){ badge.style.display='none'; }
+  }catch(e){}
+  // TRAMA MOZZATA FIX: se la domanda è lunga (Trama, Chi Sono, ecc.), font più piccolo e testo completo, mai tagliato
+  try{
+    const qt2=document.getElementById('qText'); if(qt2){
+      const len=(d.q||'').length;
+      if(len>220){ qt2.style.cssText='font-size:17px !important;line-height:1.45 !important;white-space:pre-wrap !important;word-break:break-word !important;max-height:none !important;overflow:visible !important'; }
+      else if(len>150){ qt2.style.cssText='font-size:19px !important;line-height:1.45 !important;white-space:pre-wrap !important;word-break:break-word !important;max-height:none !important;overflow:visible !important'; }
+      else { qt2.style.cssText=''; }
+    }
+  }catch(e){}
   if(d.type==='clip'){
     // Nascondi img, mostra player clip
     qImg.style.display='none';
@@ -1892,8 +1947,8 @@ function claimAllPlay(pi, el){
   // Per il punteggio, il prenotato diventa il giocatore di turno per questa domanda
   if(players.length) currentPlayerIdx=pi;
 }
-function rispondi(i){ if(window._answered) return; window._answered=true; scelta=i; clearInterval(timerInt); if(musicOn){ try{ if(i===d.correct) playDing(); else playWrong(); }catch(e){} } const d=domande[qi]; document.querySelectorAll('.ans').forEach((a,idx)=>{ a.classList.add('dim'); if(idx===d.correct) a.classList.add('correct'); if(idx===i && i!==d.correct) a.classList.add('wrong'); }); setTimeout(()=>{ conferma(); }, 750); }
-function conferma(){ clearInterval(timerInt); const d=domande[qi]; const ok=scelta===d.correct; document.getElementById('risTitle').textContent=ok?'✅ CORRETTA!':'❌ Sbagliata! Era: '+d.opts[d.correct]; document.getElementById('risExp').textContent=d.exp; let basePts=0; let _speedB=0,_streakB=0,_comboB=0,_multL='';
+function rispondi(i){ if(window._answered) return; window._answered=true; scelta=i; clearInterval(timerInt); try{ if(i===d.correct) playDing(); else playWrong(); }catch(e){} const d=domande[qi]; document.querySelectorAll('.ans').forEach((a,idx)=>{ a.classList.add('dim'); if(idx===d.correct) a.classList.add('correct'); if(idx===i && i!==d.correct) a.classList.add('wrong'); }); setTimeout(()=>{ conferma(); }, 750); }
+function conferma(){ try{ clearInterval(timerInt); const d=domande[qi]; if(!d){ prossima(); return; } const ok=scelta===d.correct; document.getElementById('risTitle').textContent=ok?'✅ CORRETTA!':'❌ Sbagliata! Era: '+d.opts[d.correct]; document.getElementById('risExp').textContent=d.exp; let basePts=0; let _speedB=0,_streakB=0,_comboB=0,_multL='';
   if(ok){
     const baseVal=(difficulty==='facile'?100:difficulty==='media'?250:difficulty==='difficile'?500:250);
     basePts=baseVal;
@@ -1904,7 +1959,7 @@ function conferma(){ clearInterval(timerInt); const d=domande[qi]; const ok=scel
     if(streak===2) _comboB=25;
     basePts=basePts+_speedB+_streakB+_comboB;
     if(d.isBonus){ basePts*=2; _multL+=' 🎁 BONUS x2'; }
-    if(d.isDoppio){ basePts*=2; _multL+=' 🎲 DOPPIO x2'; }
+    if(d.isDoppio){ basePts*=2; _multL+=' 💰 COLPO GROSSO x2'; }
     if(d.isAllPlay){ basePts*=2; _multL+=' ⚡ ALL PLAY x2'; }
     if(d.isDuel){ basePts+=500; _multL+=' 🏆 DUELLO +500'; }
     window._lastScoreDetail='Base '+baseVal+(_speedB?(' + Velocità '+_speedB):'')+(_streakB?(' + Streak x'+streak+' '+_streakB):'')+(_comboB?(' + Combo '+_comboB):'')+_multL;
@@ -1918,7 +1973,7 @@ function conferma(){ clearInterval(timerInt); const d=domande[qi]; const ok=scel
     const ris=document.getElementById('s-ris'); if(ris){ ris.classList.remove('premium-glow'); void ris.offsetWidth; ris.classList.add('premium-glow'); setTimeout(()=>ris.classList.remove('premium-glow'), 1200); }
     const ansBtns=document.querySelectorAll('.ans'); ansBtns.forEach(b=>{ if(b.classList.contains('correct')){ b.classList.remove('premium-pulse'); void b.offsetWidth; b.classList.add('premium-pulse'); } });
   }catch(e){} }
-  renderPlayers(); document.getElementById('miniBoard').innerHTML=players.map(p=>'<div class="player"><b>'+p.n+'</b><b>'+p.p+' pt</b></div>').join(''); show('s-ris'); }
+  renderPlayers(); document.getElementById('miniBoard').innerHTML=players.map(p=>'<div class="player"><b>'+p.n+'</b><b>'+p.p+' pt</b></div>').join(''); show('s-ris'); }catch(e){ console.log('Errore conferma, vado avanti',e); try{ prossima(); }catch(_){} } }
 
 function rivincita(){ if(!players.length){ nuovaPartita(); return; } players.forEach(p=>{ p.p=0; }); qi=0; currentPlayerIdx=0; duelMode=false; duelDone=false; duelWinner=null; allPlayClaimedIdx=null; generaDomande().then(()=>{ mostraDomanda(); show('s-gioco'); }); }
 function startDuel(){
@@ -1938,7 +1993,7 @@ function startDuel(){
   const qT=document.getElementById('qProgress'); if(qT) qT.textContent='Duello Finale';
   mostraDomanda(); show('s-gioco');
 }
-function prossima(){qi++; if(qi>=domande.length){ if(duelMode){ // Duello finito: decide vincitore
+function prossima(){ try{ qi++; if(qi>=domande.length){ if(duelMode){ // Duello finito: decide vincitore
     const d=domande[0]; const ok=scelta===d.correct;
     // In conferma, i punti sono già andati al prenotato. Se ha indovinato, lui è il vincitore. Se ha sbagliato, vince l’altro duellante.
     if(ok && allPlayClaimedIdx!==null && players[allPlayClaimedIdx]) duelWinner=players[allPlayClaimedIdx];
@@ -1952,7 +2007,7 @@ function prossima(){qi++; if(qi>=domande.length){ if(duelMode){ // Duello finito
     }
     duelMode=false; duelDone=true;
     mostraFinale();
-  } else if(!duelDone && players.length>=2 && domande.length>1){ startDuel(); } else { mostraFinale(); } } else {mostraDomanda(); show('s-gioco');}}
+  } else if(!duelDone && players.length>=2 && domande.length>1){ startDuel(); } else { mostraFinale(); } } else {mostraDomanda(); show('s-gioco');} }catch(e){ console.log('Errore prossima, vado a finale',e); try{ mostraFinale(); }catch(_){ try{ show('s-ris'); }catch(__){} } } }
 function checkJoinCode(){ const params=new URLSearchParams(window.location.search); const code=params.get('code'); if(code){ const lc=document.getElementById('lobbyCode'); if(lc) lc.textContent=code; const lu=document.getElementById('lobbyUrl'); if(lu) lu.textContent=window.location.host+'/?code='+code; const banner=document.getElementById('joinBanner'); if(banner){ banner.style.display='block'; banner.textContent='✅ Sei entrato nella partita '+code+' — inserisci il tuo nome qui sotto!'; } show('s-lobby'); const img=document.getElementById('qrImg'); if(img){ const url=window.location.origin+window.location.pathname+'?code='+code; img.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data='+encodeURIComponent(url); } return; } }
 carica(); renderPlayers(); saveUsedMovies(); rigeneraQR(); checkJoinCode(); initMusicControls();
 </script>
