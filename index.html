@@ -556,9 +556,15 @@ function initMusicControls(){ const s=document.getElementById('volSlider'); if(s
 // ===== TMDB =====
 async function tmdb(path, extra){ let lang='it-IT'; let ex=extra||''; if(ex.includes('language=')){ const mm=ex.match(/language=([^&]+)/); if(mm) lang=mm[1]; ex=ex.replace(/language=[^&]+&?/,''); } const full = path + '?language='+lang + (ex?'&'+ex:''); const url='/api/tmdb?endpoint='+encodeURIComponent(full); const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(), 15000); try{ const r=await fetch(url,{signal:ctrl.signal}); clearTimeout(to); const text=await r.text(); let data; try{ data=JSON.parse(text); }catch(e){ throw new Error('API non-JSON'); } if(!r.ok) throw new Error('API '+r.status); return data; }catch(e){ clearTimeout(to); throw e; } }
 
-// FILTRO CIRILLICO: nessun film con caratteri cirillici, mai. Titolo, titolo originale, overview, lingua ru/uk/bg/sr.
-function hasCyrillic(s){ return /[\u0400-\u04FF\u0500-\u052F]/.test(s||''); }
-function isCyrillicMovie(m){ if(!m) return true; if(['ru','uk','bg','sr','mk','be'].includes(m.original_language)) return true; if(hasCyrillic(m.title)||hasCyrillic(m.original_title)||hasCyrillic(m.overview)) return true; return false; }
+// FILTRO SOLO ALFABETI OCCIDENTALI: solo latino. Niente cirillico, greco, arabo, ebraico, cinese, giapponese, coreano, hindi, bengalese, tamil, thailandese, ecc.
+// Niente film indiani: lingue hi/bn/ta/te/ml/mr/kn/gu/pa/or/as/ur/ne/si/sa + qualsiasi lingua non occidentale.
+// Un titolo con anche un solo carattere non-latino viene scartato.
+const WESTERN_LANGS=new Set(['en','it','fr','es','de','pt','nl','sv','da','fi','nb','nn','no','pl','cs','hu','ro','hr','sk','sl','ca','eu','gl','la','cy','ga','is','mt','lb']);
+const INDIAN_LANGS=new Set(['hi','bn','ta','te','ml','mr','kn','gu','pa','or','as','ur','ne','si','sa']);
+function hasNonWesternChars(s){ if(!s) return false; for(const ch of String(s)){ const cp=ch.codePointAt(0); const isLatin=(cp>=0x20&&cp<=0x7E)||(cp>=0xA0&&cp<=0xFF)||(cp>=0x100&&cp<=0x24F)||(cp>=0x1E00&&cp<=0x1EFF)||[0x2013,0x2014,0x2018,0x2019,0x201C,0x201D,0x2026,0xAB,0xBB,0x201A,0x201E,0x2032,0x2033].includes(cp); if(!isLatin) return true; } return false; }
+function isWesternMovie(m){ if(!m) return false; if(m.original_language && (INDIAN_LANGS.has(m.original_language) || !WESTERN_LANGS.has(m.original_language))) return false; if(hasNonWesternChars(m.title)||hasNonWesternChars(m.original_title)||hasNonWesternChars(m.overview)) return false; return true; }
+function hasCyrillic(s){ return hasNonWesternChars(s); }
+function isCyrillicMovie(m){ return !isWesternMovie(m); }
 async function espandiPoolGrande(onStatus){
   // ALGORITMO POOL INFINITO: ogni Genera aggiunge pagine TMDB MAI viste. Il pool non si azzera mai.
   // Obiettivo: 3000+ film, poi continua a crescere. Ogni partita aggiunge 8-12 pagine nuove (160-240 film).
@@ -1356,31 +1362,26 @@ const TECH_CINEMA=[
 
 // --- LOBBY + AVATAR PIXEL ART 8-BIT v7.2 - 18 personaggi, più grandi (64px) e riconoscibili ---
 const AVATARS=[
- {name:'Alien', emoji:'👽', colors:{K:'#111',G:'#39FF14',W:'#fff'}, map:['....GGGG....','...GGGGGG...','..GGGGGGGG..','..GWWGGWWG..','..GWKGGKWG..','...GGGGGG...','....GGGG....','...GGGGGG...','..GG..GG...','..GG..GG...','............','............']},
- {name:'Indiana Jones', emoji:'🤠', colors:{K:'#111',N:'#8B4513',W:'#fff',S:'#C9A227'}, map:['....NNNN....','...NNNNNN...','..NNNNNNNN..','..WWWWWWWW..','..KWWWWWWK..','...SSSSSS...','....SSSS....','...SSSSSS...','..S.SS.S...','..SSSSSSSS..','............','............']},
- {name:'Ghostbuster', emoji:'👻', colors:{W:'#fff',K:'#111',R:'#FF3B30',G:'#39FF14'}, map:['....WWWW....','...WWWWWW...','..WWWWWWWW..','..WKWWKW...','..WWWWWWWW..','..WWWWWWWW..','..WWWWWWWW..','..WKWKWKW...','..WWWWWWWW..','............','............','............']},
- {name:'Tartaruga Ninja', emoji:'🐢', colors:{G:'#39FF14',K:'#111',W:'#fff',R:'#FF3B30'}, map:['....GGGG....','...GGGGGG...','..GGGGGGGG..','..GWWGGWWG..','..GWKGGKWG..','..GRRRRRRG..','...GGGGGG...','....GGGG....','...GGGGGG...','............','............','............']},
- {name:'Superman', emoji:'🦸', colors:{R:'#FF3B30',B:'#0066FF',Y:'#FFD93D',K:'#111'}, map:['....RRRR....','...RRRRRR...','..RYYYYYYR..','..RYKYYKYR..','..RYYYYYYR..','...RBBBB....','...RBBBB....','..BBBBBBBB..','..BBYBBB...','............','............','............']},
- {name:'Batman', emoji:'🦇', colors:{K:'#111',Y:'#FFD93D',W:'#fff',S:'#888'}, map:['.KK......KK.','..KKKKKKKK..','...KKKKKK...','..KWKKKKWK..','..KWKKKKWK..','...KKKKKK...','....KKKK....','..KKKKKKKK..','..KYYYYYYK..','...KKKKKK...','............','............']},
- {name:'Spider-Man', emoji:'🕷️', colors:{R:'#FF3B30',B:'#0066FF',W:'#fff',K:'#111'}, map:['....RRRR....','...RRRRRR...','..RWWRRWWR..','..RWKRRKWR..','..RRRRRRRR..','...RRRRRR...','....RRRR....','...BBBBBB...','..BBBBBBBB..','............','............','............']},
- {name:'Hulk', emoji:'💚', colors:{G:'#39FF14',K:'#111',W:'#fff',P:'#800080'}, map:['....GGGG....','...GGGGGG...','..GGGGGGGG..','..GWWGGWWG..','..GWKGGKWG..','..GGGGGGGG..','...GGGGGG...','..PPPPPPPP..','..PPPPPPPP..','............','............','............']},
- {name:'Darth Vader', emoji:'🖤', colors:{K:'#111',W:'#fff',R:'#FF3B30',S:'#888'}, map:['....KKKK....','...KKKKKK...','..KKKKKKKK..','..KWWKKWWK..','..KWKKKKWK..','...KKKKKK...','....KKKK....','...KKKKKK...','..KKKKKKKK..','............','............','............']},
- {name:'Gandalf', emoji:'🧙', colors:{W:'#fff',S:'#888',K:'#111',N:'#8B4513'}, map:['....WWWW....','...WWWWWW...','..WWWWWWWW..','..WWWWWWWW..','..WKWWKW...','...WWWWWW...','....WWWW....','...SSSSSS...','..SSSSSSSS..','............','............','............']},
- {name:'Gollum', emoji:'👀', colors:{S:'#888',K:'#111',W:'#fff',G:'#39FF14'}, map:['....SSSS....','...SSSSSS...','..SSSSSSSS..','..SWWSSWWS..','..SWKSSKWS..','...SSSSSS...','....SSSS....','...SSSSSS...','............','............','............','............']},
- {name:'Goku', emoji:'🐉', colors:{O:'#FF9800',K:'#111',W:'#fff',B:'#0066FF'}, map:['..OOOOOOOO..','.OOOOOOOOOO.','..OWWOOOWW..','..OWKOOOKW..','...OOOOOO...','....OOOO....','...BBBBBB...','..BBBBBBBB..','............','............','............','............']},
- {name:'Vegeta', emoji:'⚡', colors:{Y:'#FFD93D',K:'#111',W:'#fff',B:'#0066FF'}, map:['....YYYY....','...YYYYYY...','..YYYYYYYY..','..YWWYYWWY..','..YWKYYKWY..','...YYYYYY...','....YYYY....','...BBBBBB...','..BBBBBBBB..','............','............','............']},
- {name:'Marty McFly', emoji:'⏰', colors:{R:'#FF3B30',K:'#111',W:'#fff',O:'#FF9800'}, map:['....RRRR....','...RRRRRR...','..RRRRRRRR..','..RWWRRWWR..','..RWKRRKWR..','...RRRRRR...','....RRRR....','...OOOOOO...','..OOOOOOOO..','............','............','............']},
- {name:'Ghostface', emoji:'😱', colors:{W:'#fff',K:'#111',R:'#FF3B30'}, map:['....WWWW....','...WWWWWW...','..WWWWWWWW..','..WKKWWKKW..','..WWWWWWWW..','..WWKWWKWW..','...WWWWWW...','....WWWW....','............','............','............','............']},
- {name:'Joker', emoji:'🃏', colors:{G:'#39FF14',W:'#fff',R:'#FF3B30',P:'#800080'}, map:['....GGGG....','...GGGGGG...','..GGGGGGGG..','..GWWGGWWG..','..GWKGGKWG..','..GRRRRRRG..','...RRRRRR...','..PPPPPPPP..','............','............','............','............']},
- {name:'Wforestar Woman', emoji:'🦸‍♀️', colors:{R:'#FF3B30',Y:'#FFD93D',B:'#0066FF',K:'#111'}, map:['....RRRR....','...RRRRRR...','..RYYYYYYR..','..RYKYYKYR..','..RYYYYYYR..','...RBBBB....','..BBBBBBBB..','............','............','............','............','............']},
- {name:'Iron Man', emoji:'🦾', colors:{R:'#FF3B30',Y:'#FFD93D',K:'#111',W:'#fff'}, map:['....RRRR....','...RRRRRR...','..RYYYYYYR..','..RYWYYWYR..','..RYYYYYYR..','...RRRRRR...','....RRRR....','..YYYYYYYY..','............','............','............','............']},
+ {name:'Il Padrino', colors:{K:'#111111',W:'#FFFFFF',R:'#C0392B',N:'#5C3A1A',T:'#FFD8B0',S:'#888888'}, map:['.....KKKKKK.....','....KKKKKKKK....','...KKKKKKKKKK...','....KKKKKKKK....','.....KKKKKK.....','....TTTTTTTT....','...TTKTTKTTTT...','...TTTTTTTTTT...','....TTTTTTTT....','....TWWWWTTT....','...KKWWWWKKK....','..KKKWWWWKKKK...','..KKKWWWWKKKK...','..KKKKKKKKKKK...','..KKKRRRKKKK....','................']},
+ {name:'Il Jedi', colors:{K:'#111111',W:'#FFFFFF',N:'#6B4226',B:'#00BFFF',T:'#FFD8B0',S:'#888888'}, map:['.....NNNNNN.....','....NNNNNNNN....','...NNNNNNNNNN...','...NNTTTTTTNN...','...NTTKTTKTTN...','...NTTTTTTTTN...','....NTTTTTTN....','....NNNNNNNN....','....NNNNNNNN....','....NBBNNNNN....','....NBBNNNNN....','...NNNNNNNNNN...','..NNNNNNNNNNNN..','..NNNNNNNNNNNN..','................','................']},
+ {name:'Il Cowboy', colors:{K:'#111111',N:'#8B4513',Y:'#FFD93D',T:'#FFD8B0',W:'#FFFFFF',R:'#C0392B'}, map:['..NNNN..NNNN....','.NNNNNNNNNNNN...','.NNNNNNNNNNNN...','..NNNNNNNNNN....','...TTTTTTTT.....','...TTKTTKTT.....','...TTTTTTTT.....','....TTTTTT......','....TNNNNTT.....','...NNNNNNNNN....','..NNNNNNNNNNN...','..NNYNNNNNYNN...','...NNNNNNNNN....','................','................','................']},
+ {name:'Il Pirata', colors:{K:'#111111',W:'#FFFFFF',R:'#C0392B',T:'#FFD8B0',Y:'#FFD93D',N:'#5C3A1A'}, map:['....KKKKKKKK....','...KKKKKKKKKK...','..KKKKKKKKKKKK..','..KKKKKKKKKKKK..','...TTTTTTTTTT...','...TTKTTKTTTT...','...TTKTTTTTTT...','....TTTTTTTT....','...NNNNNNNNNN...','..NNNNNNNNNNNN..','..NNWWWWWWNNNN..','..NNNNNNNNNNNN..','................','................','................','................']},
+ {name:'Il Mago', colors:{P:'#6C3483',W:'#FFFFFF',K:'#111111',T:'#FFD8B0',Y:'#FFD93D',S:'#CCCCCC'}, map:['......PPPP......','.....PPPPPP.....','....PPPPPPPP....','...PPPPPPPPPP...','..PPPPPPPPPPPP..','..PPYYYYYYYYPP..','...TTTTTTTTTT...','...TTKTTKTTTT...','...TTTTTTTTTT...','....SSSSSSSS....','...SSSSSSSSSS...','..SSSSSSSSSSSS..','..SSSSSSSSSSSS..','................','................','................']},
+ {name:'Astronauta', colors:{W:'#FFFFFF',S:'#AAAAAA',K:'#111111',O:'#FF9800',B:'#00BFFF',T:'#FFD8B0'}, map:['.....WWWWWW.....','...WWWWWWWWWW...','..WWWWWWWWWWWW..','..WWKKKKKKWWWW..','..WWKBBBBKWWWW..','..WWKBBBBKWWWW..','..WWWWWWWWWWWW..','....WWWWWWWW....','...OOWWWWWWWOO..','..OOWWWWWWWWWOO.','..OWWWWWWWWWWW..','..OWWWWWWWWWWW..','................','................','................','................']},
+ {name:'Il Vampiro', colors:{K:'#111111',W:'#FFFFFF',R:'#FF0000',T:'#E8E8E8',S:'#333333'}, map:['....KKKKKKKK....','...KKKKKKKKKK...','..KKKKKKKKKKKK..','...TTTTTTTTTT...','...TRRTTRRTTT...','...TTTTTTTTTT...','....TTWWWWTT....','....TTWWWWTT....','...KKKKKKKKKK...','..KKKKKKKKKKKK..','.KKKKKKKKKKKKKK.','.KKKKKKKKKKKKKK.','................','................','................','................']},
+ {name:'Il Detective', colors:{N:'#8B4513',W:'#FFFFFF',K:'#111111',T:'#FFD8B0',S:'#888888',Y:'#FFD93D'}, map:['.....NNNNNN.....','....NNNNNNNN....','...NNNNNNNNNN...','....TTTTTTTT....','...TTKTTKTTTT...','...TTTTTTTTTT...','....TTTTTTTT....','....NNNNNNNN....','...NNNNNNNNNN...','..NNYNNNNNNYNN..','..NNNNNNNNNNNN..','...SSSSSSSSSS...','................','................','................','................']},
+ {name:'Diva', colors:{Y:'#FFD93D',R:'#FF2E63',K:'#111111',T:'#FFD8B0',W:'#FFFFFF',P:'#FF69B4'}, map:['....YYYYYYYY....','...YYYYYYYYYY...','..YYYYYYYYYYYY..','...TTTTTTTTTT...','...TTKTTKTTTT...','...TTRRRRRTTT...','....TTTTTTTT....','.....TTTTTT.....','....RRRRRRRR....','...RRRRRRRRRR...','..RRWWWWWWWWRR..','..RRRRRRRRRRRR..','................','................','................','................']},
+ {name:'Il Samurai', colors:{K:'#111111',R:'#C0392B',W:'#FFFFFF',T:'#FFD8B0',S:'#888888'}, map:['.......KK.......','......KKKK......','.....KKKKKK.....','....KKKKKKKK....','...TTTTTTTTTT...','...TTKTTKTTTT...','...TTTTTTTTTT...','....TTTTTTTT....','...RRRRRRRRRR...','..RRWWWWWWWWRR..','..RRRRRRRRRRRR..','.RRRRRRRRRRRRRR.','................','................','................','................']},
+ {name:'Rockstar', colors:{K:'#111111',R:'#FF3B30',Y:'#FFD93D',T:'#FFD8B0',W:'#FFFFFF',B:'#0066FF'}, map:['....KKKKKKKK....','...KKKKKKKKKK...','..KKKKKKKKKKKK..','...TKKKKKKKTT...','...TTKTTKTTTT...','...TTTTTTTTTT...','....TTTTTTTT....','....RRRRRRRR....','...RRRRRRRRRR...','..BBRRRRRRRRBB..','..BBBBBBBBBBBB..','................','................','................','................','................']},
+ {name:'Il Supereroe', colors:{R:'#FF3B30',B:'#0066FF',Y:'#FFD93D',K:'#111111',T:'#FFD8B0',W:'#FFFFFF'}, map:['....RRRRRRRR....','...RRRRRRRRRR...','..RRRRRRRRRRRR..','...TTTTTTTTTT...','...TTKTTKTTTT...','...TTTTTTTTTT...','....TTTTTTTT....','...BBBBBBBBBB...','..BBYYYYYYBBBB..','..BBBBBBBBBBBB..','.BBBBBBBBBBBBBB.','................','................','................','................','................']}
 ];
 function avatarPixelHTML(av, size=64){
   if(!av) return '';
   const cols=av.colors;
-  let html=`<div title="${av.name}" style="width:${size}px;height:${size}px;min-width:${size}px;min-height:${size}px;background:#111;border:3px solid #FFD93D;border-radius:14px;overflow:hidden;flex-shrink:0;position:relative;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(12,1fr);image-rendering:pixelated;box-shadow:0 4px 14px rgba(0,0,0,.55)">`;
+  // NIENTE EMOJI: solo pixel-art 16x16, pulita. Mai overlay, mai emoji sopra.
+  let html=`<div title="${av.name}" style="width:${size}px;height:${size}px;min-width:${size}px;min-height:${size}px;background:#0F0F14;border:3px solid #FFD93D;border-radius:14px;overflow:hidden;flex-shrink:0;position:relative;display:grid;grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(16,1fr);image-rendering:pixelated;box-shadow:0 4px 14px rgba(0,0,0,.55)">`;
   av.map.forEach(row=>{ [...row].forEach(ch=>{ if(ch==='.'){ html+=`<div style="background:transparent"></div>`; } else { const col=cols[ch]||'#fff'; html+=`<div style="background:${col}"></div>`; } }); });
-  html+=`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:${Math.floor(size*0.55)}px;line-height:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.65))">${av.emoji}</div></div>`;
+  html+=`</div>`;
   return html;
 }
 function addPlayer(){
@@ -1947,7 +1948,7 @@ function claimAllPlay(pi, el){
   // Per il punteggio, il prenotato diventa il giocatore di turno per questa domanda
   if(players.length) currentPlayerIdx=pi;
 }
-function rispondi(i){ if(window._answered) return; window._answered=true; scelta=i; clearInterval(timerInt); try{ if(i===d.correct) playDing(); else playWrong(); }catch(e){} const d=domande[qi]; document.querySelectorAll('.ans').forEach((a,idx)=>{ a.classList.add('dim'); if(idx===d.correct) a.classList.add('correct'); if(idx===i && i!==d.correct) a.classList.add('wrong'); }); setTimeout(()=>{ conferma(); }, 750); }
+function rispondi(i){ if(window._answered) return; window._answered=true; scelta=i; clearInterval(timerInt); const d=domande[qi]; if(!d){ conferma(); return; } try{ if(i===d.correct) playDing(); else playWrong(); }catch(e){} document.querySelectorAll('.ans').forEach((a,idx)=>{ a.classList.add('dim'); if(idx===d.correct) a.classList.add('correct'); if(idx===i && i!==d.correct) a.classList.add('wrong'); }); setTimeout(()=>{ conferma(); }, 750); }
 function conferma(){ try{ clearInterval(timerInt); const d=domande[qi]; if(!d){ prossima(); return; } const ok=scelta===d.correct; document.getElementById('risTitle').textContent=ok?'✅ CORRETTA!':'❌ Sbagliata! Era: '+d.opts[d.correct]; document.getElementById('risExp').textContent=d.exp; let basePts=0; let _speedB=0,_streakB=0,_comboB=0,_multL='';
   if(ok){
     const baseVal=(difficulty==='facile'?100:difficulty==='media'?250:difficulty==='difficile'?500:250);
@@ -1964,6 +1965,8 @@ function conferma(){ try{ clearInterval(timerInt); const d=domande[qi]; if(!d){ 
     if(d.isDuel){ basePts+=500; _multL+=' 🏆 DUELLO +500'; }
     window._lastScoreDetail='Base '+baseVal+(_speedB?(' + Velocità '+_speedB):'')+(_streakB?(' + Streak x'+streak+' '+_streakB):'')+(_comboB?(' + Combo '+_comboB):'')+_multL;
   } else { streak=0; window._lastScoreDetail=''; }
+  // Suono + animazione premium in conferma (sicurezza: se rispondi ha perso il colpo, qui suona di sicuro)
+  try{ if(ok) playDing(); else playWrong(); }catch(e){}
   const pts=basePts;
   // FIX PUNTEGGIO: somma davvero al giocatore di turno
   if(players.length){ const idx=currentPlayerIdx % players.length; players[idx].p = (players[idx].p||0) + pts; }
@@ -1992,6 +1995,34 @@ function startDuel(){
   duelMode=true; duelQuestion=dq; domande=[dq]; qi=0;
   const qT=document.getElementById('qProgress'); if(qT) qT.textContent='Duello Finale';
   mostraDomanda(); show('s-gioco');
+}
+function mostraFinale(){
+  try{
+    const sorted=[...(players||[])].sort((a,b)=>(b.p||0)-(a.p||0));
+    const winner=duelWinner || sorted[0];
+    const totalPts=sorted.reduce((s,pl)=>s+(pl.p||0),0);
+    const distacco=sorted.length>=2 ? ((sorted[0].p||0)-(sorted[1].p||0)) : 0;
+    const wName=winner?winner.n:'—';
+    const wPts=winner?winner.p:0;
+    const setTxt=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+    setTxt('fp1', wName); setTxt('fp1p', wPts+' pt');
+    setTxt('finaleDomande', String(domande.length||0));
+    setTxt('finalePuntiTotali', String(totalPts));
+    setTxt('finaleDistacco', '+'+distacco);
+    setTxt('finaleWinnerTitle', duelWinner ? 'Ha vinto il Duello Finale' : 'Regista della serata');
+    const init=document.getElementById('finaleWinnerInitial'); if(init) init.textContent=(wName||'J').charAt(0).toUpperCase();
+    const sub=document.getElementById('finaleSubtitle'); if(sub) sub.textContent=duelWinner ? ('Duello vinto da '+wName+' — che finale!') : ('Ecco come è andata — e cosa ti aspetta dopo.');
+    // Podio: mostra tutti i giocatori con avatar pixel, niente emoji
+    const podium=document.getElementById('finalePodium'); if(podium){
+      podium.innerHTML=sorted.map((pl,idx)=>{
+        const medals=['🥇','🥈','🥉'];
+        const h=[92,72,58][idx]||48;
+        return '<div style="flex:1;text-align:center"><div style="display:flex;justify-content:center;margin-bottom:6px">'+avatarPixelHTML(pl.avatar,48)+'</div><div style="height:'+h+'px;background:'+(idx===0?'linear-gradient(135deg,#FFD93D,#C9A227)':'rgba(255,255,255,.08)')+';border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px;color:'+(idx===0?'#111':'#fff')+'"><b style="font-size:14px">'+(pl.n||'—')+'</b><b style="font-size:12px">'+(pl.p||0)+' pt</b><div style="font-size:18px">'+(medals[idx]||'')+'</div></div></div>';
+      }).join('');
+    }
+    const teaser=document.getElementById('finaleTeaser'); if(teaser) teaser.textContent='Nuovi film, nuove domande, zero ripetizioni. La rivincita è già pronta.';
+    show('s-finale');
+  }catch(e){ console.log('Errore mostraFinale', e); try{ show('s-finale'); }catch(_){} }
 }
 function prossima(){ try{ qi++; if(qi>=domande.length){ if(duelMode){ // Duello finito: decide vincitore
     const d=domande[0]; const ok=scelta===d.correct;
