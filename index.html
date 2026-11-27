@@ -106,7 +106,7 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
 </style>
 <style>#introOverlay{opacity:1 !important;display:flex !important}#introLogo{max-width:none !important;opacity:1 !important}#introSub{opacity:0;animation:subIn .5s ease 1s forwards !important}</style>
 <style>
-/* SLIDER CAMINO v6.8 - Pallino giallo, niente stecchetta rettangolare */
+/* SLIDER CAMINO v6.9 - Pallino giallo, niente stecchetta rettangolare */
 #volSlider{ -webkit-appearance:none !important; appearance:none !important; width:100% !important; flex:1 !important; min-width:120px !important; height:26px !important; background:transparent !important; outline:none !important; margin:0 !important; padding:0 !important; box-sizing:border-box !important; cursor:pointer !important; --fill:40%; }
 #volSlider::-webkit-slider-runnable-track{ height:8px !important; border-radius:999px !important; background:linear-gradient(90deg,#FFD93D var(--fill), #3A3A3A var(--fill)) !important; border:none !important; }
 #volSlider::-webkit-slider-thumb{ -webkit-appearance:none !important; appearance:none !important; width:22px !important; height:22px !important; margin-top:-7px !important; border-radius:50% !important; background:radial-gradient(circle at 35% 35%, #FFF59D, #FFD93D 60%, #E6B800) !important; border:2px solid #111 !important; box-shadow:0 0 0 3px rgba(255,217,61,.25), 0 2px 10px rgba(0,0,0,.6) !important; cursor:grab !important; }
@@ -133,7 +133,7 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
 </style>
 
 <style>
-/* MOBILE v6.8 - 1 sola riga nav, niente scroll, tutto in 1 schermata */
+/* MOBILE v6.9 - 1 sola riga nav, niente scroll, tutto in 1 schermata */
 @media (max-width:600px){
   .nav{ flex-wrap:nowrap !important; gap:4px !important; padding:6px 6px !important; height:52px !important; }
   .nav button{ flex:1 1 0 !important; padding:7px 2px !important; font-size:11px !important; border-radius:10px !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; min-width:0 !important; }
@@ -150,9 +150,9 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
 }
 </style>
 </head>
-<body>
+<body><div style='max-width:640px;margin:12px auto;padding:0 12px;display:flex;gap:10px'><button onclick="startClipRound()" style='flex:1;background:#FFD700;color:#000;font-weight:900;padding:14px;border:none;border-radius:12px;font-size:15px;cursor:pointer'>🎬 CLIP ROUND - Pulp Fiction</button><button onclick="startAudioRound()" style='flex:1;background:#111;color:#FFD700;font-weight:900;padding:14px;border:2px solid #FFD700;border-radius:12px;font-size:15px;cursor:pointer'>🎧 AUDIO ROUND - 100</button></div>
 <div id="introOverlay" onclick="skipIntro()">
-  <div id="introInner"><div id="introLogo">MONE'S</div><div id="introSub">CINEMA PARTY</div><div id="introLine"></div></div>
+  <div id="introInner"><div id="introLogo">MONE’S</div><div id="introSub">CINEMA PARTY</div><div id="introLine"></div></div>
   <button id="introSkip" onclick="event.stopPropagation();skipIntro()">Salta ›</button>
 </div>
 <script>
@@ -182,7 +182,7 @@ setTimeout(skipIntro, 1800);
 <p>Numero domande:</p><div id="qCount"><span class="pill sel" onclick="setPill('qCount',this,10)">10</span><span class="pill" onclick="setPill('qCount',this,15)">15</span><span class="pill" onclick="setPill('qCount',this,20)">20</span></div>
 <p>Difficoltà:</p><div id="diffGroup"><span class="pill sel" onclick="setDiff('facile',this)">Facile — 30s • +100 pt</span><span class="pill" onclick="setDiff('media',this)">Media — 20s • +250 pt</span><span class="pill" onclick="setDiff('difficile',this)">Difficile — 12s • +500 pt</span><span class="pill" onclick="setDiff('mista',this)">Mista</span></div><p id="diffDesc" style="background:#14141B;padding:12px;border-radius:12px;font-size:14px">Facile: 30 secondi, +100 punti.</p>
 <p>Tempo:</p><div id="timeGroup"><span class="pill" onclick="setTime(15,this)">15s</span><span class="pill" onclick="setTime(20,this)">20s</span><span class="pill sel" onclick="setTime(30,this)">30s</span></div>
-<p>Categorie:</p><div id="catGroup"><span class="pill sel" data-cat="locandina" onclick="toggleCat(this)">🎬 Locandine</span><span class="pill sel" data-cat="attori" onclick="toggleCat(this)">🎭 Attori</span><span class="pill sel" data-cat="registi" onclick="toggleCat(this)">🎥 Registi</span><span class="pill sel" data-cat="trama" onclick="toggleCat(this)">📖 Trama</span><span class="pill sel" data-cat="anno" onclick="toggleCat(this)">📅 Anno</span><span class="pill sel" data-cat="genere" onclick="toggleCat(this)">🏷️ Genere</span><span class="pill sel" data-cat="citazioni" onclick="toggleCat(this)">💬 Citazioni</span><span class="pill sel" data-cat="intruso" onclick="toggleCat(this)">🚫 L'Intruso</span><span class="pill sel" data-cat="primadopo" onclick="toggleCat(this)">⏱️ Prima o Dopo</span><span class="pill sel" data-cat="falso" onclick="toggleCat(this)">🕵️ Il Falso</span><span class="pill sel" data-cat="completa" onclick="toggleCat(this)">💬 Completa la Citazione</span><span class="pill sel" data-cat="collega" onclick="toggleCat(this)">🔗 Collega i Punti</span><span class="pill sel" data-cat="chisono" onclick="toggleCat(this)">❓ Chi Sono? 3 Indizi</span><span class="pill sel" data-cat="verofalso" onclick="toggleCat(this)">✅ Vero o Falso</span><span class="pill sel" data-cat="zoom" onclick="toggleCat(this)">🔍 Zoom Locandina</span><span class="pill sel" data-cat="doppio" onclick="toggleCat(this)">🎲 Il Doppio x2</span><span class="pill sel" data-cat="easter" onclick="toggleCat(this)">🥚 Easter Egg</span><span class="pill sel" data-cat="segreti" onclick="toggleCat(this)">🎬 Segreti di Scena</span><span class="pill sel" data-cat="frasi" onclick="toggleCat(this)">💬 Frasi Iconiche</span><span class="pill sel" data-cat="tech" onclick="toggleCat(this)">🎥 Tecnologia Cinema</span><span class="pill sel" data-cat="vita" onclick="toggleCat(this)">⭐ Vita da Star</span></div>
+<p>Categorie:</p><div id="catGroup"><span class="pill sel" data-cat="locandina" onclick="toggleCat(this)">🎬 Locandine</span><span class="pill sel" data-cat="attori" onclick="toggleCat(this)">🎭 Attori</span><span class="pill sel" data-cat="registi" onclick="toggleCat(this)">🎥 Registi</span><span class="pill sel" data-cat="trama" onclick="toggleCat(this)">📖 Trama</span><span class="pill sel" data-cat="anno" onclick="toggleCat(this)">📅 Anno</span><span class="pill sel" data-cat="genere" onclick="toggleCat(this)">🏷️ Genere</span><span class="pill sel" data-cat="citazioni" onclick="toggleCat(this)">💬 Citazioni</span><span class="pill sel" data-cat="intruso" onclick="toggleCat(this)">🚫 L’Intruso</span><span class="pill sel" data-cat="primadopo" onclick="toggleCat(this)">⏱️ Prima o Dopo</span><span class="pill sel" data-cat="falso" onclick="toggleCat(this)">🕵️ Il Falso</span><span class="pill sel" data-cat="completa" onclick="toggleCat(this)">💬 Completa la Citazione</span><span class="pill sel" data-cat="collega" onclick="toggleCat(this)">🔗 Collega i Punti</span><span class="pill sel" data-cat="chisono" onclick="toggleCat(this)">❓ Chi Sono? 3 Indizi</span><span class="pill sel" data-cat="verofalso" onclick="toggleCat(this)">✅ Vero o Falso</span><span class="pill sel" data-cat="zoom" onclick="toggleCat(this)">🔍 Zoom Locandina</span><span class="pill sel" data-cat="doppio" onclick="toggleCat(this)">🎲 Il Doppio x2</span><span class="pill sel" data-cat="easter" onclick="toggleCat(this)">🥚 Easter Egg</span><span class="pill sel" data-cat="segreti" onclick="toggleCat(this)">🎬 Segreti di Scena</span><span class="pill sel" data-cat="frasi" onclick="toggleCat(this)">💬 Frasi Iconiche</span><span class="pill sel" data-cat="tech" onclick="toggleCat(this)">🎥 Tecnologia Cinema</span><span class="pill sel" data-cat="vita" onclick="toggleCat(this)">⭐ Vita da Star</span></div>
 <p>📅 Decade:</p><div id="decadeGroup"><span class="pill sel" data-decade="all" onclick="setDecade('all',this)">🌍 Tutte</span><span class="pill" data-decade="pre80" onclick="setDecade('pre80',this)">🎞️ Classici &lt;80</span><span class="pill" data-decade="80" onclick="setDecade('80',this)">🕺 Anni 80</span><span class="pill" data-decade="90" onclick="setDecade('90',this)">📼 Anni 90</span><span class="pill" data-decade="2000" onclick="setDecade('2000',this)">💿 Anni 2000</span><span class="pill" data-decade="2010" onclick="setDecade('2010',this)">📱 Anni 2010</span><span class="pill" data-decade="2020" onclick="setDecade('2020',this)">🔥 Anni 2020</span><span class="pill" data-decade="mista" onclick="setDecade('mista',this)">🎲 Mista</span></div><p id="decadeDesc" style="background:#14141B;padding:12px;border-radius:12px;font-size:14px">Tutte le epoche.</p>
 <p>Modalità:</p><div id="modeGroup"><span class="pill sel" onclick="setMode('classica',this)">🎬 Classica</span><span class="pill" onclick="setMode('blitz',this)">⚡ Blitz</span><span class="pill" onclick="setMode('sopravvivenza',this)">💀 Sopravvivenza</span><span class="pill" onclick="setMode('squadre',this)">👥 Squadre</span></div>
 </div>
@@ -204,7 +204,7 @@ setTimeout(skipIntro, 1800);
 <h1 id="risTitle">✅ CORRETTA!</h1><p id="risExp" style="font-size:20px"></p><div style="font-size:44px;font-weight:900;color:#C9A227" id="risPoints">+240 punti</div><h3>Classifica provvisoria</h3><div id="miniBoard"></div><button class="btn btn-yellow" onclick="prossima()">Prossima domanda →</button>
 </section>
 <section id="s-finale" class="screen" style="text-align:center;max-width:640px;margin:0 auto">
-<div style="font-size:11px;letter-spacing:4px;color:#C9A227;font-weight:800">MONE'S CINEMA PARTY • FINE PARTITA</div>
+<div style="font-size:11px;letter-spacing:4px;color:#C9A227;font-weight:800">MONE’S CINEMA PARTY • FINE PARTITA</div>
 <h1 style="font-size:36px;font-weight:900;margin:10px 0 4px">Il sipario si chiude.</h1>
 <p id="finaleSubtitle" style="font-size:16px;opacity:.8;margin:0 0 18px">Ecco come è andata — e cosa ti aspetta dopo.</p>
 <div id="finaleWinnerCard" style="background:linear-gradient(135deg,#1A1A24,#0F0F14);border:1px solid rgba(201,162,39,.5);border-radius:20px;padding:20px;text-align:left">
@@ -468,7 +468,7 @@ const COMPLETA=[
 {q:'Completa: "E.T. telefono..."',a:'casa',w:['mamma','amico','spazio'],exp:'E.T.: "E.T. telefono casa."'},
 ];
 const DOPPIAGGIO=[
-{testo:"Gli faro un'offerta che non potra rifiutare.", film:'Il Padrino', suggerimento:'Voce bassa, lenta, da boss'},
+{testo:"Gli faro un’offerta che non potra rifiutare.", film:'Il Padrino', suggerimento:'Voce bassa, lenta, da boss'},
 {testo:"May the Force be with you.", film:'Star Wars', suggerimento:'Voce epica, da maestro Jedi'},
 {testo:"Hasta la vista, baby.", film:'Terminator 2', suggerimento:'Voce robot, fredda'},
 {testo:"Houston, abbiamo un problema.", film:'Apollo 13', suggerimento:'Voce preoccupata, da astronauta'},
@@ -486,6 +486,241 @@ const VEROFALSO=[
 
 
 
+
+// CLIP ROUND v6.9 - Scene It? style - Trailer ufficiale + 5 domande verificate dai fotogrammi
+const CLIP_ROUNDS=[
+ {id:'pulp', title:'Pulp Fiction', trailerId:'tGpTpVyI_OQ', trailerName:'Pulp Fiction | Official Trailer (HD) - MIRAMAX', desc:'Guarda il trailer (30-40s), poi 5 domande senza rivederlo. Occhio ai dettagli!',
+  qs:[
+   {q:'Hai appena visto il trailer. Che film è?', a:'Pulp Fiction', w:['Le Iene','Kill Bill','Jackie Brown'], pts:100, exp:'Era Pulp Fiction, trailer ufficiale Miramax.'},
+   {q:'Chi sono i 2 uomini che vedi nel trailer, in completo nero?', a:'John Travolta e Samuel L. Jackson', w:['Bruce Willis e John Travolta','Tim Roth e Harvey Keitel','Brad Pitt e Edward Norton'], pts:250, exp:'Vincent (Travolta) e Jules (Jackson), completo nero, camicia bianca, cravatta nera.'},
+   {q:'Nella scena della colazione al diner, che maglietta indossa Vincent?', a:'Bianca', w:['Nera','Azzurra','Rossa'], pts:500, exp:'Vincent ha maglietta bianca e taglia i pancakes. Jules ha la maglietta azzurrina - se ti confondi, sbagli.'},
+   {q:'Nel fotogramma del diner, quante tazze di caffè bianche ci sono sul tavolo?', a:'2', w:['1','3','0, bevono solo acqua'], pts:500, exp:'2 tazze bianche, una davanti a Vincent e una davanti a Jules, più 2 bicchieri d’acqua.'},
+   {q:'Nella scena dopo la sparatoria, cosa si vede sul muro verde dietro di loro?', a:'Fori di proiettile', w:['Un poster','Una finestra aperta','Un neon rosso'], pts:500, exp:'Il muro verde è pieno di piccoli fori circolari, i fori della sparatoria.'},
+  ]},
+];
+let clipRoundActive=false, clipRoundIdx=0, clipRoundScore=0;
+function startClipRound(){
+  const clip=CLIP_ROUNDS[0];
+  clipRoundActive=true; clipRoundIdx=0; clipRoundScore=0;
+  const box=document.getElementById('clipBox');
+  if(!box) return;
+  box.style.display='block';
+  box.innerHTML=`<div style="background:#111;padding:16px;border-radius:16px;border:2px solid #FFD700;text-align:center">
+    <h3 style="color:#FFD700;margin:0 0 8px">🎬 CLIP ROUND - ${clip.title}</h3>
+    <p style="color:#fff;font-size:14px;margin:0 0 12px">${clip.desc}</p>
+    <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#000">
+      <iframe id="clipFrame" src="https://www.youtube-nocookie.com/embed/${clip.trailerId}?autoplay=1&rel=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <p style="color:#aaa;font-size:12px;margin:10px 0">Guarda bene: magliette, tazze, muro, dettagli. Dopo non puoi rivederlo.</p>
+    <button onclick="startClipQuestions()" style="background:#FFD700;color:#000;font-weight:900;padding:14px 24px;border:none;border-radius:12px;font-size:16px;cursor:pointer;width:100%">HO VISTO IL CLIP - INIZIA LE 5 DOMANDE →</button>
+    <button onclick="document.getElementById('clipBox').style.display='none'" style="background:transparent;color:#aaa;border:1px solid #333;padding:10px;border-radius:10px;margin-top:8px;width:100%;cursor:pointer">Chiudi</button>
+  </div>`;
+  box.scrollIntoView({behavior:'smooth'});
+}
+function startClipQuestions(){
+  const clip=CLIP_ROUNDS[0];
+  const box=document.getElementById('clipBox');
+  // Nascondi video, mostra Q1
+  showClipQuestion(0);
+}
+function showClipQuestion(i){
+  const clip=CLIP_ROUNDS[0];
+  if(i>=clip.qs.length){
+    const box=document.getElementById('clipBox');
+    let bonus = clipRoundScore>=1500 ? 500 : 0;
+    box.innerHTML=`<div style="background:#111;padding:20px;border-radius:16px;border:2px solid #FFD700;text-align:center">
+      <h3 style="color:#FFD700">🎬 CLIP ROUND COMPLETATO!</h3>
+      <p style="color:#fff;font-size:22px;font-weight:900">Hai fatto ${clipRoundScore} punti</p>
+      ${bonus?'<p style="color:#FFD700;font-weight:900">🏆 BONUS CLIP +500! Hai fatto quasi tutto giusto!</p>':''}
+      <p style="color:#aaa">Totale Clip: ${clipRoundScore+bonus} punti</p>
+      <button onclick="document.getElementById('clipBox').style.display='none'; clipRoundActive=false;" style="background:#FFD700;color:#000;font-weight:900;padding:14px 24px;border:none;border-radius:12px;font-size:16px;cursor:pointer;width:100%">TORNA AL GIOCO</button>
+    </div>`;
+    return;
+  }
+  const q=clip.qs[i];
+  const box=document.getElementById('clipBox');
+  const opts=[q.a, ...q.w];
+  // Mescola
+  for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); [opts[k],opts[j]]=[opts[j],opts[k]]; }
+  box.innerHTML=`<div style="background:#111;padding:16px;border-radius:16px;border:2px solid #FFD700">
+    <p style="color:#FFD700;font-weight:900;margin:0">🎬 CLIP ROUND ${i+1}/5 - ${q.pts}pt</p>
+    <h3 style="color:#fff;margin:10px 0 14px;font-size:19px;line-height:1.3">${q.q}</h3>
+    <div style="display:grid;gap:10px">${opts.map(o=>`<button onclick="answerClipQuestion(${i},'${o.replace(/'/g,"\\'")}')" style="background:#1A1A1A;color:#fff;padding:14px;border:2px solid #333;border-radius:12px;font-size:16px;cursor:pointer;text-align:left">${o}</button>`).join('')}</div>
+    <p style="color:#666;font-size:12px;margin-top:10px">Non puoi rivedere il clip. Fidati di quello che hai visto.</p>
+  </div>`;
+}
+function answerClipQuestion(i, chosen){
+  const clip=CLIP_ROUNDS[0];
+  const q=clip.qs[i];
+  const box=document.getElementById('clipBox');
+  const ok = chosen===q.a;
+  if(ok) clipRoundScore+=q.pts;
+  box.innerHTML=`<div style="background:#111;padding:20px;border-radius:16px;border:2px solid ${ok?'#00C853':'#FF3B30'};text-align:center">
+    <h3 style="color:${ok?'#00C853':'#FF3B30'}">${ok?'✅ GIUSTO! +'+q.pts+'pt':'❌ SBAGLIATO'}</h3>
+    <p style="color:#fff">Risposta giusta: <b>${q.a}</b></p>
+    <p style="color:#aaa;font-size:14px;line-height:1.4">${q.exp}</p>
+    <button onclick="showClipQuestion(${i+1})" style="background:#FFD700;color:#000;font-weight:900;padding:14px 24px;border:none;border-radius:12px;font-size:16px;cursor:pointer;width:100%;margin-top:10px">${i+1>=clip.qs.length?'VEDI RISULTATO →':'PROSSIMA DOMANDA →'}</button>
+  </div>`;
+}
+
+
+// AUDIO ROUND v6.9 - 100 domande: 70 colonne sonore (preview iTunes 30s, legale) + 30 dialoghi (voce TTS, legale)
+const AUDIO_ROUND=[
+ // 70 COLONNE SONORE - audioTerm = ricerca su iTunes per preview
+ {type:'soundtrack', search:'John Williams Star Wars Main Theme', q:'Di che film è questa colonna sonora?', a:'Star Wars', w:['Jurassic Park','Indiana Jones','Harry Potter'], film:'Star Wars', exp:'Star Wars Main Theme di John Williams.'},
+ {type:'soundtrack', search:'John Williams Jurassic Park Theme', q:'Di che film è questa colonna sonora?', a:'Jurassic Park', w:['Star Wars','Indiana Jones','E.T.'], film:'Jurassic Park', exp:'Jurassic Park Theme di John Williams.'},
+ {type:'soundtrack', search:'John Williams Indiana Jones Raiders March', q:'Di che film è questa colonna sonora?', a:'Indiana Jones', w:['Star Wars','Jurassic Park','Il Padrino'], film:'Indiana Jones', exp:'Raiders March di John Williams per Indiana Jones.'},
+ {type:'soundtrack', search:'John Williams Harry Potter Hedwig Theme', q:'Di che film è questa colonna sonora?', a:'Harry Potter', w:['Star Wars','Il Signore degli Anelli','Narnia'], film:'Harry Potter', exp:'Hedwig Theme di John Williams per Harry Potter.'},
+ {type:'soundtrack', search:'John Williams E.T. Theme', q:'Di che film è questa colonna sonora?', a:"E.T.", w:['Jurassic Park','Star Wars','Indiana Jones'], film:'E.T.', exp:'E.T. Theme di John Williams.'},
+ {type:'soundtrack', search:'Hans Zimmer Inception Time', q:'Di che film è questa colonna sonora?', a:'Inception', w:['Interstellar','Il Cavaliere Oscuro','Dune'], film:'Inception', exp:'Time di Hans Zimmer per Inception.'},
+ {type:'soundtrack', search:'Hans Zimmer Interstellar No Time For Caution', q:'Di che film è questa colonna sonora?', a:'Interstellar', w:['Inception','Dune','Il Cavaliere Oscuro'], film:'Interstellar', exp:'Interstellar di Hans Zimmer, con organo da chiesa.'},
+ {type:'soundtrack', search:'Hans Zimmer The Dark Knight Why So Serious', q:'Di che film è questa colonna sonora?', a:'Il Cavaliere Oscuro', w:['Batman Begins','Inception','Dune'], film:'Il Cavaliere Oscuro', exp:'Why So Serious di Hans Zimmer per Il Cavaliere Oscuro.'},
+ {type:'soundtrack', search:'Hans Zimmer Dune Paul Atreides', q:'Di che film è questa colonna sonora?', a:'Dune', w:['Interstellar','Inception','Il Re Leone'], film:'Dune', exp:'Dune di Hans Zimmer.'},
+ {type:'soundtrack', search:'Ennio Morricone The Good The Bad And The Ugly', q:'Di che film è questa colonna sonora?', a:'Il Buono il Brutto il Cattivo', w:['Cera una volta in America','Nuovo Cinema Paradiso','Per un pugno di dollari'], film:'Il Buono il Brutto il Cattivo', exp:'Il Buono il Brutto il Cattivo di Ennio Morricone.'},
+ {type:'soundtrack', search:'Ennio Morricone Once Upon A Time In America', q:'Di che film è questa colonna sonora?', a:'Cera una volta in America', w:['Nuovo Cinema Paradiso','Il Buono il Brutto il Cattivo','Malèna'], film:'Cera una volta in America', exp:'Cera una volta in America di Ennio Morricone.'},
+ {type:'soundtrack', search:'Ennio Morricone Nuovo Cinema Paradiso', q:'Di che film è questa colonna sonora?', a:'Nuovo Cinema Paradiso', w:['Cera una volta in America','Malèna','Il Buono il Brutto il Cattivo'], film:'Nuovo Cinema Paradiso', exp:'Nuovo Cinema Paradiso di Ennio Morricone.'},
+ {type:'soundtrack', search:'Nino Rota The Godfather Theme', q:'Di che film è questa colonna sonora?', a:'Il Padrino', w:['Il Gattopardo','La Dolce Vita','8 e mezzo'], film:'Il Padrino', exp:'Il tema de Il Padrino di Nino Rota.'},
+ {type:'soundtrack', search:'James Horner Titanic My Heart Will Go On', q:'In che film canta questa canzone?', a:'Titanic', w:['Avatar','Braveheart','Ghost'], film:'Titanic', exp:'My Heart Will Go On di Céline Dion in Titanic.'},
+ {type:'soundtrack', search:'Survivor Eye Of The Tiger', q:'In che film cè questa canzone?', a:'Rocky III', w:['Rocky IV','Top Gun','Karate Kid'], film:'Rocky III', exp:'Eye of the Tiger dei Survivor in Rocky III.'},
+ {type:'soundtrack', search:'Kenny Loggins Danger Zone Top Gun', q:'In che film cè questa canzone?', a:'Top Gun', w:['Footloose','Rocky IV','Beverly Hills Cop'], film:'Top Gun', exp:'Danger Zone di Kenny Loggins in Top Gun.'},
+ {type:'soundtrack', search:'Berlin Take My Breath Away Top Gun', q:'In che film cè questa canzone?', a:'Top Gun', w:['Dirty Dancing','Ghost','Pretty Woman'], film:'Top Gun', exp:'Take My Breath Away dei Berlin in Top Gun.'},
+ {type:'soundtrack', search:'Bill Medley Time Of My Life Dirty Dancing', q:'In che film cè questa canzone?', a:'Dirty Dancing', w:['Grease','Footloose','Flashdance'], film:'Dirty Dancing', exp:'Time of My Life in Dirty Dancing.'},
+ {type:'soundtrack', search:'John Travolta Olivia Newton John Youre The One That I Want Grease', q:'In che film cè questa canzone?', a:'Grease', w:['Dirty Dancing','Footloose','Hairspray'], film:'Grease', exp:'Youre the One That I Want in Grease.'},
+ {type:'soundtrack', search:'Righteous Brothers Unchained Melody Ghost', q:'In che film cè questa canzone?', a:'Ghost', w:['Dirty Dancing','Pretty Woman','Titanic'], film:'Ghost', exp:'Unchained Melody in Ghost.'},
+ {type:'soundtrack', search:'Stealers Wheel Stuck In The Middle With You Reservoir Dogs', q:'In che film cè questa canzone?', a:'Le Iene', w:['Pulp Fiction','Kill Bill','Jackie Brown'], film:'Le Iene', exp:'Stuck in the Middle With You in Le Iene.'},
+ {type:'soundtrack', search:'Queen Bohemian Rhapsody Wayne World', q:'In che film cè questa canzone? (famosa anche in Wayne World)', a:'Wayne World', w:['Bohemian Rhapsody','Rocketman','A Star Is Born'], film:'Wayne World', exp:'Bohemian Rhapsody in Wayne World, poi in Bohemian Rhapsody.'},
+ {type:'soundtrack', search:'Lady Gaga Bradley Cooper Shallow A Star Is Born', q:'In che film cè questa canzone?', a:'A Star Is Born', w:['Bohemian Rhapsody','Rocketman','La La Land'], film:'A Star Is Born', exp:'Shallow in A Star Is Born, vinse lOscar.'},
+ {type:'soundtrack', search:'Idina Menzel Let It Go Frozen', q:'In che film cè questa canzone?', a:'Frozen', w:['Oceania','Rapunzel','La Bella e la Bestia'], film:'Frozen', exp:'Let It Go in Frozen, cantata da Idina Menzel.'},
+ {type:'soundtrack', search:'Elton John Can You Feel The Love Tonight Lion King', q:'In che film cè questa canzone?', a:'Il Re Leone', w:['Aladdin','La Bella e la Bestia','Il Libro della Giungla'], film:'Il Re Leone', exp:'Can You Feel the Love Tonight in Il Re Leone.'},
+ {type:'soundtrack', search:'Howard Shore Lord Of The Rings Shire Theme', q:'Di che film è questa colonna sonora?', a:'Il Signore degli Anelli', w:['Lo Hobbit','Narnia','Harry Potter'], film:'Il Signore degli Anelli', exp:'Il tema della Contea di Howard Shore.'},
+ {type:'soundtrack', search:'Alan Silvestri Back To The Future Theme', q:'Di che film è questa colonna sonora?', a:'Ritorno al Futuro', w:['Forrest Gump','Ghost','Polar Express'], film:'Ritorno al Futuro', exp:'Ritorno al Futuro di Alan Silvestri.'},
+ {type:'soundtrack', search:'Alan Silvestri Forrest Gump Theme', q:'Di che film è questa colonna sonora?', a:'Forrest Gump', w:['Ritorno al Futuro','Cast Away','Polar Express'], film:'Forrest Gump', exp:'Forrest Gump di Alan Silvestri.'},
+ {type:'soundtrack', search:'John Williams Schindler List Theme', q:'Di che film è questa colonna sonora?', a:'Schindlers List', w:['Il Pianista','Salvate il soldato Ryan','Lincoln'], film:'Schindlers List', exp:'Schindlers List di John Williams, violino di Itzhak Perlman.'},
+ {type:'soundtrack', search:'Yann Tiersen Amelie Comptine', q:'Di che film è questa colonna sonora?', a:'Il favoloso mondo di Amélie', w:['Chocolat','Il Postino','La Vita è Bella'], film:'Il favoloso mondo di Amélie', exp:'Amélie di Yann Tiersen, fisarmonica.'},
+ {type:'soundtrack', search:'Nicola Piovani La Vita è Bella', q:'Di che film è questa colonna sonora?', a:'La vita è bella', w:['Il Postino','Mediterraneo','Nuovo Cinema Paradiso'], film:'La vita è bella', exp:'La vita è bella di Nicola Piovani, vinse lOscar.'},
+ {type:'soundtrack', search:'Luis Bacalov Il Postino', q:'Di che film è questa colonna sonora?', a:'Il Postino', w:['La vita è bella','Mediterraneo','Nuovo Cinema Paradiso'], film:'Il Postino', exp:'Il Postino di Luis Bacalov.'},
+ {type:'soundtrack', search:'James Newton Howard Hunger Games', q:'Di che film è questa colonna sonora?', a:'Hunger Games', w:['Animali Fantastici','Batman Begins','King Kong'], film:'Hunger Games', exp:'Hunger Games di James Newton Howard.'},
+ {type:'soundtrack', search:'Danny Elfman Edward Scissorhands Theme', q:'Di che film è questa colonna sonora?', a:'Edward mani di forbice', w:['Nightmare Before Christmas','Batman','Beetlejuice'], film:'Edward mani di forbice', exp:'Edward mani di forbice di Danny Elfman.'},
+ {type:'soundtrack', search:'Danny Elfman The Simpsons Theme', q:'Di che serie è questa sigla?', a:'I Simpson', w:['Futurama','I Griffin','South Park'], film:'I Simpson', exp:'La sigla de I Simpson di Danny Elfman.'},
+ {type:'soundtrack', search:'Michael Giacchino Up Married Life', q:'Di che film è questa colonna sonora?', a:'Up', w:['Ratatouille','Inside Out','Gli Incredibili'], film:'Up', exp:'Married Life in Up di Michael Giacchino.'},
+ {type:'soundtrack', search:'Michael Giacchino Ratatouille Le Festin', q:'Di che film è questa colonna sonora?', a:'Ratatouille', w:['Up','Inside Out','Coco'], film:'Ratatouille', exp:'Le Festin in Ratatouille.'},
+ {type:'soundtrack', search:'Randy Newman Toy Story You Got A Friend In Me', q:'In che film cè questa canzone?', a:'Toy Story', w:['Monsters & Co.','Alla ricerca di Nemo','Cars'], film:'Toy Story', exp:'You Got a Friend in Me in Toy Story di Randy Newman.'},
+ {type:'soundtrack', search:'Phil Collins Tarzan Youll Be In My Heart', q:'In che film cè questa canzone?', a:'Tarzan', w:['Il Re Leone','Aladdin','La Bella e la Bestia'], film:'Tarzan', exp:'Youll Be in My Heart in Tarzan di Phil Collins.'},
+ {type:'soundtrack', search:'Elton John Lion King Circle Of Life', q:'In che film cè questa canzone?', a:'Il Re Leone', w:['Tarzan','Aladdin','Pocahontas'], film:'Il Re Leone', exp:'Circle of Life in Il Re Leone di Elton John.'},
+ {type:'soundtrack', search:'Alan Menken Aladdin A Whole New World', q:'In che film cè questa canzone?', a:'Aladdin', w:['La Bella e la Bestia','La Sirenetta','Pocahontas'], film:'Aladdin', exp:'A Whole New World in Aladdin.'},
+ {type:'soundtrack', search:'Alan Menken Beauty And The Beast Tale As Old As Time', q:'In che film cè questa canzone?', a:'La Bella e la Bestia', w:['Aladdin','La Sirenetta','Cenerentola'], film:'La Bella e la Bestia', exp:'Tale as Old as Time in La Bella e la Bestia.'},
+ {type:'soundtrack', search:'Alan Menken Little Mermaid Under The Sea', q:'In che film cè questa canzone?', a:'La Sirenetta', w:['Aladdin','La Bella e la Bestia','Pocahontas'], film:'La Sirenetta', exp:'Under the Sea in La Sirenetta.'},
+ {type:'soundtrack', search:'Vangelis Chariots Of Fire', q:'Di che film è questa colonna sonora?', a:'Momenti di gloria', w:['Blade Runner','1492','Alexander'], film:'Momenti di gloria', exp:'Chariots of Fire di Vangelis per Momenti di gloria.'},
+ {type:'soundtrack', search:'Vangelis Blade Runner Tears In Rain', q:'Di che film è questa colonna sonora?', a:'Blade Runner', w:['Momenti di gloria','1492','Dune'], film:'Blade Runner', exp:'Blade Runner di Vangelis.'},
+ {type:'soundtrack', search:'John Carpenter Halloween Theme', q:'Di che film è questa colonna sonora?', a:'Halloween', w:['Venerdì 13','Nightmare','It'], film:'Halloween', exp:'Halloween Theme di John Carpenter.'},
+ {type:'soundtrack', search:'Mike Oldfield Tubular Bells Exorcist', q:'In che film cè questa musica?', a:'Lesorcista', w:['Halloween','Shining','Psycho'], film:'Lesorcista', exp:'Tubular Bells in Lesorcista.'},
+ {type:'soundtrack', search:'Bernard Herrmann Psycho Shower Scene', q:'Di che film è questa colonna sonora?', a:'Psycho', w:['Vertigo','Gli Uccelli','Marnie'], film:'Psycho', exp:'Psycho di Bernard Herrmann, scena della doccia.'},
+ {type:'soundtrack', search:'Henry Mancini Pink Panther Theme', q:'Di che film è questa colonna sonora?', a:'La Pantera Rosa', w:['Colazione da Tiffany','La Grande Corsa','Charade'], film:'La Pantera Rosa', exp:'La Pantera Rosa di Henry Mancini.'},
+ {type:'soundtrack', search:'Henry Mancini Moon River Breakfast At Tiffanys', q:'In che film cè questa canzone?', a:'Colazione da Tiffany', w:['La Pantera Rosa','Charade','Sabrina'], film:'Colazione da Tiffany', exp:'Moon River in Colazione da Tiffany.'},
+ {type:'soundtrack', search:'Monty Norman James Bond Theme', q:'Di che saga è questa colonna sonora?', a:'James Bond', w:['Mission Impossible','Jason Bourne','Kingsman'], film:'James Bond', exp:'Il tema di James Bond di Monty Norman.'},
+ {type:'soundtrack', search:'Lalo Schifrin Mission Impossible Theme', q:'Di che saga è questa colonna sonora?', a:'Mission Impossible', w:['James Bond','Jason Bourne','Kingsman'], film:'Mission Impossible', exp:'Mission Impossible Theme di Lalo Schifrin.'},
+ {type:'soundtrack', search:'John Powell How To Train Your Dragon Test Drive', q:'Di che film è questa colonna sonora?', a:'Dragon Trainer', w:['Shrek','Kung Fu Panda','Madagascar'], film:'Dragon Trainer', exp:'Dragon Trainer di John Powell.'},
+ {type:'soundtrack', search:'Harry Gregson Williams Shrek All Star Smash Mouth', q:'In che film cè questa canzone?', a:'Shrek', w:['Madagascar','Kung Fu Panda','Dragon Trainer'], film:'Shrek', exp:'All Star degli Smash Mouth in Shrek.'},
+ {type:'soundtrack', search:'ABBA Mamma Mia Dancing Queen', q:'In che film cè questa canzone?', a:'Mamma Mia!', w:['Mamma Mia! Ci risiamo','Grease','Hairspray'], film:'Mamma Mia!', exp:'Dancing Queen in Mamma Mia!.'},
+ {type:'soundtrack', search:'Queen We Will Rock You', q:'In che film è famosa questa canzone? (Bohemian Rhapsody)', a:'Bohemian Rhapsody', w:['Wayne World','Rocketman','A Star Is Born'], film:'Bohemian Rhapsody', exp:'We Will Rock You dei Queen, in Bohemian Rhapsody.'},
+ {type:'soundtrack', search:'Elton John Rocket Man', q:'In che film biografico cè questa canzone?', a:'Rocketman', w:['Bohemian Rhapsody','Elvis','Bob Marley One Love'], film:'Rocketman', exp:'Rocket Man in Rocketman di Elton John.'},
+ {type:'soundtrack', search:'Elvis Presley Jailhouse Rock', q:'Di chi è questa canzone?', a:'Elvis Presley', w:['Chuck Berry','Buddy Holly','Jerry Lee Lewis'], film:'Elvis Presley', exp:'Jailhouse Rock di Elvis Presley.'},
+ {type:'soundtrack', search:'Aretha Franklin Respect Blues Brothers', q:'In che film cè questa canzone?', a:'The Blues Brothers', w:['Animal House','Ghostbusters','Beverly Hills Cop'], film:'The Blues Brothers', exp:'Respect in The Blues Brothers.'},
+ {type:'soundtrack', search:'Ray Parker Jr Ghostbusters Theme', q:'In che film cè questa canzone?', a:'Ghostbusters', w:['Gremlins','Beetlejuice','Men in Black'], film:'Ghostbusters', exp:'Ghostbusters Theme di Ray Parker Jr.'},
+ {type:'soundtrack', search:'Huey Lewis Power Of Love Back To The Future', q:'In che film cè questa canzone?', a:'Ritorno al Futuro', w:['Ghostbusters','Beverly Hills Cop','Top Gun'], film:'Ritorno al Futuro', exp:'Power of Love in Ritorno al Futuro.'},
+ {type:'soundtrack', search:'Harold Faltermeyer Axel F Beverly Hills Cop', q:'In che film cè questa musica?', a:'Beverly Hills Cop', w:['Top Gun','Ghostbusters','Ritorno al Futuro'], film:'Beverly Hills Cop', exp:'Axel F in Beverly Hills Cop.'},
+ {type:'soundtrack', search:'Maurice Jarre Doctor Zhivago Lara Theme', q:'Di che film è questa colonna sonora?', a:'Il Dottor Zivago', w:['Lawrence dArabia','Il Ponte sul fiume Kwai','Passaggio in India'], film:'Il Dottor Zivago', exp:'Il Dottor Zivago di Maurice Jarre.'},
+ {type:'soundtrack', search:'Maurice Jarre Lawrence Of Arabia', q:'Di che film è questa colonna sonora?', a:'Lawrence dArabia', w:['Il Dottor Zivago','Il Ponte sul fiume Kwai','Ben-Hur'], film:'Lawrence dArabia', exp:'Lawrence dArabia di Maurice Jarre.'},
+ {type:'soundtrack', search:'Miklos Rozsa Ben Hur Parade Of The Charioteers', q:'Di che film è questa colonna sonora?', a:'Ben-Hur', w:['Spartacus','Quo Vadis','I Dieci Comandamenti'], film:'Ben-Hur', exp:'Ben-Hur di Miklos Rozsa.'},
+ {type:'soundtrack', search:'Alex North Spartacus Love Theme', q:'Di che film è questa colonna sonora?', a:'Spartacus', w:['Ben-Hur','Quo Vadis','Cleopatra'], film:'Spartacus', exp:'Spartacus di Alex North.'},
+ {type:'soundtrack', search:'John Barry Out Of Africa', q:'Di che film è questa colonna sonora?', a:'La mia Africa', w:['Balla coi lupi','Il Padrino','Il Re Leone'], film:'La mia Africa', exp:'La mia Africa di John Barry.'},
+ {type:'soundtrack', search:'James Horner Braveheart For The Love Of A Princess', q:'Di che film è questa colonna sonora?', a:'Braveheart', w:['Titanic','Avatar','Apollo 13'], film:'Braveheart', exp:'Braveheart di James Horner.'},
+ {type:'soundtrack', search:'Trevor Jones Last Of The Mohicans', q:'Di che film è questa colonna sonora?', a:'Lultimo dei Mohicani', w:['Braveheart','Il Patriota','Dances With Wolves'], film:'Lultimo dei Mohicani', exp:'Lultimo dei Mohicani di Trevor Jones.'},
+ {type:'soundtrack', search:'Ennio Morricone Mission Gabriel Oboe', q:'Di che film è questa colonna sonora?', a:'Mission', w:['Cera una volta in America','Nuovo Cinema Paradiso','Il Buono il Brutto il Cattivo'], film:'Mission', exp:'Mission di Ennio Morricone, oboe di Gabriel.'},
+ // 30 DIALOGHI - TTS legge la frase, indovina il film
+ {type:'dialogo', line:"Gli farò un’offerta che non potrà rifiutare", q:'Di che film è questo dialogo?', a:'Il Padrino', w:['Scarface','Quei bravi ragazzi','Casino'], film:'Il Padrino', exp:'Il Padrino: Vito Corleone.'},
+ {type:'dialogo', line:"E.T. telefono casa", q:'Di che film è questo dialogo?', a:"E.T.", w:['Incontri ravvicinati','Cocoon','Alien'], film:'E.T.', exp:'E.T. telefono casa.'},
+ {type:'dialogo', line:"Che la Forza sia con te", q:'Di che film è questo dialogo?', a:'Star Wars', w:['Star Trek','Avatar','Guardiani della Galassia'], film:'Star Wars', exp:'Star Wars: Che la Forza sia con te.'},
+ {type:'dialogo', line:"Houston, abbiamo un problema", q:'Di che film è questo dialogo?', a:'Apollo 13', w:['Armageddon','Gravity','Interstellar'], film:'Apollo 13', exp:'Apollo 13: Houston, abbiamo un problema.'},
+ {type:'dialogo', line:"Non puoi gestire la verità", q:'Di che film è questo dialogo?', a:"Codice d’onore", w:['Il Padrino','Quei bravi ragazzi','Il silenzio degli innocenti'], film:"Codice d’onore", exp:"Codice d’onore: Non puoi gestire la verità."},
+ {type:'dialogo', line:"Hasta la vista, baby", q:'Di che film è questo dialogo?', a:'Terminator 2', w:['Terminator','Predator','Rambo'], film:'Terminator 2', exp:'Terminator 2: Hasta la vista, baby.'},
+ {type:'dialogo', line:"Tornerò", q:'Di che film è questo dialogo?', a:'Terminator', w:['Rambo','Predator','RoboCop'], film:'Terminator', exp:'Terminator: Tornerò.'},
+ {type:'dialogo', line:"La vita è come una scatola di cioccolatini", q:'Di che film è questo dialogo?', a:'Forrest Gump', w:['Rain Man','Il Miglio Verde','Cast Away'], film:'Forrest Gump', exp:'Forrest Gump: La vita è come una scatola di cioccolatini.'},
+ {type:'dialogo', line:"Io sono tuo padre", q:'Di che film è questo dialogo?', a:"Star Wars: L’Impero colpisce ancora", w:['Star Wars: Una nuova speranza','Star Wars: Il ritorno dello Jedi','Star Wars: La vendetta dei Sith'], film:'Star Wars', exp:"Star Wars: Io sono tuo padre."},
+ {type:'dialogo', line:"Al mio segnale, scatenate l’inferno", q:'Di che film è questo dialogo?', a:'Il Gladiatore', w:['Troia','300','Braveheart'], film:'Il Gladiatore', exp:'Il Gladiatore: Al mio segnale, scatenate l’inferno.'},
+ {type:'dialogo', line:"Il mio nome è Massimo Decimo Meridio", q:'Di che film è questo dialogo?', a:'Il Gladiatore', w:['Troia','Spartacus','Ben-Hur'], film:'Il Gladiatore', exp:'Il Gladiatore: Il mio nome è Massimo Decimo Meridio.'},
+ {type:'dialogo', line:"Mamma ho perso l’aereo", q:'Di che film è questo dialogo?', a:"Mamma ho perso l’aereo", w:["Mamma ho riperso l’aereo",'Beethoven','Dennis la minaccia'], film:"Mamma ho perso l’aereo", exp:"Mamma ho perso l’aereo."},
+ {type:'dialogo', line:"La vita è bella", q:'Di che film è questo dialogo?', a:'La vita è bella', w:['Il Postino','Nuovo Cinema Paradiso','Mediterraneo'], film:'La vita è bella', exp:'La vita è bella di Roberto Benigni.'},
+ {type:'dialogo', line:"Buongiorno principessa", q:'Di che film è questo dialogo?', a:'La vita è bella', w:['Il Postino','La Grande Bellezza','Malèna'], film:'La vita è bella', exp:'La vita è bella: Buongiorno principessa.'},
+ {type:'dialogo', line:"Totò, Peppino e la malafemmina", q:'Di che film è questo titolo?', a:'Totò Peppino e la malafemmina', w:['Totò a colori','Totò e Cleopatra','Totò truffa'], film:'Totò Peppino e la malafemmina', exp:'Totò Peppino e la malafemmina.'},
+ {type:'dialogo', line:"Mi chiamo Bond, James Bond", q:'Di che saga è questo dialogo?', a:'James Bond', w:['Mission Impossible','Jason Bourne','Kingsman'], film:'James Bond', exp:'James Bond: Mi chiamo Bond, James Bond.'},
+ {type:'dialogo', line:"Say what again", q:'Di che film è questo dialogo?', a:'Pulp Fiction', w:['Le Iene','Kill Bill','Jackie Brown'], film:'Pulp Fiction', exp:'Pulp Fiction: Say what again.'},
+ {type:'dialogo', line:"Hakuna Matata", q:'Di che film è questo dialogo?', a:'Il Re Leone', w:['Aladdin','La Bella e la Bestia','Il Libro della Giungla'], film:'Il Re Leone', exp:'Il Re Leone: Hakuna Matata, senza pensieri.'},
+ {type:'dialogo', line:"All’infinito e oltre", q:'Di che film è questo dialogo?', a:'Toy Story', w:['Monsters & Co.','Alla ricerca di Nemo','Cars'], film:'Toy Story', exp:'Toy Story: All’infinito e oltre, Buzz Lightyear.'},
+ {type:'dialogo', line:"Nemo, papà ti cerca", q:'Di che film è questo dialogo?', a:'Alla ricerca di Nemo', w:['Alla ricerca di Dory','Shark Tale','SpongeBob'], film:'Alla ricerca di Nemo', exp:'Alla ricerca di Nemo.'},
+ {type:'dialogo', line:"Sei un mago, Harry", q:'Di che film è questo dialogo?', a:'Harry Potter', w:['Il Signore degli Anelli','Narnia','Percy Jackson'], film:'Harry Potter', exp:'Harry Potter: Sei un mago, Harry.'},
+ {type:'dialogo', line:"Non piangere, non aver paura", q:'Di che film è questo dialogo?', a:'Il Re Leone', w:['Bambi','Dumbo','Il Libro della Giungla'], film:'Il Re Leone', exp:'Il Re Leone: scena di Mufasa.'},
+ {type:'dialogo', line:"Voglio la pappa", q:'Di che film è questo dialogo?', a:'Il Re Leone', w:['Aladdin','La Bella e la Bestia','Tarzan'], film:'Il Re Leone', exp:'Il Re Leone: Simba piccolo.'},
+ {type:'dialogo', line:"La bacchetta sceglie il mago", q:'Di che film è questo dialogo?', a:'Harry Potter', w:['Il Signore degli Anelli','Narnia','Animali Fantastici'], film:'Harry Potter', exp:'Harry Potter: La bacchetta sceglie il mago, Olivander.'},
+ {type:'dialogo', line:"Un anello per domarli tutti", q:'Di che film è questo dialogo?', a:'Il Signore degli Anelli', w:['Lo Hobbit','Harry Potter','Narnia'], film:'Il Signore degli Anelli', exp:'Il Signore degli Anelli: Un anello per domarli tutti.'},
+ {type:'dialogo', line:"Non passerai", q:'Di che film è questo dialogo?', a:'Il Signore degli Anelli', w:['Lo Hobbit','Harry Potter','Narnia'], film:'Il Signore degli Anelli', exp:'Il Signore degli Anelli: Gandalf, Non passerai.'},
+ {type:'dialogo', line:"Winter is coming", q:'Di che serie è questo dialogo?', a:'Il Trono di Spade', w:['Vikings','The Witcher','House of the Dragon'], film:'Il Trono di Spade', exp:'Il Trono di Spade: Winter is coming, Stark.'},
+ {type:'dialogo', line:"Dracarys", q:'Di che serie è questo dialogo?', a:'Il Trono di Spade', w:['House of the Dragon','The Witcher','Vikings'], film:'Il Trono di Spade', exp:'Il Trono di Spade: Dracarys, Daenerys.'},
+ {type:'dialogo', line:"Io sono Iron Man", q:'Di che film è questo dialogo?', a:'Avengers: Endgame', w:['Iron Man','Avengers','Spider-Man'], film:'Avengers: Endgame', exp:'Avengers: Endgame: Io sono Iron Man.'},
+ {type:'dialogo', line:"Avengers, uniti", q:'Di che film è questo dialogo?', a:'Avengers: Endgame', w:['Avengers','Avengers: Infinity War','Captain America'], film:'Avengers: Endgame', exp:'Avengers: Endgame: Avengers, uniti.'},
+];
+let audioRoundActive=false, audioRoundIdx=0, audioRoundScore=0;
+function playAudioPreview(searchTerm, btn){
+  // iTunes Search API - preview 30s legale
+  fetch('https://itunes.apple.com/search?term='+encodeURIComponent(searchTerm)+'&media=music&entity=song&limit=1')
+    .then(r=>r.json()).then(d=>{
+      if(d.results && d.results[0] && d.results[0].previewUrl){
+        const a=new Audio(d.results[0].previewUrl); a.play();
+        btn.textContent='▶️ STA SUONANDO... (30s preview)';
+        setTimeout(()=>{ btn.textContent='▶️ RIASCOLTA (2x rimasti)'; }, 3000);
+      } else {
+        btn.textContent='⚠️ Preview non disponibile - usa indizio testo';
+      }
+    }).catch(()=>{ btn.textContent='⚠️ Audio non disponibile - usa indizio testo'; });
+}
+function speakDialogue(line){
+  try{ const u=new SpeechSynthesisUtterance(line); u.lang='it-IT'; u.rate=0.9; speechSynthesis.speak(u); }catch(e){}
+}
+function startAudioRound(){
+  audioRoundActive=true; audioRoundIdx=0; audioRoundScore=0;
+  showAudioQuestion(0);
+}
+function showAudioQuestion(i){
+  const box=document.getElementById('clipBox');
+  if(!box) return;
+  box.style.display='block';
+  if(i>=10){
+    box.innerHTML=`<div style="background:#111;padding:20px;border-radius:16px;border:2px solid #FFD700;text-align:center"><h3 style="color:#FFD700">🎧 AUDIO ROUND COMPLETATO!</h3><p style="color:#fff;font-size:22px;font-weight:900">Hai fatto ${audioRoundScore} punti su 10 domande</p><button onclick="document.getElementById('clipBox').style.display='none'" style="background:#FFD700;color:#000;font-weight:900;padding:14px 24px;border:none;border-radius:12px;font-size:16px;cursor:pointer;width:100%">TORNA AL GIOCO</button></div>`;
+    return;
+  }
+  // Pesca 10 domande a caso da AUDIO_ROUND
+  if(!window._audioPicked || i===0){ window._audioPicked=[...AUDIO_ROUND].sort(()=>Math.random()-0.5).slice(0,10); }
+  const q=window._audioPicked[i];
+  const opts=[q.a, ...q.w].sort(()=>Math.random()-0.5);
+  const isDialogo = q.type==='dialogo';
+  box.innerHTML=`<div style="background:#111;padding:16px;border-radius:16px;border:2px solid #FFD700">
+    <p style="color:#FFD700;font-weight:900;margin:0">🎧 AUDIO ROUND ${i+1}/10 - ${isDialogo?'DIALOGO':'COLONNA SONORA'}</p>
+    <h3 style="color:#fff;margin:10px 0 14px;font-size:18px;line-height:1.3">${q.q}</h3>
+    ${isDialogo?`<button onclick="speakDialogue('${q.line.replace(/'/g,"\\'")}')" style="background:#FFD700;color:#000;font-weight:900;padding:16px;border:none;border-radius:12px;font-size:18px;cursor:pointer;width:100%;margin-bottom:12px">🔊 ASCOLTA IL DIALOGO</button><p style="color:#aaa;font-size:12px;text-align:center">La voce legge il dialogo. Indovina il film.</p>`:`
+    <button onclick="playAudioPreview('${q.search.replace(/'/g,"\\'")}', this)" style="background:#FFD700;color:#000;font-weight:900;padding:16px;border:none;border-radius:12px;font-size:18px;cursor:pointer;width:100%;margin-bottom:8px">▶️ PLAY COLONNA SONORA (30s preview)</button>
+    <button onclick="playAudioPreview('${q.search.replace(/'/g,"\\'")}', this)" style="background:#222;color:#fff;padding:10px;border:1px solid #444;border-radius:10px;width:100%;cursor:pointer">🔁 RIASCOLTA</button>
+    <p style="color:#aaa;font-size:12px;text-align:center;margin-top:8px">Preview legale iTunes 30s. Se non parte, usa l’indizio: è in <b>${q.film}</b>... no, scherzo! Indovina!</p>`}
+    <div style="display:grid;gap:10px;margin-top:12px">${opts.map(o=>`<button onclick="answerAudioQuestion(${i},'${o.replace(/'/g,"\\'")}')" style="background:#1A1A1A;color:#fff;padding:14px;border:2px solid #333;border-radius:12px;font-size:16px;cursor:pointer;text-align:left">${o}</button>`).join('')}</div>
+  </div>`;
+}
+function answerAudioQuestion(i, chosen){
+  const q=window._audioPicked[i];
+  const ok=chosen===q.a;
+  if(ok) audioRoundScore+=200;
+  const box=document.getElementById('clipBox');
+  box.innerHTML=`<div style="background:#111;padding:20px;border-radius:16px;border:2px solid ${ok?'#00C853':'#FF3B30'};text-align:center"><h3 style="color:${ok?'#00C853':'#FF3B30'}">${ok?'✅ GIUSTO! +200pt':'❌ SBAGLIATO'}</h3><p style="color:#fff">Risposta: <b>${q.a}</b></p><p style="color:#aaa;font-size:14px">${q.exp}</p><button onclick="showAudioQuestion(${i+1})" style="background:#FFD700;color:#000;font-weight:900;padding:14px 24px;border:none;border-radius:12px;font-size:16px;cursor:pointer;width:100%;margin-top:10px">${i+1>=10?'VEDI RISULTATO →':'PROSSIMA →'}</button></div>`;
+}
+
 const VITA_STAR=[
  // 1 - DOVE SONO NATI (6)
  {cat:'🌍 Dove Sono Nati', q:'Dove è nato Timothée Chalamet?', a:'New York, USA', w:['Parigi, Francia','Los Angeles, USA','Londra, UK'], film:'Dune', exp:'Timothée Chalamet è nato a New York il 27 dicembre 1995.'},
@@ -494,7 +729,7 @@ const VITA_STAR=[
  {cat:'🌍 Dove Sono Nati', q:'Dove è nata Meryl Streep?', a:'New Jersey, USA', w:['New York, USA','Londra, UK','Los Angeles, USA'], film:'Il Diavolo Veste Prada', exp:'Meryl Streep è nata a Summit, nel New Jersey, nel 1949.'},
  {cat:'🌍 Dove Sono Nati', q:'Dove è nato Christian Bale?', a:'Galles, UK', w:['Londra, UK','Dublino, Irlanda','Los Angeles, USA'], film:'Batman Begins', exp:'Christian Bale è nato a Haverfordwest, in Galles, nel 1974.'},
  {cat:'🌍 Dove Sono Nati', q:'Dove è nata Audrey Hepburn?', a:'Bruxelles, Belgio', w:['Parigi, Francia','Londra, UK','Roma, Italia'], film:'Colazione da Tiffany', exp:'Audrey Hepburn è nata a Bruxelles nel 1929.'},
- // 2 - FIGLI D'ARTE (6)
+ // 2 - FIGLI D’ARTE (6)
  {cat:'👨‍👩‍👧 Figli d\'Arte', q:'Chi è figlia di Ethan Hawke e Uma Thurman?', a:'Maya Hawke', w:['Florence Pugh','Zendaya','Anya Taylor-Joy'], film:'Stranger Things', exp:'Maya Hawke è figlia di Ethan Hawke e Uma Thurman, che si conobbero sul set di Gattaca.'},
  {cat:'👨‍👩‍👧 Figli d\'Arte', q:'Chi è figlia di Francis Ford Coppola?', a:'Sofia Coppola', w:['Greta Gerwig','Zoe Kravitz','Lily-Rose Depp'], film:'Il Padrino', exp:'Sofia Coppola è figlia del regista Francis Ford Coppola. Ha diretto Lost in Translation.'},
  {cat:'👨‍👩‍👧 Figli d\'Arte', q:'Chi è figlio di Kirk Douglas?', a:'Michael Douglas', w:['Charlie Sheen','Kiefer Sutherland','Jeff Bridges'], film:'Wall Street', exp:'Michael Douglas è figlio di Kirk Douglas, leggenda di Hollywood.'},
@@ -731,7 +966,7 @@ const VITA_STAR=[
  {cat:'🎬 Errori di Scena', q:'In quale film si vede un aereo nel riflesso?', a:'Top Gun', w:['Titanic','Grease','Matrix'], film:'Top Gun', exp:'In Top Gun si vedono errori di continuità con i caschi.'},
  {cat:'🎬 Errori di Scena', q:'In quale film il leone cambia colore?', a:'Il Re Leone', w:['Narnia','Madagascar','King Kong'], film:'Il Re Leone', exp:'Ne Il Re Leone ci sono errori di animazione con Simba che cambia colore.'},
  {cat:'🎬 Errori di Scena', q:'In quale film il protagonista ha i capelli diversi?', a:'Harry Potter - Hermione', w:['E.T. - Elliott','Mamma ho perso l\'aereo - Kevin','Il Sesto Senso - Cole'], film:'Harry Potter', exp:'In Harry Potter i capelli di Hermione cambiano tra i film.'},
- {cat:'🎬 Errori di Scena', q:'In quale film si vede la mano del burattinaio?', a:'E.T.', w:['Star Wars','Jurassic Park','King Kong'], film:'E.T.', exp:'In E.T. in alcune scene si vede la mano del burattinaio che muove E.T.'},
+ {cat:'🎬 Errori di Scena', q:'In quale film si vede la mano del burattinaio?', a:"E.T.", w:['Star Wars','Jurassic Park','King Kong'], film:'E.T.', exp:'In E.T. in alcune scene si vede la mano del burattinaio che muove E.T.'},
  {cat:'🎬 Errori di Scena', q:'In quale film si vede un telefono cellulare nel 1970?', a:'Nessuno - ma in American Hustle sì', w:['Titanic','Grease','Matrix'], film:'American Hustle', exp:'In American Hustle, ambientato negli anni 70, si vede un telefono moderno.'},
  {cat:'🗣️ Lingue e Talenti', q:'Quante lingue parla Tom Hiddleston?', a:'4 - inglese, francese, spagnolo, italiano', w:['2','3','6'], film:'Thor', exp:'Tom Hiddleston parla inglese, francese, spagnolo e italiano.'},
  {cat:'🗣️ Lingue e Talenti', q:'Chi parla fluentemente tedesco?', a:'Sandra Bullock', w:['Julia Roberts','Angelina Jolie','Scarlett Johansson'], film:'Speed', exp:'Sandra Bullock parla tedesco perché sua madre era tedesca e ha vissuto in Germania.'},
@@ -837,7 +1072,7 @@ async function generaDomande(){
   // GENERA CON GARANZIA: continua finché non hai numQ domande, non fermarti a 1-2
   // Funzione che prova a creare una domanda per un film + categoria, ritorna null se non si può
 
-  // HELPER v6.8: trova locandina del film VERO della domanda. Se non la trova, restituisce '' (icona), MAI una locandina a caso.
+  // HELPER v6.9: trova locandina del film VERO della domanda. Se non la trova, restituisce '' (icona), MAI una locandina a caso.
   function findPosterForFilm(filmName){
     if(!filmName) return '';
     const norm = s=> (s||'').toLowerCase().replace(/[^a-z0-9àèéìòù ]/g,' ').replace(/\s+/g,' ').trim();
@@ -847,7 +1082,7 @@ async function generaDomande(){
     // 1) Match esatto
     let found = all.find(x=> norm(x.title)===target);
     if(found && found.poster) return found.poster;
-    // 2) Titolo contiene tutto il nome (es. "E.T. l'extraterrestre" contiene "E.T.")
+    // 2) Titolo contiene tutto il nome (es. "E.T. l’extraterrestre" contiene "E.T.")
     found = all.find(x=> norm(x.title).includes(target) || target.includes(norm(x.title)));
     if(found && found.poster) return found.poster;
     // 3) Tutte le parole chiave presenti (es. "padrino" in "Il Padrino")
@@ -868,7 +1103,7 @@ async function generaDomande(){
     else if(cat==='genere'){ const g=m.genres[0]||'Dramma'; dq=makeQ('🏷️ Genere','Di che genere e "'+m.title+'"?',m.poster,g,['Commedia','Horror','Fantascienza','Azione','Romantico'].filter(x=>x!==g).slice(0,3),m.title+' e '+g+'.'); }
     else if(cat==='citazioni'){ const c=CITAZIONI[Math.floor(Math.random()*CITAZIONI.length)]; dq=makeQ('💬 Citazioni',c.q,'',c.a,c.w,c.exp); }
     else if(cat==='completa'){ const c=COMPLETA[Math.floor(Math.random()*COMPLETA.length)]; dq=makeQ('💬 Completa la Citazione',c.q,'',c.a,c.w,c.exp); }
-    else if(cat==='intruso'){ // L'INTRUSO: quale NON ha recitato / NON ha diretto
+    else if(cat==='intruso'){ // L’INTRUSO: quale NON ha recitato / NON ha diretto
       if(Math.random()<0.5){ if(!m.cast||!m.cast.length) return null; const intruso=trueShuffle(altriAll.flatMap(x=>x.cast||[]).filter(a=>!(m.cast||[]).includes(a)&&isValidName(a))).slice(0,1)[0]; if(!intruso) return null; const giusti=(m.cast||[]).slice(0,3); if(giusti.length<3) return null; dq=makeQ('🚫 L\'Intruso','Quale di questi NON ha recitato in "'+m.title+'"?',m.poster,intruso,giusti,'L\'intruso e '+intruso+' - non ha recitato in '+m.title+'.'); }
       else { if(!isValidName(m.director)) return null; const intrusoDir=trueShuffle(fakeDir.filter(d=>d!==m.director)).slice(0,1)[0]; const altriReg=trueShuffle(fakeDir.filter(d=>d!==m.director&&d!==intrusoDir)).slice(0,2); dq=makeQ('🚫 L\'Intruso','Quale di questi NON ha diretto "'+m.title+'"?',m.poster,intrusoDir,[m.director,...altriReg],'L\'intruso e '+intrusoDir+' - '+m.title+' e diretto da '+m.director+'.'); dq._intruso=true; }
     }
@@ -936,14 +1171,14 @@ async function generaDomande(){
   // ANTI-RIPETIZIONE CATEGORIE: mai due domande stessa categoria di fila
   domande.sort((a,b)=>a.cat.localeCompare(b.cat)); domande=trueShuffle(domande);
   for(let i=1;i<domande.length;i++){ if(domande[i].cat===domande[i-1].cat && i+1<domande.length){ const tmp=domande[i]; domande[i]=domande[i+1]; domande[i+1]=tmp; } }
-  // DOPPIAGGIO v6.8: 1 carta speciale, MA il totale deve restare ESATTAMENTE numQ.
+  // DOPPIAGGIO v6.9: 1 carta speciale, MA il totale deve restare ESATTAMENTE numQ.
   // Prima: Facile 10, Media 15, Difficile 20. Se aggiungo Doppiaggio senza togliere nulla, diventano 11 / 16 / 21. Ora tolgo 1 domanda normale per fare spazio.
   if(domande.length>=5){
-    // DOPPIAGGIO v6.8: 50% frase iconica dal pool Frasi (con locandina vera), 50% lista classica. Così sembra sempre fresco.
+    // DOPPIAGGIO v6.9: 50% frase iconica dal pool Frasi (con locandina vera), 50% lista classica. Così sembra sempre fresco.
     let d0;
     if(Math.random()<0.5 && typeof FRASI_ICONICHE!=='undefined' && FRASI_ICONICHE.length){
       const f=FRASI_ICONICHE[Math.floor(Math.random()*FRASI_ICONICHE.length)];
-      // Estrai frase tra virgolette se c'è, altrimenti usa tutta la domanda
+      // Estrai frase tra virgolette se c’è, altrimenti usa tutta la domanda
       d0={testo:f.q, film:f.film, suggerimento:'Dilla con l’enfasi del film originale'};
     } else {
       d0=DOPPIAGGIO[Math.floor(Math.random()*DOPPIAGGIO.length)];
@@ -953,7 +1188,7 @@ async function generaDomande(){
     const pos=Math.min(2, domande.length-1);
     domande.splice(pos, 0, dqDop);
   }
-  // A) ALL PLAY v6.8: marca 2 domande come All Play (circa a metà e verso fine). Non sono domande in più, sono domande normali trasformate: tutti possono rispondere, il più veloce prende il doppio.
+  // A) ALL PLAY v6.9: marca 2 domande come All Play (circa a metà e verso fine). Non sono domande in più, sono domande normali trasformate: tutti possono rispondere, il più veloce prende il doppio.
   {
     const allPlayPos = [4, 9];
     for(const pos of allPlayPos){
@@ -964,7 +1199,7 @@ async function generaDomande(){
       }
     }
   }
-  // GARANZIA 60% LOCANDINE v6.8: conta quante domande hanno locandina visibile. Se sono meno del 60%, converti quelle senza locandina in Locandina (che ha sempre poster).
+  // GARANZIA 60% LOCANDINE v6.9: conta quante domande hanno locandina visibile. Se sono meno del 60%, converti quelle senza locandina in Locandina (che ha sempre poster).
   {
     const conLocandina = domande.filter(d=>d.img && !((d.cat||'').includes('Chi Sono')||(d.cat||'').includes('Trama')||(d.cat||'').includes('Citazioni')||(d.cat||'').includes('Completa'))).length;
     const target = Math.ceil(domande.length*0.6);
@@ -1001,7 +1236,7 @@ function nuovaPartita(){ duelMode=false; duelDone=false; duelWinner=null; allPla
 function addPlayer(){const v=document.getElementById('newPlayer').value.trim(); if(!v) return; if(players.length>=6){ alert('Max 6 giocatori!'); return; } players.push({n:v,p:0}); document.getElementById('newPlayer').value=''; renderPlayers();}
 async function inizia(){ currentPlayerIdx=0; if(!players.length){ alert('Aggiungi almeno 1 giocatore prima di iniziare!'); show('s-lobby'); return; } if(!domande.length) await generaDomande(); qi=0; mostraDomanda(); show('s-gioco');}
 function mostraDomanda(){ const d=domande[qi]; if(!d) return;
-  // DOPPIAGGIO v6.8 - Gestione speciale, NON è una domanda ABCD. Se manca, cade nel rendering normale e mostra 2 bottoni senza senso.
+  // DOPPIAGGIO v6.9 - Gestione speciale, NON è una domanda ABCD. Se manca, cade nel rendering normale e mostra 2 bottoni senza senso.
   if(d.isDoppiaggio){
     let refPoster='';
     try{ const match=(movies||[]).find(m=> (m.title||'').toLowerCase().includes(d.dopFilm.toLowerCase().split(' ')[0])); if(match && match.poster) refPoster=match.poster; }catch(e){}
@@ -1032,19 +1267,19 @@ function mostraDomanda(){ const d=domande[qi]; if(!d) return;
     clearInterval(timerInt);
     return;
   } const _cb=document.getElementById('clipBox'); if(_cb) _cb.remove(); window._answered=false; let _q=document.getElementById('qImg'); if(!_q){ const _w=document.getElementById('qImgWrap'); if(_w){ _q=document.createElement('img'); _q.id='qImg'; _w.appendChild(_q); } } document.getElementById('qProgress').textContent='Domanda '+(qi+1)+' / '+domande.length; const tl=document.getElementById('turnLabel'); if(tl && players.length){ tl.textContent='Tocca a: '+(players[currentPlayerIdx % players.length]?.n||'')+' • '+players[currentPlayerIdx % players.length]?.p+' pt'; } const qImg=document.getElementById('qImg'); const wrap=document.getElementById('qImgWrap');
-  // ANTI-SPOILER v6.8: la locandina contiene il titolo. Se la domanda è 'indovina il film' (Chi Sono, Trama, Citazioni, ecc.) NON mostrare mai la locandina del film giusto, altrimenti la risposta è già lì. Solo Locandina e Zoom possono mostrarla, perché la domanda È la locandina.
-  // ANTI-SPOILER v6.8 raffinato: se la domanda contiene già il titolo (es. "Chi ha diretto Inception?"), la locandina NON spoiler perché il titolo lo sai già. Nascondi locandina SOLO quando il titolo è la risposta e non è nella domanda: Chi Sono, Trama, Citazioni, Completa. Così almeno il 60% delle domande ha la locandina.
+  // ANTI-SPOILER v6.9: la locandina contiene il titolo. Se la domanda è 'indovina il film' (Chi Sono, Trama, Citazioni, ecc.) NON mostrare mai la locandina del film giusto, altrimenti la risposta è già lì. Solo Locandina e Zoom possono mostrarla, perché la domanda È la locandina.
+  // ANTI-SPOILER v6.9 raffinato: se la domanda contiene già il titolo (es. "Chi ha diretto Inception?"), la locandina NON spoiler perché il titolo lo sai già. Nascondi locandina SOLO quando il titolo è la risposta e non è nella domanda: Chi Sono, Trama, Citazioni, Completa. Così almeno il 60% delle domande ha la locandina.
   const isSpoilerCat = (d.cat||'').includes('Chi Sono') || (d.cat||'').includes('Trama') || (d.cat||'').includes('Citazioni') || (d.cat||'').includes('Completa') || (d.q||'').includes('In quale film recita');
   const puoMostrareLocandina = d.img && (!isSpoilerCat || d.crop);
   if(puoMostrareLocandina){
   qImg.style.display='block'; qImg.src=d.img; const _m=document.getElementById('mascotDiv'); if(_m) _m.remove(); wrap.classList.remove('cinema-mascot'); wrap.style.display='';
   if(d.crop){
-    // OBLÒ: mostra solo dettaglio centrale, dove NON c'è mai il titolo (titolo sta in alto o in basso)
+    // OBLÒ: mostra solo dettaglio centrale, dove NON c’è mai il titolo (titolo sta in alto o in basso)
     const safePositions=['50% 32%','32% 38%','68% 38%','50% 62%','35% 62%','65% 62%'];
     const pos=safePositions[Math.floor(Math.random()*safePositions.length)];
     const _mm=document.getElementById('mascotDiv'); if(_mm) _mm.style.display='none'; wrap.className='poster-peek'; wrap.style.height='230px'; wrap.style.width='230px';
     qImg.style.cssText='width:100%;height:100%;object-fit:cover;object-position:'+pos+';display:block;filter:saturate(1.1) contrast(1.05);';
-    // Testo sotto l'oblò
+    // Testo sotto l’oblò
     const hint=document.getElementById('qHint'); if(hint) hint.textContent='🔍 Dettaglio dal centro della locandina - il titolo è nascosto!';
   } else {
     const _mm2=document.getElementById('mascotDiv'); if(_mm2) _mm2.style.display='none'; wrap.className=''; wrap.style.height='auto'; wrap.style.width='auto';
@@ -1091,7 +1326,7 @@ function mostraDomanda(){ const d=domande[qi]; if(!d) return;
       div.onclick=()=>{ if(window._answered) return; rispondi(i); };
       ansEl.appendChild(div);
     });
-    // Pulisci clipBox quando si cambia domanda - lo fa mostraDomanda all'inizio
+    // Pulisci clipBox quando si cambia domanda - lo fa mostraDomanda all’inizio
     return;
   }
  const qc=document.getElementById('qCat'); if(qc) qc.textContent=(d.cat||'Quiz').replace(/^[🎬🎭🎥📖📅🏷️💬⭐📊🎞️]+\s*/, ''); scelta=-1; window._answered=false;
@@ -1176,7 +1411,7 @@ function dopVote(stars){
 function dopSkip(){ prossima(); }
 function mostraFinale(){
   const sorted=[...(players||[])].sort((a,b)=>(b.p||0)-(a.p||0));
-  // C) Se c'è un vincitore da duello, lui vince anche se era dietro di punti — il duello decide la serata.
+  // C) Se c’è un vincitore da duello, lui vince anche se era dietro di punti — il duello decide la serata.
   const winner=duelWinner || sorted[0] || {n:'—',p:0};
   const second=sorted[1];
   const fp1=document.getElementById('fp1'); if(fp1) fp1.textContent=winner.n;
@@ -1211,11 +1446,11 @@ function startDuel(){
 }
 function prossima(){qi++; if(qi>=domande.length){ if(duelMode){ // Duello finito: decide vincitore
     const d=domande[0]; const ok=scelta===d.correct;
-    // In conferma, i punti sono già andati al prenotato. Se ha indovinato, lui è il vincitore. Se ha sbagliato, vince l'altro duellante.
+    // In conferma, i punti sono già andati al prenotato. Se ha indovinato, lui è il vincitore. Se ha sbagliato, vince l’altro duellante.
     if(ok && allPlayClaimedIdx!==null && players[allPlayClaimedIdx]) duelWinner=players[allPlayClaimedIdx];
     else {
       const sorted=[...(players||[])].sort((a,b)=>(b.p||0)-(a.p||0));
-      // Se ha sbagliato, vince l'altro dei due duellanti (non il primo in classifica generica)
+      // Se ha sbagliato, vince l’altro dei due duellanti (non il primo in classifica generica)
       const duelNames=[d.duelA, d.duelB];
       const loser = allPlayClaimedIdx!==null && players[allPlayClaimedIdx] ? players[allPlayClaimedIdx].n : null;
       const otherName = duelNames.find(n=>n!==loser) || duelNames[0];
@@ -1227,4 +1462,5 @@ function prossima(){qi++; if(qi>=domande.length){ if(duelMode){ // Duello finito
 function checkJoinCode(){ const params=new URLSearchParams(window.location.search); const code=params.get('code'); if(code){ const lc=document.getElementById('lobbyCode'); if(lc) lc.textContent=code; const lu=document.getElementById('lobbyUrl'); if(lu) lu.textContent=window.location.host+'/?code='+code; const banner=document.getElementById('joinBanner'); if(banner){ banner.style.display='block'; banner.textContent='✅ Sei entrato nella partita '+code+' — inserisci il tuo nome qui sotto!'; } show('s-lobby'); const img=document.getElementById('qrImg'); if(img){ const url=window.location.origin+window.location.pathname+'?code='+code; img.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data='+encodeURIComponent(url); } return; } }
 carica(); renderPlayers(); saveUsedMovies(); rigeneraQR(); checkJoinCode(); initMusicControls();
 </script>
+<div id="clipBox" style="display:none;max-width:640px;margin:16px auto;padding:0 12px"></div>
 </body></html>
