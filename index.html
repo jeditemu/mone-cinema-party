@@ -29,12 +29,17 @@ header{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap
 .ans{padding:22px;border-radius:18px;font-size:19px;font-weight:900;color:#FFFFFF!important;background:#26262E;border:2px solid rgba(255,255,255,.18);cursor:pointer;animation:pop .3s ease both;box-shadow:0 4px 18px rgba(0,0,0,.4)}
 .ans small{color:#C9A227;font-weight:900}.ans:hover{border-color:#C9A227;transform:translateY(-2px)}
 
-/* 💰 COLPO GROSSO x2 - badge dorato pulsante, non più scritta piatta */
-.colpo-grosso-badge{ display:inline-block; background:linear-gradient(135deg,#FFD93D,#C9A227); color:#111; font-weight:900; font-size:13px; padding:6px 12px; border-radius:999px; margin-bottom:10px; animation:colpoPulse 1.2s ease-in-out infinite; box-shadow:0 0 20px rgba(255,217,61,.6); }
+/* 💰 DOPPIO COLPO x2 - badge dorato pulsante, non più scritta piatta */
+.doppio-colpo-badge{ display:inline-block; background:linear-gradient(135deg,#FFD93D,#C9A227); color:#111; font-weight:900; font-size:13px; padding:6px 12px; border-radius:999px; margin-bottom:10px; animation:colpoPulse 1.2s ease-in-out infinite; box-shadow:0 0 20px rgba(255,217,61,.6); }
 @keyframes colpoPulse{ 0%,100%{ transform:scale(1); box-shadow:0 0 10px rgba(255,217,61,.4); } 50%{ transform:scale(1.08); box-shadow:0 0 30px rgba(255,217,61,.9); } }
 
 /* TRAMA MAI MOZZATA: qText va a capo, non taglia, non nasconde */
 #qText{ white-space:pre-wrap !important; word-break:break-word !important; overflow-wrap:break-word !important; max-height:none !important; overflow:visible !important; line-height:1.45 !important; }
+
+/* MOSTRA - tasto unico, bello, animato */
+.puzzle-mostra-btn{ transition:transform .15s ease; }
+.puzzle-mostra-btn:active{ transform:scale(.95); }
+@keyframes puzzleBtnPulse{ 0%,100%{ transform:scale(1); box-shadow:0 8px 30px rgba(255,217,61,.4); } 50%{ transform:scale(1.05); box-shadow:0 8px 40px rgba(255,217,61,.8); } }
 .ans.correct{ background:linear-gradient(135deg,#16A34A,#22C55E)!important; color:#fff!important; border-color:#FFD93D!important; border-width:3px!important; animation:correctPop .5s ease, correctGlow 1s ease !important; box-shadow:0 0 30px rgba(34,197,94,.8), 0 0 60px rgba(255,217,61,.4)!important; }
 @keyframes correctPop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.12); } 100%{ transform:scale(1.05); } }
 @keyframes correctGlow{ 0%{ box-shadow:0 0 0 rgba(34,197,94,0); } 50%{ box-shadow:0 0 40px rgba(34,197,94,.9); } 100%{ box-shadow:0 0 20px rgba(34,197,94,.5); } }
@@ -310,7 +315,7 @@ function setPreset(name, el){ document.getElementById('advancedBox').style.displ
   if(name==='veloce'){ setPill('qCount', document.querySelector('#qCount .pill'), 10); const d=document.querySelector('#diffGroup .pill'); if(d) setDiff('facile', d); selectedDecade='all'; document.querySelectorAll('#decadeGroup .pill').forEach(p=>p.classList.remove('sel')); const _ap=document.querySelector('#decadeGroup .pill'); if(_ap) _ap.classList.add('sel'); }
   else if(name==='classica'){ const qc=document.querySelectorAll('#qCount .pill')[1]; if(qc) setPill('qCount', qc, 15); const dm=document.querySelectorAll('#diffGroup .pill')[1]; if(dm) setDiff('media', dm); selectedDecade='all'; document.querySelectorAll('#decadeGroup .pill').forEach(p=>p.classList.remove('sel')); const _ap=document.querySelector('#decadeGroup .pill'); if(_ap) _ap.classList.add('sel'); }
   else if(name==='esperto'){ const qc=document.querySelectorAll('#qCount .pill')[2]; if(qc) setPill('qCount', qc, 20); const dd=document.querySelectorAll('#diffGroup .pill')[2]; if(dd) setDiff('difficile', dd); selectedDecade='all'; document.querySelectorAll('#decadeGroup .pill').forEach(p=>p.classList.remove('sel')); const _ap=document.querySelector('#decadeGroup .pill'); if(_ap) _ap.classList.add('sel'); }
-  else if(name==='party'){ // 🎉 SERATA PARTY - la 4a: 25 domande, mista, 20s, tutte le categorie + Puzzle + Colpo Grosso
+  else if(name==='party'){ // 🎉 SERATA PARTY - la 4a: 25 domande, mista, 20s, tutte le categorie + Puzzle + Doppio Colpo
     const qcs=document.querySelectorAll('#qCount .pill'); let qc25=null; for(const pp of qcs){ if(pp.textContent.trim()==='25') qc25=pp; } if(qc25) setPill('qCount', qc25, 25); else numQ=25;
     const dm=document.querySelectorAll('#diffGroup .pill')[3]; if(dm) setDiff('mista', dm); else difficulty='mista';
     selectedDecade='all'; document.querySelectorAll('#decadeGroup .pill').forEach(p=>p.classList.remove('sel')); const _ap=document.querySelector('#decadeGroup .pill'); if(_ap) _ap.classList.add('sel');
@@ -570,7 +575,7 @@ async function espandiPoolGrande(onStatus){
   // Obiettivo: 3000+ film, poi continua a crescere. Ogni partita aggiunge 8-12 pagine nuove (160-240 film).
   // Si ricorda in localStorage quali pagine ha già visto e quali film ha già usato, così non ripete mai.
   const genreMap={28:'Azione',12:'Avventura',16:'Animazione',35:'Commedia',80:'Crime',99:'Documentario',18:'Dramma',10751:'Famiglia',14:'Fantasy',36:'Storia',27:'Horror',10402:'Musica',9648:'Mistero',10749:'Romantico',878:'Fantascienza',10770:'TV',53:'Thriller',10752:'Guerra',37:'Western'};
-  const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
+  const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, vote_count:m.vote_count||0, popularity:m.popularity||0, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
   try{
     // Carica pool salvato (se esiste, non ripartire da zero)
     let savedPool=[]; try{ const s=localStorage.getItem('mone_tmdb_pool'); if(s) savedPool=JSON.parse(s); }catch(e){}
@@ -585,16 +590,28 @@ async function espandiPoolGrande(onStatus){
     const genres=[28,35,18,27,878,10749,16,53,80,14,12,36,99,10402,9648,10752,37,10751];
     const calls=[];
     let tries=0;
+    // POOL A 2 LIVELLI: 70% Top 1000 (i film importanti, quelli che tutti conoscono) + 30% Scoperta (film più piccoli, ma mai ultra-oscuri)
+    // Top 1000 = 50 pagine x 20 film, con vote_count >= 500. Scoperta = generi/decadi vari, ma con vote_count >= 80, voto >= 5, pop >= 3.
+    // Così non hai più film tedeschi/francesi sconosciuti a raffica, ma non perdi nemmeno i piccoli belli.
     while(calls.length<targetNewPages && tries<80){
       tries++;
-      const sort=sorts[Math.floor(Math.random()*sorts.length)];
-      const genre=genres[Math.floor(Math.random()*genres.length)];
-      const page=1+Math.floor(Math.random()*400); // TMDB ha 500 pagine, non solo le prime 30!
-      const decadePick=Math.random();
-      let extra='sort_by='+sort+'&page='+page;
-      if(Math.random()<0.6) extra+='&with_genres='+genre;
-      if(sort==='vote_average.desc') extra+='&vote_count.gte=200';
-      if(decadePick<0.3){ const y1=1950+Math.floor(Math.random()*70); extra+='&primary_release_date.gte='+(y1)+'-01-01&primary_release_date.lte='+(y1+9)+'-12-31'; }
+      let extra;
+      if(Math.random()<0.70){
+        // TOP 1000: i 1000 film più votati / popolari - pagine 1-50, mai oltre
+        const topSort=Math.random()<0.5?'vote_count.desc':'popularity.desc';
+        const topPage=1+Math.floor(Math.random()*50);
+        extra='sort_by='+topSort+'&vote_count.gte=500&page='+topPage;
+        if(Math.random()<0.3){ const g2=genres[Math.floor(Math.random()*genres.length)]; extra+='&with_genres='+g2; }
+      } else {
+        // SCOPERTA: film più piccoli, ma con filtro anti-oscuri
+        const sort=sorts[Math.floor(Math.random()*sorts.length)];
+        const genre=genres[Math.floor(Math.random()*genres.length)];
+        const page=1+Math.floor(Math.random()*150);
+        extra='sort_by='+sort+'&page='+page;
+        if(Math.random()<0.6) extra+='&with_genres='+genre;
+        if(sort==='vote_average.desc') extra+='&vote_count.gte=200';
+        if(Math.random()<0.3){ const y1=1950+Math.floor(Math.random()*70); extra+='&primary_release_date.gte='+(y1)+'-01-01&primary_release_date.lte='+(y1+9)+'-12-31'; }
+      }
       const key=extra;
       if(seenPages.has(key)) continue;
       seenPages.add(key);
@@ -606,7 +623,7 @@ async function espandiPoolGrande(onStatus){
     for(let i=0;i<calls.length;i+=5){
       const batch=calls.slice(i,i+5);
       const res=await Promise.allSettled(batch.map(([path,ex])=>tmdb(path,ex)));
-      for(const r of res){ if(r.status==='fulfilled' && r.value && r.value.results){ for(const m of r.value.results){ if(m && m.id && m.title && m.poster_path && !allById.has(m.id) && !isCyrillicMovie(m)){ const mm=mapMovie(m); allById.set(m.id, mm); fresh.push(mm); } } } }
+      for(const r of res){ if(r.status==='fulfilled' && r.value && r.value.results){ for(const m of r.value.results){ if(m && m.id && m.title && m.poster_path && !allById.has(m.id) && !isCyrillicMovie(m) && (m.vote_count||0)>=80 && (m.vote_average||0)>=5.0 && (m.popularity||0)>=3){ const mm=mapMovie(m); allById.set(m.id, mm); fresh.push(mm); } } } }
       if(onStatus) onStatus('🔄 Pool in crescita: '+allById.size+' film... (+'+fresh.length+' nuovi)');
     }
     // Salva pool + pagine viste
@@ -627,7 +644,7 @@ async function caricaMista(){
   const decadi=['pre80','80','90','2000','2010','2020'];
   const scelte=[...decadi].sort(()=>Math.random()-0.5).slice(0,3);
   const genreMap={28:'Azione',12:'Avventura',16:'Animazione',35:'Commedia',80:'Crime',99:'Documentario',18:'Dramma',10751:'Famiglia',14:'Fantasy',36:'Storia',27:'Horror',10402:'Musica',9648:'Mistero',10749:'Romantico',878:'Fantascienza',10770:'TV',53:'Thriller',10752:'Guerra',37:'Western'};
-  const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
+  const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, vote_count:m.vote_count||0, popularity:m.popularity||0, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
   const oldMoviesMista=[...movies];
   const all=[];
   const mistaResults=await Promise.allSettled(scelte.map((dec)=>{ const range=getDecadeRange(dec); if(!range) return Promise.resolve(null); return tmdb('/discover/movie','primary_release_date.gte='+range[0]+'&primary_release_date.lte='+range[1]+'&sort_by=popularity.desc&vote_count.gte=100&page='+(1+Math.floor(Math.random()*12))); }));
@@ -644,7 +661,7 @@ async function caricaPerDecade(){
   if(!range){ await carica(); return; }
   const startYear=parseInt(range[0].slice(0,4)); const endYear=parseInt(range[1].slice(0,4));
   const genreMap={28:'Azione',12:'Avventura',16:'Animazione',35:'Commedia',80:'Crime',99:'Documentario',18:'Dramma',10751:'Famiglia',14:'Fantasy',36:'Storia',27:'Horror',10402:'Musica',9648:'Mistero',10749:'Romantico',878:'Fantascienza',10770:'TV',53:'Thriller',10752:'Guerra',37:'Western'};
-  const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
+  const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, vote_count:m.vote_count||0, popularity:m.popularity||0, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
   const oldMovies=[...movies];
   const all=[];
   // ORA il filtro data è DENTRO endpoint, quindi anche la vecchia api lo capisce
@@ -678,7 +695,7 @@ async function caricaPerDecade(){
 async function carica(){
   const _oldCarica=[...movies];
   const genreMap={28:'Azione',12:'Avventura',16:'Animazione',35:'Commedia',80:'Crime',99:'Documentario',18:'Dramma',10751:'Famiglia',14:'Fantasy',36:'Storia',27:'Horror',10402:'Musica',9648:'Mistero',10749:'Romantico',878:'Fantascienza',10770:'TV',53:'Thriller',10752:'Guerra',37:'Western'};
-  const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
+  const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, vote_count:m.vote_count||0, popularity:m.popularity||0, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
   try{
     let first=await tmdb('/movie/popular','page=1'); if(!first.results) throw new Error('no film');
     const all=[...first.results];
@@ -1337,13 +1354,84 @@ const EASTER_EGG=[
 {q:'In "Fight Club", in quante scene compare Tyler Durden prima di essere presentato?',a:'In diversi fotogrammi nascosti',w:['In nessuna','Solo in 1','Solo nel finale'],film:'Fight Club',exp:'Tyler compare in fotogrammi nascosti prima della presentazione.'},
 {q:'In "Toy Story", quale marca di tappeto c’è nella stanza di Andy?',a:'Lo stesso tappeto di Shining',w:['Il tappeto di Aladdin','Un tappeto a scacchi','Nessun tappeto'],film:'Toy Story',exp:'Il tappeto è un omaggio a Shining (1980).'},
 {q:'In "Il Re Leone", quale scritta forma la polvere quando Simba si butta?',a:'SEX',w:['SIMBA','RE','CIAO'],film:'Il Re Leone',exp:'La polvere forma SEX: è diventato un famoso easter egg Disney.'},
-{q:'In "Breaking Bad" (serie), cosa vendeva Walter White prima di cucinare?',a:'Metanfetamina',w:['Auto','Assicurazioni','Libri'],film:'Breaking Bad',exp:'Walter passa da professore a produttore.'}
+{q:'In "Breaking Bad" (serie), cosa vendeva Walter White prima di cucinare?',a:'Metanfetamina',w:['Auto','Assicurazioni','Libri'],film:'Breaking Bad',exp:'Walter passa da professore a produttore.'},
+{q:'In "Star Wars", cosa dice C-3PO quando vede R2-D2 per la prima volta?',a:'Che è un droide fastidioso ma utile',w:['Che è un robot nemico','Che è un principe','Che è un Jedi'],film:'Star Wars',exp:'C-3PO e R2-D2 sono la coppia comica di Star Wars.'},
+{q:'In "Il Signore degli Anelli", cosa c\'è scritto sull\'Anello in lingua nera?',a:'Un\'iscrizione che si vede col fuoco',w:['Il nome di Sauron','Una mappa','Una poesia elfica'],film:'Il Signore degli Anelli',exp:'L\'iscrizione appare solo col fuoco.'},
+{q:'In "Harry Potter", cosa vede Harry nello Specchio delle Brame?',a:'I suoi genitori',w:['Se stesso da grande','Un tesoro','Hogwarts'],film:'Harry Potter',exp:'Nello Specchio vede i genitori.'},
+{q:'In "Jurassic Park", perché i dinosauri sono tutti femmine?',a:'Per non riprodursi',w:['Perché sono più forti','Perché sono più belle','Per errore'],film:'Jurassic Park',exp:'Erano tutte femmine per controllare la riproduzione.'},
+{q:'In "Toy Story", cosa c\'è scritto sotto lo stivale di Woody?',a:'Andy',w:['Buzz','Pixar','Woody'],film:'Toy Story',exp:'Sotto lo stivale c\'è scritto Andy.'},
+{q:'In "Shrek", cosa mangia Shrek per colazione?',a:'Occhi di lumaca e rospi',w:['Pancake','Cereali','Pizza'],film:'Shrek',exp:'Shrek mangia cose da orco.'},
+{q:'In "Matrix", che colore è la pillola che prende Neo?',a:'Rossa',w:['Blu','Verde','Gialla'],film:'Matrix',exp:'Neo prende la pillola rossa.'},
+{q:'In "Inception", cosa usa Cobb come totem?',a:'Una trottola',w:['Una moneta','Un dado','Un anello'],film:'Inception',exp:'Il totem di Cobb è una trottola.'},
+{q:'In "Titanic", cosa disegna Jack per Rose?',a:'Un ritratto con il Cuore dell\'Oceano',w:['Un paesaggio','Una nave','Un cane'],film:'Titanic',exp:'Jack disegna Rose con il collier.'},
+{q:'In "Il Re Leone", chi è il vero colpevole della morte di Mufasa?',a:'Scar',w:['Simba','Zazu','Le iene'],film:'Il Re Leone',exp:'Scar fa cadere Mufasa.'},
+{q:'In "Forrest Gump", cosa dice Forrest quando incontra Jenny da bambino?',a:'Che è il suo migliore amico',w:['Che è sua sorella','Che è una straniera','Che è una maestra'],film:'Forrest Gump',exp:'Forrest e Jenny sono amici da bambini.'},
+{q:'In "Pulp Fiction", cosa ordina Vincent al Jack Rabbit Slim\'s?',a:'Un milkshake da 5 dollari',w:['Una birra','Un hamburger','Un caffè'],film:'Pulp Fiction',exp:'Il milkshake da 5 dollari è leggendario.'},
+{q:'In "Il Padrino", cosa lascia la testa di cavallo nel letto?',a:'Un avvertimento',w:['Un regalo','Uno scherzo','Un errore'],film:'Il Padrino',exp:'È un avvertimento mafioso.'},
+{q:'In "Ghostbusters", cosa succede se incroci i flussi?',a:'Esplosione totale',w:['Niente','Diventi fantasma','Si spegne tutto'],film:'Ghostbusters',exp:'Non incrociare mai i flussi.'},
+{q:'In "Ritorno al Futuro", a che velocità deve andare la DeLorean?',a:'88 miglia orarie',w:['100 miglia','50 miglia','200 miglia'],film:'Ritorno al Futuro',exp:'88 miglia orarie per viaggiare nel tempo.'},
+{q:'In "E.T.", cosa usa Elliott per attirare E.T.?',a:'Caramelle Reese\'s Pieces',w:['Cioccolato','Pizza','Popcorn'],film:'E.T.',exp:'E.T. ama le Reese\'s Pieces.'},
+{q:'In "Alien", cosa dice il computer di bordo Mother?',a:'Che l\'equipaggio è sacrificabile',w:['Che è tutto ok','Che c\'è un tesoro','Che è un gioco'],film:'Alien',exp:'Mother nasconde il vero ordine.'},
+{q:'In "Terminator 2", perché il T-800 non può uccidere?',a:'John glielo ha ordinato',w:['È rotto','Non ha armi','Ha paura'],film:'Terminator 2',exp:'John ordina di non uccidere.'},
+{q:'In "Avatar", come si chiama l\'albero sacro dei Na\'vi?',a:'Albero delle Anime',w:['Albero della Vita','Albero Magico','Albero del Futuro'],film:'Avatar',exp:'L\'Albero delle Anime è sacro.'},
+{q:'In "Interstellar", cosa lascia Cooper a Murph prima di partire?',a:'Un orologio',w:['Un libro','Una foto','Una chiave'],film:'Interstellar',exp:'L\'orologio è la chiave del finale.'},
+{q:'In "La La Land", cosa suona Seb al pianoforte la prima volta che Mia lo sente?',a:'Jazz',w:['Classica','Pop','Rock'],film:'La La Land',exp:'Seb suona jazz.'},
+{q:'In "Joker", cosa fa Arthur quando ride?',a:'Non riesce a smettere',w:['Piange','Canta','Balla'],film:'Joker',exp:'La risata è un sintomo.'},
+{q:'In "Dune", come si chiama il deserto di Arrakis?',a:'Dune',w:['Sabbia','Deserto','Arrakis'],film:'Dune',exp:'Arrakis è Dune.'},
+{q:'In "Coco", cosa deve fare Miguel per tornare a casa?',a:'Ricevere la benedizione',w:['Cantare','Ballare','Correre'],film:'Coco',exp:'Miguel deve avere la benedizione.'},
+{q:'In "Up", cosa fa volare la casa di Carl?',a:'Migliaia di palloncini',w:['Un motore','La magia','Il vento'],film:'Up',exp:'La casa vola con i palloncini.'},
+{q:'In "Ratatouille", chi è il vero cuoco che aiuta Remy?',a:'Linguini',w:['Colette','Skinner','Gusteau'],film:'Ratatouille',exp:'Linguini è il cuoco umano.'},
+{q:'In "WALL-E", cosa colleziona WALL-E?',a:'Oggetti umani',w:['Pietre','Fiori','Robot'],film:'WALL-E',exp:'WALL-E colleziona oggetti umani.'},
+{q:'In "Il Gladiatore", cosa dice Massimo prima di combattere?',a:'Forza e onore',w:['Vincere o morire','Per Roma','Per la gloria'],film:'Il Gladiatore',exp:'Forza e onore è il motto.'},
+{q:'In "Braveheart", cosa dipinge Wallace sulla faccia?',a:'Blu',w:['Rosso','Verde','Nero'],film:'Braveheart',exp:'Wallace si dipinge di blu.'},
+{q:'In "Rocky", cosa mangia Rocky a colazione per allenarsi?',a:'Uova crude',w:['Pancake','Bistecca','Cereali'],film:'Rocky',exp:'Rocky beve uova crude.'},
+{q:'In "Karate Kid", cosa deve fare Daniel prima di imparare il karate?',a:'Lucidare macchine e dipingere',w:['Correre','Fare flessioni','Meditare'],film:'Karate Kid',exp:'Wax on, wax off.'},
+{q:'In "Mamma Mia!", dove si svolge il film?',a:'In Grecia',w:['In Italia','In Spagna','In Francia'],film:'Mamma Mia!',exp:'Mamma Mia è in Grecia.'},
+{q:'In "Grease", come si chiama la scuola?',a:'Rydell High',w:['West High','Grease High','Summer High'],film:'Grease',exp:'La scuola è Rydell High.'},
+{q:'In "Dirty Dancing", cosa dice Baby quando balla con Johnny?',a:'Nessuno mette Baby in un angolo',w:['Non so ballare','Aiutami','Basta'],film:'Dirty Dancing',exp:'Nessuno mette Baby in un angolo.'},
+{q:'In "Pretty Woman", cosa compra Edward per Vivian?',a:'Un vestito rosso',w:['Un anello','Una macchina','Una casa'],film:'Pretty Woman',exp:'Il vestito rosso è iconico.'}
 ];
 const SEGRETI_SCENA=[
 {q:'In "Titanic", l\'acqua della scena del naufragio era davvero fredda?',a:'No, era riscaldata ma sembrava gelida',w:['Sì, era ghiacciata','Era acqua di mare vera','Era finta con CGI'],film:'Titanic',exp:'L\'acqua era riscaldata per sicurezza, ma gli attori fingevano il freddo.'},
 {q:'In "Il Padrino", perché Marlon Brando parla con la voce roca e le guance gonfie?',a:'Aveva del cotone in bocca per il personaggio',w:['Aveva mal di gola','Era un effetto audio','Era ubriaco sul set'],film:'Il Padrino',exp:'Brando mise del cotone in bocca per dare a Vito Corleone quella faccia.'},
 {q:'In "Jurassic Park", come hanno fatto il verso del T-Rex?',a:'Mescolando tigre, alligatore e cucciolo di tigre',w:['Solo con un sintetizzatore','Registrando un leone','Con un attore che urlava'],film:'Jurassic Park',exp:'Il ruggito è un mix di tigre, alligatore e cucciolo.'},
-{q:'In "Harry Potter", cosa usavano come neve sul set di Hogwarts?',a:'Sale e carta',w:['Neve vera','Farina','Polistirolo'],film:'Harry Potter e la Pietra Filosofale',exp:'Usavano sale e carta per fare la neve sul set.'}
+{q:'In "Harry Potter", cosa usavano come neve sul set di Hogwarts?',a:'Sale e carta',w:['Neve vera','Farina','Polistirolo'],film:'Harry Potter e la Pietra Filosofale',exp:'Usavano sale e carta per fare la neve sul set.'},
+{q:'In "Il Re Leone", la scena della carica degli gnu era davvero animata a mano?',a:'No, era CGI innovativa',w:['Sì, tutta a mano','Era vera','Era un trucco'],film:'Il Re Leone',exp:'La carica era CGI pionieristica.'},
+{q:'In "Harry Potter", il binario 9 e 3/4 esiste davvero a Londra?',a:'Sì, a King\'s Cross',w:['No, è finto','Sì, a Parigi','Sì, a New York'],film:'Harry Potter',exp:'A King\'s Cross c\'è il binario 9 e 3/4.'},
+{q:'In "Titanic", la nave nel film era grande quanto la vera?',a:'Quasi, era in scala',w:['Era più piccola','Era più grande','Era vera'],film:'Titanic',exp:'La nave era quasi in scala reale.'},
+{q:'In "Jurassic Park", i dinosauri erano robot o CGI?',a:'Entrambi, robot + CGI',w:['Solo robot','Solo CGI','Erano veri'],film:'Jurassic Park',exp:'Robot animatronici + CGI.'},
+{q:'In "Star Wars", la spada laser di Luke era di che colore nel primo film?',a:'Blu',w:['Verde','Rossa','Gialla'],film:'Star Wars',exp:'Nel primo film è blu.'},
+{q:'In "Il Padrino", Marlon Brando ha davvero vinto l\'Oscar?',a:'Sì, ma lo rifiutò',w:['No','Sì, lo accettò','Non era nominato'],film:'Il Padrino',exp:'Brando rifiutò l\'Oscar.'},
+{q:'In "Forrest Gump", Tom Hanks ha davvero corso per l\'America?',a:'No, era montaggio',w:['Sì, davvero','Sì, con una controfigura','No, era CGI'],film:'Forrest Gump',exp:'La corsa era montaggio.'},
+{q:'In "Matrix", il codice verde che cade è davvero codice?',a:'No, sono caratteri giapponesi',w:['Sì, è codice','No, sono numeri','Sì, è binario'],film:'Matrix',exp:'Il codice è fatto di caratteri giapponesi.'},
+{q:'In "Inception", la trottola alla fine cade o no?',a:'Non si sa, è voluto',w:['Cade','Non cade','Si rompe'],film:'Inception',exp:'Il finale è volutamente ambiguo.'},
+{q:'In "Pulp Fiction", la scena del ballo era improvvisata?',a:'In parte, sì',w:['No, era coreografata','No, era CGI','Sì, tutta improvvisata'],film:'Pulp Fiction',exp:'Il ballo era in parte improvvisato.'},
+{q:'In "Shrek", l\'asino era doppiato da chi in originale?',a:'Eddie Murphy',w:['Jim Carrey','Will Smith','Robin Williams'],film:'Shrek',exp:'L\'asino è Eddie Murphy.'},
+{q:'In "Toy Story", Buzz Lightyear era ispirato a cosa?',a:'A un giocattolo spaziale',w:['A un astronauta vero','A un robot','A un supereroe'],film:'Toy Story',exp:'Buzz è ispirato ai giocattoli spaziali.'},
+{q:'In "Il Signore degli Anelli", gli hobbit erano davvero bassi?',a:'No, erano attori normali con trucchi',w:['Sì, erano bambini','Sì, erano nani','No, erano CGI'],film:'Il Signore degli Anelli',exp:'Prospettiva forzata, non attori bassi.'},
+{q:'In "Avatar", il mondo di Pandora esiste davvero?',a:'No, è CGI',w:['Sì, in Nuova Zelanda','Sì, in Brasile','Sì, in Cina'],film:'Avatar',exp:'Pandora è tutta CGI.'},
+{q:'In "Interstellar", il buco nero Gargantua era realistico?',a:'Sì, basato su fisica vera',w:['No, era inventato','In parte','Era un disegno'],film:'Interstellar',exp:'Gargantua era basato su fisica vera.'},
+{q:'In "Joker", la risata di Joaquin Phoenix era vera?',a:'Sì, studiata per mesi',w:['No, era doppiata','No, era registrata','Sì, improvvisata'],film:'Joker',exp:'La risata è stata studiata.'},
+{q:'In "La La Land", Ryan Gosling sapeva suonare il piano?',a:'Ha imparato per il film',w:['Sì, già sapeva','No, era un trucco','No, era un altro'],film:'La La Land',exp:'Gosling ha imparato il piano.'},
+{q:'In "Dune", i vermi della sabbia sono ispirati a cosa?',a:'A creature mitologiche',w:['A serpenti veri','A dinosauri','A draghi'],film:'Dune',exp:'I vermi sono mitologici.'},
+{q:'In "Coco", la chitarra di Miguel è ispirata a chi?',a:'A un cantante messicano',w:['A Elvis','A Bob Dylan','A Freddie Mercury'],film:'Coco',exp:'La chitarra è ispirata alla tradizione messicana.'},
+{q:'In "Up", la casa vola davvero con i palloncini?',a:'No, è animazione',w:['Sì, in un esperimento','Sì, in un film','No, è un trucco'],film:'Up',exp:'La casa è animazione.'},
+{q:'In "Ratatouille", Remy era basato su un topo vero?',a:'No, è inventato',w:['Sì, un topo da laboratorio','Sì, un topo di Parigi','No, è un ratto'],film:'Ratatouille',exp:'Remy è inventato.'},
+{q:'In "WALL-E", WALL-E parla davvero?',a:'Poco, con suoni',w:['Sì, molto','No, mai','Sì, con sottotitoli'],film:'WALL-E',exp:'WALL-E parla con suoni.'},
+{q:'In "Il Gladiatore", il Colosseo nel film era vero?',a:'No, era CGI + set',w:['Sì, era vero','Sì, in Tunisia','No, era un modellino'],film:'Il Gladiatore',exp:'Il Colosseo era CGI + set.'},
+{q:'In "Braveheart", William Wallace è esistito davvero?',a:'Sì, era un eroe scozzese',w:['No, è inventato','Sì, era inglese','No, era un mito'],film:'Braveheart',exp:'Wallace è esistito davvero.'},
+{q:'In "Rocky", Sylvester Stallone ha scritto davvero la sceneggiatura?',a:'Sì, in 3 giorni',w:['No, l\'ha comprata','No, l\'ha copiata','Sì, in un anno'],film:'Rocky',exp:'Stallone ha scritto Rocky in 3 giorni.'},
+{q:'In "Karate Kid", il signor Miyagi era davvero un maestro?',a:'No, era un attore',w:['Sì, era un maestro','Sì, era un monaco','No, era un giardiniere'],film:'Karate Kid',exp:'Miyagi era Pat Morita, attore.'},
+{q:'In "Mamma Mia!", gli ABBA hanno cantato nel film?',a:'No, sono cover',w:['Sì, loro','Sì, in parte','No, sono altri'],film:'Mamma Mia!',exp:'Le canzoni sono cover degli ABBA.'},
+{q:'In "Grease", John Travolta sapeva ballare?',a:'Sì, era un ballerino',w:['No, ha imparato','No, era un trucco','Sì, da bambino'],film:'Grease',exp:'Travolta era ballerino.'},
+{q:'In "Dirty Dancing", il sollevamento finale era pericoloso?',a:'Sì, molto',w:['No, era facile','No, era un trucco','Sì, ma con cavi'],film:'Dirty Dancing',exp:'Il sollevamento era pericoloso.'},
+{q:'In "Pretty Woman", il vestito rosso era davvero costoso?',a:'Sì, da designer',w:['No, era finto','No, era usato','Sì, ma poco'],film:'Pretty Woman',exp:'Il vestito era da designer.'},
+{q:'In "Ghostbusters", lo slime era davvero appiccicoso?',a:'Sì, era gelatina',w:['No, era acqua','No, era CGI','Sì, era colla'],film:'Ghostbusters',exp:'Lo slime era gelatina.'},
+{q:'In "Ritorno al Futuro", la DeLorean esiste davvero?',a:'Sì, era un\'auto vera',w:['No, era finta','No, era un modellino','Sì, ma non volava'],film:'Ritorno al Futuro',exp:'La DeLorean era un\'auto vera.'},
+{q:'In "E.T.", E.T. era un pupazzo o CGI?',a:'Un pupazzo animatronico',w:['CGI','Un attore','Un bambino'],film:'E.T.',exp:'E.T. era un pupazzo.'},
+{q:'In "Alien", lo xenomorfo era disegnato da chi?',a:'H.R. Giger',w:['Ridley Scott','James Cameron','Steven Spielberg'],film:'Alien',exp:'Giger ha disegnato Alien.'},
+{q:'In "Terminator 2", il T-1000 era CGI?',a:'In gran parte, sì',w:['No, era un attore','No, era un robot','Sì, tutto CGI'],film:'Terminator 2',exp:'Il T-1000 era CGI innovativa.'},
+{q:'In "Avatar", i Na\'vi sono alti quanto gli umani?',a:'No, sono più alti',w:['Sì, uguali','No, più bassi','Sì, ma più magri'],film:'Avatar',exp:'I Na\'vi sono più alti.'}
 ];
 const FRASI_ICONICHE=[
 {q:'"Gli farò un’offerta che non potrà rifiutare" — chi lo dice?',a:'Vito Corleone - Il Padrino',w:['Tony Montana - Scarface','Michael Corleone - Il Padrino Parte II','Henry Hill - Quei bravi ragazzi'],film:'Il Padrino',exp:'Lo dice Vito Corleone ne Il Padrino (1972).'},
@@ -1552,7 +1640,7 @@ async function generaDomande(){
   const CURATED_CATS=['citazioni','completa','vita','easter','segreti'];
   const picked=[]; for(const m of sampled){
     let cat;
-    if(Math.random()<0.90){ cat=ALGO_CATS[Math.floor(Math.random()*ALGO_CATS.length)]; }
+    if(Math.random()<0.95){ cat=ALGO_CATS[Math.floor(Math.random()*ALGO_CATS.length)]; }
     else { cat=CURATED_CATS[Math.floor(Math.random()*CURATED_CATS.length)]; }
     if(cat==='voto'||cat==='ordina') cat='clip';
     picked.push({m,cat});
@@ -1632,9 +1720,9 @@ async function generaDomande(){
       dq=makeQ('❓ Chi Sono? 3 Indizi','Indovina il film con 3 indizi:\n1) '+pickedIndizi[0]+'\n2) '+pickedIndizi[1]+'\n3) '+pickedIndizi[2]+'\nChi è?',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' - '+pickedIndizi.join(', ')+'.'); dq.noImg=true; }
     else if(cat==='verofalso'){ const isTrue=Math.random()<0.5; let q,exp,correctAns; if(isTrue){ q='Vero o Falso: "'+m.title+'" e uscito nel '+m.year+' ed e un film '+(m.genres[0]||'Dramma')+'.'; exp='VERO: '+m.title+' e uscito nel '+m.year+'.'; correctAns='✅ VERO'; } else { const cand=wrongYearPlausible(m.year); if(!cand.length) return null; const wrongYear=cand[Math.floor(Math.random()*cand.length)]; q='Vero o Falso: "'+m.title+'" e uscito nel '+wrongYear+'.'; exp='FALSO: '+m.title+' e uscito nel '+m.year+', non nel '+wrongYear+'.'; correctAns='❌ FALSO'; } const opts=correctAns==='✅ VERO'?['✅ VERO','❌ FALSO']:['❌ FALSO','✅ VERO']; dq={cat:'✅ Vero o Falso',q,img:m.poster,opts,correct:opts.indexOf(correctAns),exp}; }
     else if(cat==='zoom'){ dq=makeQ('🔍 Zoom Locandina','ZOOM x3! Indovina il film da questo dettaglio super zoommato - guarda bene i colori e le forme!',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.crop=true; dq.zoom=true; }
-    else if(cat==='puzzle'){ dq=makeQ('🧩 Puzzle Locandina','PUZZLE! Indovina il film da questo PEZZO di locandina! Tocca "🔍 Mostra altro pezzo" per vedere di più: 5% → 10% → 15% → 25% → 40% → tutta!',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.isPuzzle=true; dq.puzzleStage=0; }
+    else if(cat==='puzzle'){ dq=makeQ('🧩 Puzzle Locandina','Che film è?',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.isPuzzle=true; dq.puzzleStage=0; }
     else if(cat==='doppio'){ // IL DOPPIO: domanda normale ma vale x2 - il giocatore lo vede nel titolo
-      const base=tryMakeQ(m, trueShuffle(['locandina','anno','genere','attori','registi'])[0], altri, altriAll); if(!base) return null; dq=base; dq.isDoppio=true; dq.q='💰 COLPO GROSSO x2! '+dq.q+'\n(Questa vale DOPPIO — non sbagliare!)'; dq.cat='💰 Colpo Grosso x2'; }
+      const base=tryMakeQ(m, trueShuffle(['locandina','anno','genere','attori','registi'])[0], altri, altriAll); if(!base) return null; dq=base; dq.isDoppio=true; dq.q='💰 DOPPIO COLPO x2! '+dq.q+'\n(Questa vale DOPPIO — non sbagliare!)'; dq.cat='⚡ Doppio Colpo x2'; }
 
 
     // ===== ALGORITMO - NUOVI TEMPLATE (30+ template x 3-4 frasi = 100+ combinazioni per film) =====
@@ -1821,6 +1909,9 @@ function mostraDomanda(){
   const qImg=document.getElementById('qImg'); const wrap=document.getElementById('qImgWrap');
   const qc0=document.getElementById('qCat'); if(qc0) qc0.textContent=d.cat||'';
   const qp0=document.getElementById('qProgress'); if(qp0) qp0.textContent='Domanda '+(qi+1)+' / '+domande.length;
+  // FIX TRAPELAMENTO PUZZLE: resetta SEMPRE clip-path / stile locandina. Se la domanda prima era Puzzle, la prossima non deve più essere ritagliata.
+  if(qImg){ qImg.style.cssText=''; qImg.style.display='block'; }
+  if(wrap){ wrap.style.cssText=''; }
   if(d.img && qImg){ qImg.src=d.img; qImg.style.display='block'; if(wrap){ wrap.style.display='block';
     // LOCANDINA INTERA vs OBLÒ: se devi indovinare dal dettaglio (locandina/zoom/puzzle) -> oblò circolare con zoom.
     // Altrimenti (Anno, Registi, Genere, Intruso, Falso, ecc.) -> locandina INTERA rettangolare, come nelle vecchie versioni.
@@ -1853,22 +1944,27 @@ function mostraDomanda(){
       // Bottone "Mostra altro pezzo" - lo metto sopra le risposte
       let pb=document.getElementById('puzzleBtn');
       if(!pb){ pb=document.createElement('button'); pb.id='puzzleBtn'; const qt=document.getElementById('qText'); if(qt && qt.parentNode) qt.parentNode.insertBefore(pb, qt); }
-      pb.style.cssText='display:block;width:100%;max-width:420px;margin:10px auto;padding:12px;background:#FFD93D;border:none;border-radius:12px;font-weight:900;cursor:pointer;font-size:15px';
-      pb.textContent='🔍 Mostra altro pezzo ('+st.label+') — Tocca per vedere di più';
+      pb.className='puzzle-mostra-btn';
+      pb.style.cssText='display:block;width:180px;margin:14px auto 0 auto;padding:14px 20px;background:linear-gradient(135deg,#FFD93D,#C9A227);border:none;border-radius:999px;font-weight:900;cursor:pointer;font-size:18px;letter-spacing:2px;color:#111;box-shadow:0 8px 30px rgba(255,217,61,.5);animation:puzzleBtnPulse 1.4s ease-in-out infinite';
+      pb.textContent='MOSTRA';
       pb.onclick=()=>{ if((d.puzzleStage||0)<stages.length-1){ d.puzzleStage=(d.puzzleStage||0)+1; mostraDomanda(); } };
       // Se è al 100%, nascondi il bottone
       if((d.puzzleStage||0)>=stages.length-1) pb.style.display='none';
+      // PULIZIA: niente scritte lunghe sotto il Puzzle, solo locandina + MOSTRA + risposte
+      try{ const _h=document.getElementById('qHint'); if(_h) _h.textContent=''; }catch(e){}
     }catch(e){}
   } else {
     const _pb=document.getElementById('puzzleBtn'); if(_pb) _pb.style.display='none';
+    // Se non è Puzzle, la locandina è SEMPRE intera, mai ritagliata
+    try{ if(qImg) qImg.style.clipPath='none'; }catch(e){}
   }
   document.getElementById('qText').textContent=d.q;
-  // 💰 COLPO GROSSO: badge dorato pulsante sopra la domanda, non più scritta piatta
+  // 💰 DOPPIO COLPO: badge dorato pulsante sopra la domanda, non più scritta piatta
   try{
-    let badge=document.getElementById('colpoBadge');
+    let badge=document.getElementById('doppioColpoBadge');
     if(d.isDoppio){
-      if(!badge){ badge=document.createElement('div'); badge.id='colpoBadge'; badge.className='colpo-grosso-badge'; const qt=document.getElementById('qText'); if(qt && qt.parentNode) qt.parentNode.insertBefore(badge, qt); }
-      badge.textContent='💰 COLPO GROSSO x2 — Questa vale DOPPIO!'; badge.style.display='inline-block';
+      if(!badge){ badge=document.createElement('div'); badge.id='doppioColpoBadge'; badge.className='doppio-colpo-badge'; const qt=document.getElementById('qText'); if(qt && qt.parentNode) qt.parentNode.insertBefore(badge, qt); }
+      badge.textContent='💰 DOPPIO COLPO x2 — Questa vale DOPPIO!'; badge.style.display='inline-block';
     } else if(badge){ badge.style.display='none'; }
   }catch(e){}
   // TRAMA MOZZATA FIX: se la domanda è lunga (Trama, Chi Sono, ecc.), font più piccolo e testo completo, mai tagliato
@@ -1960,7 +2056,7 @@ function conferma(){ try{ clearInterval(timerInt); const d=domande[qi]; if(!d){ 
     if(streak===2) _comboB=25;
     basePts=basePts+_speedB+_streakB+_comboB;
     if(d.isBonus){ basePts*=2; _multL+=' 🎁 BONUS x2'; }
-    if(d.isDoppio){ basePts*=2; _multL+=' 💰 COLPO GROSSO x2'; }
+    if(d.isDoppio){ basePts*=2; _multL+=' 💰 DOPPIO COLPO x2'; }
     if(d.isAllPlay){ basePts*=2; _multL+=' ⚡ ALL PLAY x2'; }
     if(d.isDuel){ basePts+=500; _multL+=' 🏆 DUELLO +500'; }
     window._lastScoreDetail='Base '+baseVal+(_speedB?(' + Velocità '+_speedB):'')+(_streakB?(' + Streak x'+streak+' '+_streakB):'')+(_comboB?(' + Combo '+_comboB):'')+_multL;
