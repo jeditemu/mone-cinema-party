@@ -51,7 +51,7 @@ header{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap
 /* Oblò locandina - mai rettangolo cheap, mai titolo */
 .poster-peek{width:230px;height:230px;margin:0 auto;border-radius:50%;overflow:hidden;position:relative;border:4px solid #C9A227;box-shadow:0 0 0 6px rgba(201,162,39,.15), 0 10px 40px rgba(0,0,0,.6);animation:peekIn .6s ease, peekFloat 3s ease-in-out infinite 0.6s}
 .poster-peek img{width:100%;height:100%;object-fit:cover;animation:peekZoom 6s ease-in-out infinite alternate}
-/* POSTER FULL v7.2 - locandina intera, non quadratino. Solo per domande che NON devono indovinare dal dettaglio */
+/* POSTER FULL v7.3 - locandina intera, non quadratino. Solo per domande che NON devono indovinare dal dettaglio */
 .poster-full{width:210px;height:315px;margin:0 auto;border-radius:14px;overflow:hidden;position:relative;border:3px solid #C9A227;box-shadow:0 10px 40px rgba(0,0,0,.6);background:#111}
 .poster-full img{width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;animation:none!important;transform:none!important}
 .poster-full::after{display:none}
@@ -110,7 +110,7 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
   .order-item{padding:9px 10px!important;font-size:14px!important;min-height:42px}
 }
 
-/* ===== GRAFICA PREMIUM v7.2 • Senza Anime - Fix Salva Film Home
+/* ===== GRAFICA PREMIUM v7.3 • Senza Anime - Fix Salva Film Home
 body{background:radial-gradient(1200px 600px at 50% -10%, #1A1405 0%, #0A0A0F 55%, #000 100%) !important;color:#F5F2EB !important;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif !important;-webkit-font-smoothing:antialiased}
 header{background:rgba(8,8,12,.85) !important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(201,162,39,.22) !important;padding:12px 20px !important;box-shadow:0 8px 32px rgba(0,0,0,.5)}
 .logo{font-weight:900 !important;font-size:20px !important;letter-spacing:.18em !important;text-transform:uppercase}
@@ -167,7 +167,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 </style>
 <style>#introOverlay{opacity:1 !important;display:flex !important}#introLogo{max-width:none !important;opacity:1 !important}#introSub{opacity:0;animation:subIn .5s ease 1s forwards !important}</style>
 <style>
-/* SLIDER CAMINO v7.2 - Pallino giallo, niente stecchetta rettangolare */
+/* SLIDER CAMINO v7.3 - Pallino giallo, niente stecchetta rettangolare */
 #volSlider{ -webkit-appearance:none !important; appearance:none !important; width:90px !important; flex:none !important; min-width:80px !important; height:26px !important; background:transparent !important; outline:none !important; margin:0 !important; padding:0 !important; box-sizing:border-box !important; cursor:pointer !important; --fill:40%; }
 #volSlider::-webkit-slider-runnable-track{ height:8px !important; border-radius:999px !important; background:linear-gradient(90deg,#FFD93D var(--fill), #3A3A3A var(--fill)) !important; border:none !important; }
 #volSlider::-webkit-slider-thumb{ -webkit-appearance:none !important; appearance:none !important; width:22px !important; height:22px !important; margin-top:-7px !important; border-radius:50% !important; background:radial-gradient(circle at 35% 35%, #FFF59D, #FFD93D 60%, #E6B800) !important; border:2px solid #111 !important; box-shadow:0 0 0 3px rgba(255,217,61,.25), 0 2px 10px rgba(0,0,0,.6) !important; cursor:grab !important; }
@@ -194,7 +194,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 </style>
 
 <style>
-/* MOBILE v7.2 - 1 sola riga nav, niente scroll, tutto in 1 schermata */
+/* MOBILE v7.3 - 1 sola riga nav, niente scroll, tutto in 1 schermata */
 @media (max-width:600px){
   .nav{ flex-wrap:nowrap !important; gap:4px !important; padding:6px 6px !important; height:52px !important; }
   .nav button{ flex:1 1 0 !important; padding:7px 2px !important; font-size:11px !important; border-radius:10px !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; min-width:0 !important; }
@@ -210,7 +210,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
   .nav{ flex-wrap:nowrap !important; }
 }
 </style>
-</head>
+<style>.clip-fake-fullscreen{position:fixed!important;inset:0!important;z-index:9999!important;max-width:none!important;width:100vw!important;height:100vh!important;aspect-ratio:auto!important;border-radius:0!important;border:none!important;margin:0!important}</style></head>
 <body>
 <div id="introOverlay" onclick="skipIntro()">
   <div id="introInner"><div id="introLogo">MONE’S</div><div id="introSub">CINEMA PARTY</div><div id="introLine"></div></div>
@@ -233,7 +233,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 </script>
 
 <header><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center"><div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#FFD93D,#C9A227);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 18px rgba(201,162,39,.45)">🎬</div><div class="logo"><span>MONE's</span>&nbsp;CINEMA PARTY</div><span class="badge"><span class="live-dot"></span> ●</span><div class="music-ctrl"><button id="musicBtn" onclick="toggleMusic()">🔥 Camino: OFF</button><button class="ambient-btn" data-ambient="camino" onclick="setAmbient('camino')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🔥 Camino</button><button class="ambient-btn" data-ambient="pioggia" onclick="setAmbient('pioggia')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🌧️ Pioggia</button><button class="ambient-btn" data-ambient="foresta" onclick="setAmbient('foresta')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🌲 Foresta</button><span>🔈</span><input id="volSlider" type="range" min="0" max="100" value="40" style="--fill:40%"><span id="volLabel" style="font-size:13px;font-weight:900;min-width:38px">40%</span></div></div></header>
-<div style="text-align:center;font-size:10px;opacity:.5;margin:2px 0">v7.2 • <span style="color:#2ecc71">●</span></div><div class="wrap">
+<div style="text-align:center;font-size:10px;opacity:.5;margin:2px 0">v7.3 • <span style="color:#2ecc71">●</span></div><div class="wrap">
 <section id="s-home" class="screen active">
 <div class="hero"><div id="heroPosters"></div><div class="hero-overlay"></div><div class="hero-content"><div style="display:flex;justify-content:center;margin-bottom:14px"><div style="background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.4);padding:10px 18px;border-radius:999px;font-weight:900;letter-spacing:.22em;font-size:12px;color:#FFD93D">★ SERATA CINEMA ★</div></div><div style="font-size:12px;letter-spacing:4px;font-weight:900;color:#C9A227;text-align:center;margin-top:6px">CINEMA PARTY</div><h1><span>MONE's</span><br>CINEMA PARTY</h1><p>Il quiz cinematografico per tutta la sala! TV = tabellone • Telefono = joypad</p><button class="btn btn-yellow" onclick="show('s-crea')">▶️ GIOCA</button><button class="btn btn-pink" onclick="alert('1. Crea partita 2. Scansiona QR 3. Rispondi sul telefono e vinci!')">❓ COME SI GIOCA</button></div></div>
 <h2>🎬 Film del momento <span id="filmCount"></span></h2><p id="filmStatus" style="display:none"></p><div id="movieGrid" class="grid"></div>
@@ -256,7 +256,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 <p>📅 Decade:</p><div id="decadeGroup"><span class="pill sel" data-decade="all" onclick="setDecade('all',this)">🌍 Tutte</span><span class="pill" data-decade="pre80" onclick="setDecade('pre80',this)">🎞️ Classici &lt;80</span><span class="pill" data-decade="80" onclick="setDecade('80',this)">🕺 Anni 80</span><span class="pill" data-decade="90" onclick="setDecade('90',this)">📼 Anni 90</span><span class="pill" data-decade="2000" onclick="setDecade('2000',this)">💿 Anni 2000</span><span class="pill" data-decade="2010" onclick="setDecade('2010',this)">📱 Anni 2010</span><span class="pill" data-decade="2020" onclick="setDecade('2020',this)">🔥 Anni 2020</span><span class="pill" data-decade="mista" onclick="setDecade('mista',this)">🎲 Mista</span></div><p id="decadeDesc" style="background:#14141B;padding:12px;border-radius:12px;font-size:14px">Tutte le epoche.</p>
 <p>Modalità:</p><div id="modeGroup"><span class="pill sel" onclick="setMode('classica',this)">🎬 Classica</span><span class="pill" onclick="setMode('blitz',this)">⚡ Blitz</span><span class="pill" onclick="setMode('sopravvivenza',this)">💀 Sopravvivenza</span><span class="pill" onclick="setMode('squadre',this)">👥 Squadre</span></div>
 </div>
-<br><button onclick="generaDomande()" style="width:100%;padding:16px;font-size:17px;background:#FFD93D;border:none;border-radius:14px;font-weight:900;cursor:pointer">🎲 Genera domande da TMDB • v7.2</button><p id="genStatus" style="text-align:center;margin-top:10px"></p>
+<br><button onclick="generaDomande()" style="width:100%;padding:16px;font-size:17px;background:#FFD93D;border:none;border-radius:14px;font-weight:900;cursor:pointer">🎲 Genera domande da TMDB • v7.3</button><p id="genStatus" style="text-align:center;margin-top:10px"></p>
 <div id="lobbyBox" style="display:none"><h3>🎭 Lobby</h3><div id="players"></div><div style="display:flex;gap:8px;margin-top:10px"><input id="newPlayer" placeholder="Nome giocatore" style="flex:1;padding:12px;border-radius:12px;border:1px solid #333;background:#111;color:#fff"><button onclick="addPlayer()" style="padding:12px 18px;background:#FFD93D;border:none;border-radius:12px;font-weight:900;cursor:pointer">+ Aggiungi</button></div><button onclick="inizia()" style="width:100%;margin-top:12px;padding:16px;background:#00E5C7;border:none;border-radius:14px;font-weight:900;cursor:pointer;font-size:16px">▶️ INIZIA PARTITA</button></div>
 </section>
 <section id="s-lobby" class="screen">
@@ -335,7 +335,7 @@ let audioCtx=null, musicOn=false, musicTimer=null, musicVolume=0.40, fireNodes=[
 function setMusicVolume(v){ musicVolume=Math.max(0,Math.min(100,Number(v)))/100; const pct=Math.round(musicVolume*100); const l=document.getElementById('volLabel'); if(l) l.textContent=pct+'%'; const s=document.getElementById('volSlider'); if(s){ if(Number(s.value)!==pct) s.value=pct; s.style.setProperty('--fill', pct+'%'); } try{ if(typeof localStorage!=='undefined') localStorage.setItem('mone_volume', String(pct)); }catch(e){} if(audioCtx && typeof fireNodes!=='undefined' && fireNodes.length){ fireNodes.forEach(n=>{ try{ if(n.gain) n.gain.gain.value = (n.base||0.012)*musicVolume*2; }catch(e){} }); } if(typeof ambientMP3Audio!=='undefined' && ambientMP3Audio){ try{ ambientMP3Audio.volume=musicVolume; }catch(e){} } if(typeof currentAudio!=='undefined' && currentAudio){ try{ currentAudio.volume=musicVolume; }catch(e){} } }
 let ambientType='camino';
 
-// AMBIENTI MP3 v7.2 - Se carichi MP3 su GitHub, li usa. Altrimenti usa il suono generato (camino/pioggia/foresta) come prima.
+// AMBIENTI MP3 v7.3 - Se carichi MP3 su GitHub, li usa. Altrimenti usa il suono generato (camino/pioggia/foresta) come prima.
 // COME CARICARE: su GitHub, nel repo, crea cartella 'sounds' e carica 3 file: camino.mp3, pioggia.mp3, foresta.mp3 (o .wav/.ogg)
 // Su Vercel saranno su: https://TUO-SITO.vercel.app/sounds/camino.mp3 ecc. Il gioco li prova in automatico.
 const AMBIENT_MP3={ camino:'sounds/camino.mp3', pioggia:'sounds/pioggia.mp3', foresta:'sounds/foresta.mp3' };
@@ -672,7 +672,7 @@ async function caricaPerDecade(){
   ];
   // + 2 tentativi per anno singolo dentro la decade (pesca profonda)
   for(let i=0;i<2;i++){ const ry=startYear+Math.floor(Math.random()*(endYear-startYear+1)); tries.push(['/discover/movie','primary_release_year='+ry+'&sort_by=popularity.desc&page='+(1+Math.floor(Math.random()*8))]); }
-  // v7.2 FIX: tries in PARALLELO, non in sequenza - da 10s a 2s
+  // v7.3 FIX: tries in PARALLELO, non in sequenza - da 10s a 2s
   const decResults=await Promise.allSettled(tries.map(([path,ex])=>tmdb(path,ex)));
   for(const r of decResults){ if(r.status==='fulfilled' && r.value && r.value.results) all.push(...r.value.results); }
   const seen=new Set(); movies=[];
@@ -719,7 +719,7 @@ function renderMovies(){ renderHeroPosters(); document.getElementById('movieGrid
 function shuffle(a){ const arr=[...a]; for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
 function isValidName(n){ return n && typeof n==='string' && n.trim().length>1 && !/NOME|ATTORE|REGISTA|UNKNOWN|TBD|N\/A/i.test(n); }
 function makeQ(cat,q,img,correctAns,wrongs,exp,force2=false){
-  // FIX v7.2: se force2=true (Vero/Falso, 2 risposte secche) -> lascia SOLO 2 opzioni, mai 4. Se no, 4 opzioni.
+  // FIX v7.3: se force2=true (Vero/Falso, 2 risposte secche) -> lascia SOLO 2 opzioni, mai 4. Se no, 4 opzioni.
   let w=[...(wrongs||[])].filter(x=>x && x!==correctAns);
   w=[...new Set(w)];
   if(force2 || w.length===1){
@@ -847,108 +847,108 @@ const VEROFALSO=[
 {q:'Vero o Falso: Harry Potter e il primo film della saga.',a:'VERO',exp:'VERO: Harry Potter e la Pietra Filosofale (2001) e il primo.'}
 ];
 
-// CLIP ROUND v7.2 - Scene It? style - Trailer ufficiale + 5 domande verificate dai fotogrammi
+// CLIP ROUND v7.3 - Scene It? style - Trailer ufficiale + 5 domande verificate dai fotogrammi
 const CLIP_ROUNDS=[
  {id:'pulp', title:'Pulp Fiction', trailerId:'tGpTpVyI_OQ', start:0, dur:30, desc:'Vincent e Jules in completo nero, diner.',
-  qs:[{q:'Che film hai appena visto?',a:'Pulp Fiction',w:['Le Iene','Kill Bill','Jackie Brown'],pts:100,exp:'Era Pulp Fiction.'},{q:'I due uomini in completo nero sono?',a:'Vincent e Jules',w:['Butch e Marcellus','Ringo e Yolanda','Captain Koons e Butch'],pts:500,exp:'Vincent e Jules.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Pulp Fiction',w:['Le Iene','Kill Bill','Jackie Brown'],pts:100,exp:'Era Pulp Fiction.'},{q:'I due uomini in completo nero sono?',a:'Vincent e Jules',w:['Butch e Marcellus','Ringo e Yolanda','Captain Koons e Butch'],pts:500,exp:'Vincent e Jules.'},{q:'In che decennio è uscito Pulp Fiction?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Pulp Fiction è degli Anni 90.'},{q:'Di che genere è soprattutto Pulp Fiction?',a:'Crime / Gangster',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Pulp Fiction è Crime / Gangster.'}]},
  {id:'releone', title:'Il Re Leone', trailerId:'7TavVZMewpY', start:0, dur:30, desc:'Savana, alba, il cerchio della vita.',
-  qs:[{q:'Che film hai appena visto?',a:'Il Re Leone',w:['Il Libro della Giungla','Madagascar','Zootropolis'],pts:100,exp:'Era Il Re Leone.'},{q:'Chi presenta il cucciolo a tutti gli animali?',a:'Rafiki',w:['Zazu','Timon','Pumbaa'],pts:500,exp:'Rafiki solleva Simba.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Il Re Leone',w:['Il Libro della Giungla','Madagascar','Zootropolis'],pts:100,exp:'Era Il Re Leone.'},{q:'Chi presenta il cucciolo a tutti gli animali?',a:'Rafiki',w:['Zazu','Timon','Pumbaa'],pts:500,exp:'Rafiki solleva Simba.'},{q:'In che decennio è uscito Il Re Leone?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Il Re Leone è degli Anni 90.'},{q:'Di che genere è soprattutto Il Re Leone?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Il Re Leone è Animazione.'}]},
  {id:'harry1', title:'Harry Potter e la Pietra Filosofale', trailerId:'VyHV0BRtdxo', start:0, dur:30, desc:'Hogwarts, occhiali tondi, la lettera.',
-  qs:[{q:'Che film hai appena visto?',a:'Harry Potter e la Pietra Filosofale',w:['Harry Potter e il Prigioniero di Azkaban','Animali Fantastici','Il Signore degli Anelli'],pts:100,exp:'Era Harry Potter 1.'},{q:'Cosa ha Harry sulla fronte?',a:'Una cicatrice a forma di fulmine',w:['Un tatuaggio','Una voglia','Niente'],pts:500,exp:'La cicatrice a fulmine.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Harry Potter e la Pietra Filosofale',w:['Harry Potter e il Prigioniero di Azkaban','Animali Fantastici','Il Signore degli Anelli'],pts:100,exp:'Era Harry Potter 1.'},{q:'Cosa ha Harry sulla fronte?',a:'Una cicatrice a forma di fulmine',w:['Un tatuaggio','Una voglia','Niente'],pts:500,exp:'La cicatrice a fulmine.'},{q:'In che decennio è uscito Harry Potter e la Pietra Filosofale?',a:'Anni 2000',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Harry Potter e la Pietra Filosofale è degli Anni 2000.'},{q:'Di che genere è soprattutto Harry Potter e la Pietra Filosofale?',a:'Fantasy',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Harry Potter e la Pietra Filosofale è Fantasy.'}]},
  {id:'titanic', title:'Titanic', trailerId:'kVrqfYjkZ6A', start:0, dur:30, desc:'La nave enorme, il mare, Jack e Rose.',
-  qs:[{q:'Che film hai appena visto?',a:'Titanic',w:['Avatar','Inception','Interstellar'],pts:100,exp:'Era Titanic.'},{q:'Come si chiamano i due protagonisti?',a:'Jack e Rose',w:['Sam e Frodo','Harry e Hermione','Neo e Trinity'],pts:500,exp:'Jack e Rose.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Titanic',w:['Avatar','Inception','Interstellar'],pts:100,exp:'Era Titanic.'},{q:'Come si chiamano i due protagonisti?',a:'Jack e Rose',w:['Sam e Frodo','Harry e Hermione','Neo e Trinity'],pts:500,exp:'Jack e Rose.'},{q:'In che decennio è uscito Titanic?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Titanic è degli Anni 90.'},{q:'Di che genere è soprattutto Titanic?',a:'Drammatico / Romantico',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Titanic è Drammatico / Romantico.'}]},
  {id:'shrek', title:'Shrek', trailerId:'CwXOrWvPBPk', start:0, dur:30, desc:'Palude, orco verde, Ciuchino.',
-  qs:[{q:'Che film hai appena visto?',a:'Shrek',w:['Madagascar','Kung Fu Panda','Dragon Trainer'],pts:100,exp:'Era Shrek.'},{q:'Dove vive Shrek?',a:'In una palude',w:['In un castello','In una città','In una grotta'],pts:500,exp:'Nella sua palude.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Shrek',w:['Madagascar','Kung Fu Panda','Dragon Trainer'],pts:100,exp:'Era Shrek.'},{q:'Dove vive Shrek?',a:'In una palude',w:['In un castello','In una città','In una grotta'],pts:500,exp:'Nella sua palude.'},{q:'In che decennio è uscito Shrek?',a:'Anni 2000',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Shrek è degli Anni 2000.'},{q:'Di che genere è soprattutto Shrek?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Shrek è Animazione.'}]},
  {id:'forrest', title:'Forrest Gump', trailerId:'bLvqoHBptjg', start:0, dur:30, desc:'Panchina, scatola di cioccolatini, corsa.',
-  qs:[{q:'Che film hai appena visto?',a:'Forrest Gump',w:['Rain Man','Philadelphia','Cast Away'],pts:100,exp:'Era Forrest Gump.'},{q:'Cosa dice Forrest dei cioccolatini?',a:'Non sai mai cosa ti capita',w:['Sono sempre dolci','Sono amari','Sono finiti'],pts:500,exp:'La vita è come una scatola di cioccolatini.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Forrest Gump',w:['Rain Man','Philadelphia','Cast Away'],pts:100,exp:'Era Forrest Gump.'},{q:'Cosa dice Forrest dei cioccolatini?',a:'Non sai mai cosa ti capita',w:['Sono sempre dolci','Sono amari','Sono finiti'],pts:500,exp:'La vita è come una scatola di cioccolatini.'},{q:'In che decennio è uscito Forrest Gump?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Forrest Gump è degli Anni 90.'},{q:'Di che genere è soprattutto Forrest Gump?',a:'Drammatico',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Forrest Gump è Drammatico.'}]},
  {id:'inception', title:'Inception', trailerId:'YoHD9XEInc0', start:0, dur:30, desc:'Sogni dentro sogni, città che si piega.',
-  qs:[{q:'Che film hai appena visto?',a:'Inception',w:['Interstellar','Tenet','Matrix'],pts:100,exp:'Era Inception.'},{q:'Cosa usa Cobb come totem?',a:'Una trottola',w:['Una moneta','Un dado','Un anello'],pts:500,exp:'La trottola di Cobb.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Inception',w:['Interstellar','Tenet','Matrix'],pts:100,exp:'Era Inception.'},{q:'Cosa usa Cobb come totem?',a:'Una trottola',w:['Una moneta','Un dado','Un anello'],pts:500,exp:'La trottola di Cobb.'},{q:'In che decennio è uscito Inception?',a:'Anni 2010',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Inception è degli Anni 2010.'},{q:'Di che genere è soprattutto Inception?',a:'Fantascienza',w:['Animazione','Commedia','Drammatico'],pts:500,exp:'Inception è Fantascienza.'}]},
  {id:'interstellar', title:'Interstellar', trailerId:'zSWdZVtXT7E', start:0, dur:30, desc:'Spazio, buco nero, orologio.',
-  qs:[{q:'Che film hai appena visto?',a:'Interstellar',w:['Inception','Gravity','The Martian'],pts:100,exp:'Era Interstellar.'},{q:'Cosa lascia Cooper a Murph?',a:'Un orologio',w:['Un libro','Una foto','Una chiave'],pts:500,exp:'L\'orologio è la chiave.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Interstellar',w:['Inception','Gravity','The Martian'],pts:100,exp:'Era Interstellar.'},{q:'Cosa lascia Cooper a Murph?',a:'Un orologio',w:['Un libro','Una foto','Una chiave'],pts:500,exp:'L\'orologio è la chiave.'},{q:'In che decennio è uscito Interstellar?',a:'Anni 2010',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Interstellar è degli Anni 2010.'},{q:'Di che genere è soprattutto Interstellar?',a:'Fantascienza',w:['Animazione','Commedia','Drammatico'],pts:500,exp:'Interstellar è Fantascienza.'}]},
  {id:'padrino', title:'Il Padrino', trailerId:'sY1S34973zA', start:0, dur:30, desc:'Famiglia Corleone, matrimonio, offerta.',
-  qs:[{q:'Che film hai appena visto?',a:'Il Padrino',w:['Scarface','Quei bravi ragazzi','Casino'],pts:100,exp:'Era Il Padrino.'},{q:'Chi è il Padrino?',a:'Vito Corleone',w:['Michael Corleone','Sonny Corleone','Tom Hagen'],pts:500,exp:'Vito Corleone.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Il Padrino',w:['Scarface','Quei bravi ragazzi','Casino'],pts:100,exp:'Era Il Padrino.'},{q:'Chi è il Padrino?',a:'Vito Corleone',w:['Michael Corleone','Sonny Corleone','Tom Hagen'],pts:500,exp:'Vito Corleone.'},{q:'In che decennio è uscito Il Padrino?',a:'Anni 70',w:['Anni 80','Anni 90','Anni 2000'],pts:500,exp:'Il Padrino è degli Anni 70.'},{q:'Di che genere è soprattutto Il Padrino?',a:'Crime / Gangster',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Il Padrino è Crime / Gangster.'}]},
  {id:'lotr1', title:'Il Signore degli Anelli - La Compagnia dell\'Anello', trailerId:'V75dMMIW2B4', start:0, dur:30, desc:'Hobbit, anello, viaggio.',
-  qs:[{q:'Che film hai appena visto?',a:'Il Signore degli Anelli',w:['Lo Hobbit','Harry Potter','Narnia'],pts:100,exp:'Era Il Signore degli Anelli.'},{q:'Chi deve portare l\'anello?',a:'Frodo',w:['Sam','Gandalf','Aragorn'],pts:500,exp:'Frodo porta l\'anello.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Il Signore degli Anelli',w:['Lo Hobbit','Harry Potter','Narnia'],pts:100,exp:'Era Il Signore degli Anelli.'},{q:'Chi deve portare l\'anello?',a:'Frodo',w:['Sam','Gandalf','Aragorn'],pts:500,exp:'Frodo porta l\'anello.'},{q:'In che decennio è uscito Il Signore degli Anelli - La Compagnia dell\?',a:'Anni 2000',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Il Signore degli Anelli - La Compagnia dell\ è degli Anni 2000.'},{q:'Di che genere è soprattutto Il Signore degli Anelli - La Compagnia dell\?',a:'Fantasy',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Il Signore degli Anelli - La Compagnia dell\ è Fantasy.'}]},
  {id:'matrix', title:'Matrix', trailerId:'m8e-FF8MsqU', start:0, dur:30, desc:'Pillola rossa, codice verde, Kung Fu.',
-  qs:[{q:'Che film hai appena visto?',a:'Matrix',w:['Inception','Terminator','Blade Runner'],pts:100,exp:'Era Matrix.'},{q:'Che pillola prende Neo?',a:'Rossa',w:['Blu','Verde','Gialla'],pts:500,exp:'La pillola rossa.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Matrix',w:['Inception','Terminator','Blade Runner'],pts:100,exp:'Era Matrix.'},{q:'Che pillola prende Neo?',a:'Rossa',w:['Blu','Verde','Gialla'],pts:500,exp:'La pillola rossa.'},{q:'In che decennio è uscito Matrix?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Matrix è degli Anni 90.'},{q:'Di che genere è soprattutto Matrix?',a:'Fantascienza',w:['Animazione','Commedia','Drammatico'],pts:500,exp:'Matrix è Fantascienza.'}]},
  {id:'jurassic', title:'Jurassic Park', trailerId:'lc0UehYemQA', start:0, dur:30, desc:'Dinosauri, parco, T-Rex.',
-  qs:[{q:'Che film hai appena visto?',a:'Jurassic Park',w:['King Kong','Godzilla','Avatar'],pts:100,exp:'Era Jurassic Park.'},{q:'Perché i dinosauri sono tutti femmine?',a:'Per non riprodursi',w:['Perché sono più forti','Perché sono più belle','Per errore'],pts:500,exp:'Erano tutte femmine.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Jurassic Park',w:['King Kong','Godzilla','Avatar'],pts:100,exp:'Era Jurassic Park.'},{q:'Perché i dinosauri sono tutti femmine?',a:'Per non riprodursi',w:['Perché sono più forti','Perché sono più belle','Per errore'],pts:500,exp:'Erano tutte femmine.'},{q:'In che decennio è uscito Jurassic Park?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Jurassic Park è degli Anni 90.'},{q:'Di che genere è soprattutto Jurassic Park?',a:'Avventura',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Jurassic Park è Avventura.'}]},
  {id:'avatar', title:'Avatar', trailerId:'5PSNL1qE6VY', start:0, dur:30, desc:'Pandora, Na\'vi blu, foresta.',
-  qs:[{q:'Che film hai appena visto?',a:'Avatar',w:['Dune','Interstellar','Guardiani della Galassia'],pts:100,exp:'Era Avatar.'},{q:'Di che colore sono i Na\'vi?',a:'Blu',w:['Verde','Rossi','Gialli'],pts:500,exp:'I Na\'vi sono blu.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Avatar',w:['Dune','Interstellar','Guardiani della Galassia'],pts:100,exp:'Era Avatar.'},{q:'Di che colore sono i Na\'vi?',a:'Blu',w:['Verde','Rossi','Gialli'],pts:500,exp:'I Na\'vi sono blu.'},{q:'In che decennio è uscito Avatar?',a:'Anni 2000',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Avatar è degli Anni 2000.'},{q:'Di che genere è soprattutto Avatar?',a:'Fantascienza',w:['Animazione','Commedia','Drammatico'],pts:500,exp:'Avatar è Fantascienza.'}]},
  {id:'starwars', title:'Star Wars - Una nuova speranza', trailerId:'1g3_CFmnU7k', start:0, dur:30, desc:'Spade laser, Darth Vader, Forza.',
-  qs:[{q:'Che film hai appena visto?',a:'Star Wars',w:['Star Trek','Dune','Avatar'],pts:100,exp:'Era Star Wars.'},{q:'Cosa dice Obi-Wan sulla Forza?',a:'Che la Forza sia con te',w:['Che è un trucco','Che è pericolosa','Che è finita'],pts:500,exp:'Che la Forza sia con te.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Star Wars',w:['Star Trek','Dune','Avatar'],pts:100,exp:'Era Star Wars.'},{q:'Cosa dice Obi-Wan sulla Forza?',a:'Che la Forza sia con te',w:['Che è un trucco','Che è pericolosa','Che è finita'],pts:500,exp:'Che la Forza sia con te.'},{q:'In che decennio è uscito Star Wars - Una nuova speranza?',a:'Anni 70',w:['Anni 80','Anni 90','Anni 2000'],pts:500,exp:'Star Wars - Una nuova speranza è degli Anni 70.'},{q:'Di che genere è soprattutto Star Wars - Una nuova speranza?',a:'Fantascienza',w:['Animazione','Commedia','Drammatico'],pts:500,exp:'Star Wars - Una nuova speranza è Fantascienza.'}]},
  {id:'terminator2', title:'Terminator 2', trailerId:'k64P4l2Wmeg', start:0, dur:30, desc:'Robot, moto, T-1000 liquido.',
-  qs:[{q:'Che film hai appena visto?',a:'Terminator 2',w:['RoboCop','Matrix','Blade Runner'],pts:100,exp:'Era Terminator 2.'},{q:'Perché il T-800 non può uccidere?',a:'John glielo ha ordinato',w:['È rotto','Non ha armi','Ha paura'],pts:500,exp:'John ordina di non uccidere.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Terminator 2',w:['RoboCop','Matrix','Blade Runner'],pts:100,exp:'Era Terminator 2.'},{q:'Perché il T-800 non può uccidere?',a:'John glielo ha ordinato',w:['È rotto','Non ha armi','Ha paura'],pts:500,exp:'John ordina di non uccidere.'},{q:'In che decennio è uscito Terminator 2?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Terminator 2 è degli Anni 90.'},{q:'Di che genere è soprattutto Terminator 2?',a:'Fantascienza',w:['Animazione','Commedia','Drammatico'],pts:500,exp:'Terminator 2 è Fantascienza.'}]},
  {id:'ritorno', title:'Ritorno al Futuro', trailerId:'qvsgGtivCgs', start:0, dur:30, desc:'DeLorean, 88 miglia, 1985.',
-  qs:[{q:'Che film hai appena visto?',a:'Ritorno al Futuro',w:['Ghostbusters','Gremlins','E.T.'],pts:100,exp:'Era Ritorno al Futuro.'},{q:'A che velocità va la DeLorean?',a:'88 miglia orarie',w:['100 miglia','50 miglia','200 miglia'],pts:500,exp:'88 miglia orarie.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Ritorno al Futuro',w:['Ghostbusters','Gremlins','E.T.'],pts:100,exp:'Era Ritorno al Futuro.'},{q:'A che velocità va la DeLorean?',a:'88 miglia orarie',w:['100 miglia','50 miglia','200 miglia'],pts:500,exp:'88 miglia orarie.'},{q:'In che decennio è uscito Ritorno al Futuro?',a:'Anni 80',w:['Anni 70','Anni 90','Anni 2000'],pts:500,exp:'Ritorno al Futuro è degli Anni 80.'},{q:'Di che genere è soprattutto Ritorno al Futuro?',a:'Fantascienza / Commedia',w:['Animazione','Drammatico','Musical'],pts:500,exp:'Ritorno al Futuro è Fantascienza / Commedia.'}]},
  {id:'et', title:'E.T. l\'extraterrestre', trailerId:'qYAETtIIClk', start:0, dur:30, desc:'Bambino, alieno, bicicletta che vola.',
-  qs:[{q:'Che film hai appena visto?',a:'E.T. l\'extraterrestre',w:['Incontri ravvicinati','Alien','Cocoon'],pts:100,exp:'Era E.T.'},{q:'Cosa usa Elliott per attirare E.T.?',a:'Caramelle Reese\'s Pieces',w:['Cioccolato','Pizza','Popcorn'],pts:500,exp:'Le Reese\'s Pieces.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'E.T. l\'extraterrestre',w:['Incontri ravvicinati','Alien','Cocoon'],pts:100,exp:'Era E.T.'},{q:'Cosa usa Elliott per attirare E.T.?',a:'Caramelle Reese\'s Pieces',w:['Cioccolato','Pizza','Popcorn'],pts:500,exp:'Le Reese\'s Pieces.'},{q:'In che decennio è uscito E.T. l\?',a:'Anni 80',w:['Anni 70','Anni 90','Anni 2000'],pts:500,exp:'E.T. l\ è degli Anni 80.'},{q:'Di che genere è soprattutto E.T. l\?',a:'Fantascienza',w:['Animazione','Commedia','Drammatico'],pts:500,exp:'E.T. l\ è Fantascienza.'}]},
  {id:'alien', title:'Alien', trailerId:'jQ5lPt9edzQ', start:0, dur:30, desc:'Nave, alieno, uovo.',
-  qs:[{q:'Che film hai appena visto?',a:'Alien',w:['Predator','Terminator','Blade Runner'],pts:100,exp:'Era Alien.'},{q:'Come si chiama la nave?',a:'Nostromo',w:['Enterprise','Millennium Falcon','Titanic'],pts:500,exp:'La Nostromo.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Alien',w:['Predator','Terminator','Blade Runner'],pts:100,exp:'Era Alien.'},{q:'Come si chiama la nave?',a:'Nostromo',w:['Enterprise','Millennium Falcon','Titanic'],pts:500,exp:'La Nostromo.'},{q:'In che decennio è uscito Alien?',a:'Anni 70',w:['Anni 80','Anni 90','Anni 2000'],pts:500,exp:'Alien è degli Anni 70.'},{q:'Di che genere è soprattutto Alien?',a:'Fantascienza / Horror',w:['Animazione','Commedia','Drammatico'],pts:500,exp:'Alien è Fantascienza / Horror.'}]},
  {id:'ghostbusters', title:'Ghostbusters', trailerId:'m9EyM3LtyR0', start:0, dur:30, desc:'Fantasmi, protoni, New York.',
-  qs:[{q:'Che film hai appena visto?',a:'Ghostbusters',w:['Gremlins','Beetlejuice','Casper'],pts:100,exp:'Era Ghostbusters.'},{q:'Cosa succede se incroci i flussi?',a:'Esplosione totale',w:['Niente','Diventi fantasma','Si spegne tutto'],pts:500,exp:'Non incrociare i flussi.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Ghostbusters',w:['Gremlins','Beetlejuice','Casper'],pts:100,exp:'Era Ghostbusters.'},{q:'Cosa succede se incroci i flussi?',a:'Esplosione totale',w:['Niente','Diventi fantasma','Si spegne tutto'],pts:500,exp:'Non incrociare i flussi.'},{q:'In che decennio è uscito Ghostbusters?',a:'Anni 80',w:['Anni 70','Anni 90','Anni 2000'],pts:500,exp:'Ghostbusters è degli Anni 80.'},{q:'Di che genere è soprattutto Ghostbusters?',a:'Commedia',w:['Animazione','Fantascienza','Drammatico'],pts:500,exp:'Ghostbusters è Commedia.'}]},
  {id:'toystory', title:'Toy Story', trailerId:'v-PjgYDrg70', start:0, dur:30, desc:'Giocattoli vivi, Woody, Buzz.',
-  qs:[{q:'Che film hai appena visto?',a:'Toy Story',w:['Shrek','Nemo','Coco'],pts:100,exp:'Era Toy Story.'},{q:'Cosa c\'è scritto sotto lo stivale di Woody?',a:'Andy',w:['Buzz','Pixar','Woody'],pts:500,exp:'Sotto lo stivale c\'è Andy.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Toy Story',w:['Shrek','Nemo','Coco'],pts:100,exp:'Era Toy Story.'},{q:'Cosa c\'è scritto sotto lo stivale di Woody?',a:'Andy',w:['Buzz','Pixar','Woody'],pts:500,exp:'Sotto lo stivale c\'è Andy.'},{q:'In che decennio è uscito Toy Story?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Toy Story è degli Anni 90.'},{q:'Di che genere è soprattutto Toy Story?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Toy Story è Animazione.'}]},
  {id:'coco', title:'Coco', trailerId:'Ga6RYeB5WmA', start:0, dur:30, desc:'Messico, chitarra, Día de Muertos.',
-  qs:[{q:'Che film hai appena visto?',a:'Coco',w:['Encanto','Up','Ratatouille'],pts:100,exp:'Era Coco.'},{q:'Cosa deve fare Miguel per tornare a casa?',a:'Ricevere la benedizione',w:['Cantare','Ballare','Correre'],pts:500,exp:'La benedizione.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Coco',w:['Encanto','Up','Ratatouille'],pts:100,exp:'Era Coco.'},{q:'Cosa deve fare Miguel per tornare a casa?',a:'Ricevere la benedizione',w:['Cantare','Ballare','Correre'],pts:500,exp:'La benedizione.'},{q:'In che decennio è uscito Coco?',a:'Anni 2010',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Coco è degli Anni 2010.'},{q:'Di che genere è soprattutto Coco?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Coco è Animazione.'}]},
  {id:'up', title:'Up', trailerId:'pkqzFUhGPJg', start:0, dur:30, desc:'Casa che vola, palloncini, Carl.',
-  qs:[{q:'Che film hai appena visto?',a:'Up',w:['Coco','Wall-E','Inside Out'],pts:100,exp:'Era Up.'},{q:'Cosa fa volare la casa di Carl?',a:'Migliaia di palloncini',w:['Un motore','La magia','Il vento'],pts:500,exp:'I palloncini.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Up',w:['Coco','Wall-E','Inside Out'],pts:100,exp:'Era Up.'},{q:'Cosa fa volare la casa di Carl?',a:'Migliaia di palloncini',w:['Un motore','La magia','Il vento'],pts:500,exp:'I palloncini.'},{q:'In che decennio è uscito Up?',a:'Anni 2000',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Up è degli Anni 2000.'},{q:'Di che genere è soprattutto Up?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Up è Animazione.'}]},
  {id:'ratatouille', title:'Ratatouille', trailerId:'Ngs0hPkwQ30', start:0, dur:30, desc:'Topo cuoco, Parigi, cucina.',
-  qs:[{q:'Che film hai appena visto?',a:'Ratatouille',w:['Coco','Up','Wall-E'],pts:100,exp:'Era Ratatouille.'},{q:'Chi è il cuoco umano che aiuta Remy?',a:'Linguini',w:['Colette','Skinner','Gusteau'],pts:500,exp:'Linguini.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Ratatouille',w:['Coco','Up','Wall-E'],pts:100,exp:'Era Ratatouille.'},{q:'Chi è il cuoco umano che aiuta Remy?',a:'Linguini',w:['Colette','Skinner','Gusteau'],pts:500,exp:'Linguini.'},{q:'In che decennio è uscito Ratatouille?',a:'Anni 2000',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Ratatouille è degli Anni 2000.'},{q:'Di che genere è soprattutto Ratatouille?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Ratatouille è Animazione.'}]},
  {id:'walle', title:'WALL-E', trailerId:'8-_9n5Dtko8', start:0, dur:30, desc:'Robot, Terra deserta, pianta.',
-  qs:[{q:'Che film hai appena visto?',a:'WALL-E',w:['Up','Coco','Ratatouille'],pts:100,exp:'Era WALL-E.'},{q:'Cosa colleziona WALL-E?',a:'Oggetti umani',w:['Pietre','Fiori','Robot'],pts:500,exp:'Oggetti umani.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'WALL-E',w:['Up','Coco','Ratatouille'],pts:100,exp:'Era WALL-E.'},{q:'Cosa colleziona WALL-E?',a:'Oggetti umani',w:['Pietre','Fiori','Robot'],pts:500,exp:'Oggetti umani.'},{q:'In che decennio è uscito WALL-E?',a:'Anni 2000',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'WALL-E è degli Anni 2000.'},{q:'Di che genere è soprattutto WALL-E?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'WALL-E è Animazione.'}]},
  {id:'gladiatore', title:'Il Gladiatore', trailerId:'owK1KBctFW0', start:0, dur:30, desc:'Arena, spada, Roma.',
-  qs:[{q:'Che film hai appena visto?',a:'Il Gladiatore',w:['Braveheart','Troia','300'],pts:100,exp:'Era Il Gladiatore.'},{q:'Cosa dice Massimo prima di combattere?',a:'Forza e onore',w:['Vincere o morire','Per Roma','Per la gloria'],pts:500,exp:'Forza e onore.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Il Gladiatore',w:['Braveheart','Troia','300'],pts:100,exp:'Era Il Gladiatore.'},{q:'Cosa dice Massimo prima di combattere?',a:'Forza e onore',w:['Vincere o morire','Per Roma','Per la gloria'],pts:500,exp:'Forza e onore.'},{q:'In che decennio è uscito Il Gladiatore?',a:'Anni 2000',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Il Gladiatore è degli Anni 2000.'},{q:'Di che genere è soprattutto Il Gladiatore?',a:'Storico / Avventura',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Il Gladiatore è Storico / Avventura.'}]},
  {id:'braveheart', title:'Braveheart', trailerId:'1NJO0jxWp3c', start:0, dur:30, desc:'Scozia, faccia blu, libertà.',
-  qs:[{q:'Che film hai appena visto?',a:'Braveheart',w:['Il Gladiatore','Troia','Robin Hood'],pts:100,exp:'Era Braveheart.'},{q:'Di che colore si dipinge Wallace?',a:'Blu',w:['Rosso','Verde','Nero'],pts:500,exp:'Di blu.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Braveheart',w:['Il Gladiatore','Troia','Robin Hood'],pts:100,exp:'Era Braveheart.'},{q:'Di che colore si dipinge Wallace?',a:'Blu',w:['Rosso','Verde','Nero'],pts:500,exp:'Di blu.'},{q:'In che decennio è uscito Braveheart?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Braveheart è degli Anni 90.'},{q:'Di che genere è soprattutto Braveheart?',a:'Storico',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Braveheart è Storico.'}]},
  {id:'rocky', title:'Rocky', trailerId:'7RYpJAUMqVI', start:0, dur:30, desc:'Boxe, scale, uova crude.',
-  qs:[{q:'Che film hai appena visto?',a:'Rocky',w:['Raging Bull','Creed','Million Dollar Baby'],pts:100,exp:'Era Rocky.'},{q:'Cosa mangia Rocky a colazione?',a:'Uova crude',w:['Pancake','Bistecca','Cereali'],pts:500,exp:'Uova crude.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Rocky',w:['Raging Bull','Creed','Million Dollar Baby'],pts:100,exp:'Era Rocky.'},{q:'Cosa mangia Rocky a colazione?',a:'Uova crude',w:['Pancake','Bistecca','Cereali'],pts:500,exp:'Uova crude.'},{q:'In che decennio è uscito Rocky?',a:'Anni 70',w:['Anni 80','Anni 90','Anni 2000'],pts:500,exp:'Rocky è degli Anni 70.'},{q:'Di che genere è soprattutto Rocky?',a:'Drammatico / Sport',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Rocky è Drammatico / Sport.'}]},
  {id:'karate', title:'Karate Kid', trailerId:'2VqIwA8xFq4', start:0, dur:30, desc:'Karate, wax on wax off, Miyagi.',
-  qs:[{q:'Che film hai appena visto?',a:'Karate Kid',w:['Rocky','Cobra Kai','Kung Fu Panda'],pts:100,exp:'Era Karate Kid.'},{q:'Cosa deve fare Daniel prima di imparare?',a:'Lucidare macchine e dipingere',w:['Correre','Fare flessioni','Meditare'],pts:500,exp:'Wax on, wax off.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Karate Kid',w:['Rocky','Cobra Kai','Kung Fu Panda'],pts:100,exp:'Era Karate Kid.'},{q:'Cosa deve fare Daniel prima di imparare?',a:'Lucidare macchine e dipingere',w:['Correre','Fare flessioni','Meditare'],pts:500,exp:'Wax on, wax off.'},{q:'In che decennio è uscito Karate Kid?',a:'Anni 80',w:['Anni 70','Anni 90','Anni 2000'],pts:500,exp:'Karate Kid è degli Anni 80.'},{q:'Di che genere è soprattutto Karate Kid?',a:'Drammatico / Sport',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Karate Kid è Drammatico / Sport.'}]},
  {id:'mammamia', title:'Mamma Mia!', trailerId:'lP_nLQwuGak', start:0, dur:30, desc:'Grecia, ABBA, matrimonio.',
-  qs:[{q:'Che film hai appena visto?',a:'Mamma Mia!',w:['Grease','Dirty Dancing','La La Land'],pts:100,exp:'Era Mamma Mia!'},{q:'Dove si svolge il film?',a:'In Grecia',w:['In Italia','In Spagna','In Francia'],pts:500,exp:'In Grecia.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Mamma Mia!',w:['Grease','Dirty Dancing','La La Land'],pts:100,exp:'Era Mamma Mia!'},{q:'Dove si svolge il film?',a:'In Grecia',w:['In Italia','In Spagna','In Francia'],pts:500,exp:'In Grecia.'},{q:'In che decennio è uscito Mamma Mia!?',a:'Anni 2000',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Mamma Mia! è degli Anni 2000.'},{q:'Di che genere è soprattutto Mamma Mia!?',a:'Musical',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Mamma Mia! è Musical.'}]},
  {id:'grease', title:'Grease', trailerId:'f9b1-DzVqjA', start:0, dur:30, desc:'Scuola, ballo, anni \'50.',
-  qs:[{q:'Che film hai appena visto?',a:'Grease',w:['Dirty Dancing','Mamma Mia!','Hairspray'],pts:100,exp:'Era Grease.'},{q:'Come si chiama la scuola?',a:'Rydell High',w:['West High','Grease High','Summer High'],pts:500,exp:'Rydell High.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Grease',w:['Dirty Dancing','Mamma Mia!','Hairspray'],pts:100,exp:'Era Grease.'},{q:'Come si chiama la scuola?',a:'Rydell High',w:['West High','Grease High','Summer High'],pts:500,exp:'Rydell High.'},{q:'In che decennio è uscito Grease?',a:'Anni 70',w:['Anni 80','Anni 90','Anni 2000'],pts:500,exp:'Grease è degli Anni 70.'},{q:'Di che genere è soprattutto Grease?',a:'Musical',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Grease è Musical.'}]},
  {id:'dirty', title:'Dirty Dancing', trailerId:'WULx6p7Zq6s', start:0, dur:30, desc:'Ballo, sollevamento, Baby.',
-  qs:[{q:'Che film hai appena visto?',a:'Dirty Dancing',w:['Grease','Mamma Mia!','Footloose'],pts:100,exp:'Era Dirty Dancing.'},{q:'Cosa dice Baby quando balla?',a:'Nessuno mette Baby in un angolo',w:['Non so ballare','Aiutami','Basta'],pts:500,exp:'Nessuno mette Baby in un angolo.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Dirty Dancing',w:['Grease','Mamma Mia!','Footloose'],pts:100,exp:'Era Dirty Dancing.'},{q:'Cosa dice Baby quando balla?',a:'Nessuno mette Baby in un angolo',w:['Non so ballare','Aiutami','Basta'],pts:500,exp:'Nessuno mette Baby in un angolo.'},{q:'In che decennio è uscito Dirty Dancing?',a:'Anni 80',w:['Anni 70','Anni 90','Anni 2000'],pts:500,exp:'Dirty Dancing è degli Anni 80.'},{q:'Di che genere è soprattutto Dirty Dancing?',a:'Drammatico / Romantico',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Dirty Dancing è Drammatico / Romantico.'}]},
  {id:'pretty', title:'Pretty Woman', trailerId:'2EBAVoN8L_0', start:0, dur:30, desc:'Vestito rosso, Rodeo Drive, amore.',
-  qs:[{q:'Che film hai appena visto?',a:'Pretty Woman',w:['Notting Hill','Dirty Dancing','Grease'],pts:100,exp:'Era Pretty Woman.'},{q:'Cosa compra Edward per Vivian?',a:'Un vestito rosso',w:['Un anello','Una macchina','Una casa'],pts:500,exp:'Il vestito rosso.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Pretty Woman',w:['Notting Hill','Dirty Dancing','Grease'],pts:100,exp:'Era Pretty Woman.'},{q:'Cosa compra Edward per Vivian?',a:'Un vestito rosso',w:['Un anello','Una macchina','Una casa'],pts:500,exp:'Il vestito rosso.'},{q:'In che decennio è uscito Pretty Woman?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Pretty Woman è degli Anni 90.'},{q:'Di che genere è soprattutto Pretty Woman?',a:'Commedia Romantica',w:['Animazione','Fantascienza','Drammatico'],pts:500,exp:'Pretty Woman è Commedia Romantica.'}]},
  {id:'dune', title:'Dune', trailerId:'n9xhJrPXop4', start:0, dur:30, desc:'Deserto, spezia, vermi.',
-  qs:[{q:'Che film hai appena visto?',a:'Dune',w:['Star Wars','Interstellar','Avatar'],pts:100,exp:'Era Dune.'},{q:'Come si chiama il deserto di Arrakis?',a:'Dune',w:['Sabbia','Deserto','Arrakis'],pts:500,exp:'Arrakis è Dune.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Dune',w:['Star Wars','Interstellar','Avatar'],pts:100,exp:'Era Dune.'},{q:'Come si chiama il deserto di Arrakis?',a:'Dune',w:['Sabbia','Deserto','Arrakis'],pts:500,exp:'Arrakis è Dune.'},{q:'In che decennio è uscito Dune?',a:'Anni 2020',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Dune è degli Anni 2020.'},{q:'Di che genere è soprattutto Dune?',a:'Fantascienza',w:['Animazione','Commedia','Drammatico'],pts:500,exp:'Dune è Fantascienza.'}]},
  {id:'joker', title:'Joker', trailerId:'zAGVQLHvwOY', start:0, dur:30, desc:'Clown, risata, Gotham.',
-  qs:[{q:'Che film hai appena visto?',a:'Joker',w:['Batman','Il Cavaliere Oscuro','Suicide Squad'],pts:100,exp:'Era Joker.'},{q:'Cosa fa Arthur quando ride?',a:'Non riesce a smettere',w:['Piange','Canta','Balla'],pts:500,exp:'La risata è un sintomo.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Joker',w:['Batman','Il Cavaliere Oscuro','Suicide Squad'],pts:100,exp:'Era Joker.'},{q:'Cosa fa Arthur quando ride?',a:'Non riesce a smettere',w:['Piange','Canta','Balla'],pts:500,exp:'La risata è un sintomo.'},{q:'In che decennio è uscito Joker?',a:'Anni 2010',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Joker è degli Anni 2010.'},{q:'Di che genere è soprattutto Joker?',a:'Drammatico',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Joker è Drammatico.'}]},
  {id:'lalaland', title:'La La Land', trailerId:'0pdqf4P9MB8', start:0, dur:30, desc:'Jazz, Los Angeles, sogno.',
-  qs:[{q:'Che film hai appena visto?',a:'La La Land',w:['Mamma Mia!','Grease','Dirty Dancing'],pts:100,exp:'Era La La Land.'},{q:'Cosa suona Seb al pianoforte?',a:'Jazz',w:['Classica','Pop','Rock'],pts:500,exp:'Jazz.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'La La Land',w:['Mamma Mia!','Grease','Dirty Dancing'],pts:100,exp:'Era La La Land.'},{q:'Cosa suona Seb al pianoforte?',a:'Jazz',w:['Classica','Pop','Rock'],pts:500,exp:'Jazz.'},{q:'In che decennio è uscito La La Land?',a:'Anni 2010',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'La La Land è degli Anni 2010.'},{q:'Di che genere è soprattutto La La Land?',a:'Musical',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'La La Land è Musical.'}]},
  {id:'bohemian', title:'Bohemian Rhapsody', trailerId:'mP0VHJYFOAU', start:0, dur:30, desc:'Queen, Freddie, Wembley.',
-  qs:[{q:'Che film hai appena visto?',a:'Bohemian Rhapsody',w:['Rocketman','Elvis','A Star Is Born'],pts:100,exp:'Era Bohemian Rhapsody.'},{q:'Chi è il cantante dei Queen?',a:'Freddie Mercury',w:['Elton John','David Bowie','Mick Jagger'],pts:500,exp:'Freddie Mercury.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Bohemian Rhapsody',w:['Rocketman','Elvis','A Star Is Born'],pts:100,exp:'Era Bohemian Rhapsody.'},{q:'Chi è il cantante dei Queen?',a:'Freddie Mercury',w:['Elton John','David Bowie','Mick Jagger'],pts:500,exp:'Freddie Mercury.'},{q:'In che decennio è uscito Bohemian Rhapsody?',a:'Anni 2010',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Bohemian Rhapsody è degli Anni 2010.'},{q:'Di che genere è soprattutto Bohemian Rhapsody?',a:'Musical / Biografico',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Bohemian Rhapsody è Musical / Biografico.'}]},
  {id:'frozen', title:'Frozen - Il regno di ghiaccio', trailerId:'TbQm5doF_Uc', start:0, dur:30, desc:'Ghiaccio, Elsa, Olaf.',
-  qs:[{q:'Che film hai appena visto?',a:'Frozen',w:['Moana','Encanto','Rapunzel'],pts:100,exp:'Era Frozen.'},{q:'Chi ha il potere del ghiaccio?',a:'Elsa',w:['Anna','Olaf','Kristoff'],pts:500,exp:'Elsa.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Frozen',w:['Moana','Encanto','Rapunzel'],pts:100,exp:'Era Frozen.'},{q:'Chi ha il potere del ghiaccio?',a:'Elsa',w:['Anna','Olaf','Kristoff'],pts:500,exp:'Elsa.'},{q:'In che decennio è uscito Frozen - Il regno di ghiaccio?',a:'Anni 2010',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Frozen - Il regno di ghiaccio è degli Anni 2010.'},{q:'Di che genere è soprattutto Frozen - Il regno di ghiaccio?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Frozen - Il regno di ghiaccio è Animazione.'}]},
  {id:'moana', title:'Oceania', trailerId:'LKFuXETZUsI', start:0, dur:30, desc:'Oceano, barca, Maui.',
-  qs:[{q:'Che film hai appena visto?',a:'Oceania',w:['Moana','Frozen','Encanto'],pts:100,exp:'Era Oceania / Moana.'},{q:'Chi accompagna Vaiana?',a:'Maui',w:['Pua','HeiHei','Tala'],pts:500,exp:'Maui.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Oceania',w:['Moana','Frozen','Encanto'],pts:100,exp:'Era Oceania / Moana.'},{q:'Chi accompagna Vaiana?',a:'Maui',w:['Pua','HeiHei','Tala'],pts:500,exp:'Maui.'},{q:'In che decennio è uscito Oceania?',a:'Anni 2010',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Oceania è degli Anni 2010.'},{q:'Di che genere è soprattutto Oceania?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Oceania è Animazione.'}]},
  {id:'insideout', title:'Inside Out', trailerId:'seMwpP0yeu4', start:0, dur:30, desc:'Emozioni, Gioia, Tristezza.',
-  qs:[{q:'Che film hai appena visto?',a:'Inside Out',w:['Up','Coco','Soul'],pts:100,exp:'Era Inside Out.'},{q:'Chi è l\'emozione principale?',a:'Gioia',w:['Tristezza','Rabbia','Paura'],pts:500,exp:'Gioia.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Inside Out',w:['Up','Coco','Soul'],pts:100,exp:'Era Inside Out.'},{q:'Chi è l\'emozione principale?',a:'Gioia',w:['Tristezza','Rabbia','Paura'],pts:500,exp:'Gioia.'},{q:'In che decennio è uscito Inside Out?',a:'Anni 2010',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Inside Out è degli Anni 2010.'},{q:'Di che genere è soprattutto Inside Out?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Inside Out è Animazione.'}]},
  {id:'spiderman', title:'Spider-Man: No Way Home', trailerId:'JfVOs4VSpmA', start:0, dur:30, desc:'Ragnatela, multiverso, tre Spider-Man.',
-  qs:[{q:'Che film hai appena visto?',a:'Spider-Man: No Way Home',w:['Avengers','Batman','Superman'],pts:100,exp:'Era Spider-Man.'},{q:'Quanti Spider-Man ci sono nel film?',a:'Tre',w:['Uno','Due','Quattro'],pts:500,exp:'Tre Spider-Man.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Spider-Man: No Way Home',w:['Avengers','Batman','Superman'],pts:100,exp:'Era Spider-Man.'},{q:'Quanti Spider-Man ci sono nel film?',a:'Tre',w:['Uno','Due','Quattro'],pts:500,exp:'Tre Spider-Man.'},{q:'In che decennio è uscito Spider-Man: No Way Home?',a:'Anni 2020',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Spider-Man: No Way Home è degli Anni 2020.'},{q:'Di che genere è soprattutto Spider-Man: No Way Home?',a:'Supereroi',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Spider-Man: No Way Home è Supereroi.'}]},
  {id:'avengers', title:'Avengers: Endgame', trailerId:'TcMBFSGVi1c', start:0, dur:30, desc:'Supereroi, guanto, schiocco.',
-  qs:[{q:'Che film hai appena visto?',a:'Avengers: Endgame',w:['Avengers: Infinity War','Justice League','X-Men'],pts:100,exp:'Era Avengers: Endgame.'},{q:'Chi ha il Guanto dell\'Infinito?',a:'Thanos',w:['Iron Man','Thor','Hulk'],pts:500,exp:'Thanos.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Avengers: Endgame',w:['Avengers: Infinity War','Justice League','X-Men'],pts:100,exp:'Era Avengers: Endgame.'},{q:'Chi ha il Guanto dell\'Infinito?',a:'Thanos',w:['Iron Man','Thor','Hulk'],pts:500,exp:'Thanos.'},{q:'In che decennio è uscito Avengers: Endgame?',a:'Anni 2010',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Avengers: Endgame è degli Anni 2010.'},{q:'Di che genere è soprattutto Avengers: Endgame?',a:'Supereroi',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Avengers: Endgame è Supereroi.'}]},
  {id:'blackpanther', title:'Black Panther', trailerId:'xjDjIWPwcPU', start:0, dur:30, desc:'Wakanda, pantera, vibranio.',
-  qs:[{q:'Che film hai appena visto?',a:'Black Panther',w:['Avengers','Thor','Iron Man'],pts:100,exp:'Era Black Panther.'},{q:'Dove si trova Wakanda?',a:'In Africa',w:['In Asia','In America','Nello spazio'],pts:500,exp:'In Africa.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Black Panther',w:['Avengers','Thor','Iron Man'],pts:100,exp:'Era Black Panther.'},{q:'Dove si trova Wakanda?',a:'In Africa',w:['In Asia','In America','Nello spazio'],pts:500,exp:'In Africa.'},{q:'In che decennio è uscito Black Panther?',a:'Anni 2010',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Black Panther è degli Anni 2010.'},{q:'Di che genere è soprattutto Black Panther?',a:'Supereroi',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Black Panther è Supereroi.'}]},
  {id:'spirited', title:'La Città Incantata', trailerId:'fDUFP7XvZhU', start:0, dur:30, desc:'Spiriti, bagno termale, Chihiro.',
-  qs:[{q:'Che film hai appena visto?',a:'La Città Incantata',w:['Il mio vicino Totoro','Ponyo','Kiki'],pts:100,exp:'Era La Città Incantata.'},{q:'Come si chiama la protagonista?',a:'Chihiro',w:['Sophie','Kiki','Satsuki'],pts:500,exp:'Chihiro.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'La Città Incantata',w:['Il mio vicino Totoro','Ponyo','Kiki'],pts:100,exp:'Era La Città Incantata.'},{q:'Come si chiama la protagonista?',a:'Chihiro',w:['Sophie','Kiki','Satsuki'],pts:500,exp:'Chihiro.'},{q:'In che decennio è uscito La Città Incantata?',a:'Anni 2000',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'La Città Incantata è degli Anni 2000.'},{q:'Di che genere è soprattutto La Città Incantata?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'La Città Incantata è Animazione.'}]},
  {id:'nemo', title:'Alla ricerca di Nemo', trailerId:'wZdpNglLbt8', start:0, dur:30, desc:'Pesce pagliaccio, oceano, Dory.',
-  qs:[{q:'Che film hai appena visto?',a:'Alla ricerca di Nemo',w:['Up','Coco','Ratatouille'],pts:100,exp:'Era Nemo.'},{q:'Chi aiuta Marlin a cercare Nemo?',a:'Dory',w:['Squirt','Crush','Bruce'],pts:500,exp:'Dory.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Alla ricerca di Nemo',w:['Up','Coco','Ratatouille'],pts:100,exp:'Era Nemo.'},{q:'Chi aiuta Marlin a cercare Nemo?',a:'Dory',w:['Squirt','Crush','Bruce'],pts:500,exp:'Dory.'},{q:'In che decennio è uscito Alla ricerca di Nemo?',a:'Anni 2000',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Alla ricerca di Nemo è degli Anni 2000.'},{q:'Di che genere è soprattutto Alla ricerca di Nemo?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Alla ricerca di Nemo è Animazione.'}]},
  {id:'soul', title:'Soul', trailerId:'xOsVwU1vJpM', start:0, dur:30, desc:'Jazz, anima, New York.',
-  qs:[{q:'Che film hai appena visto?',a:'Soul',w:['Coco','Inside Out','Up'],pts:100,exp:'Era Soul.'},{q:'Cosa suona Joe?',a:'Pianoforte jazz',w:['Chitarra','Batteria','Sassofono'],pts:500,exp:'Pianoforte jazz.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Soul',w:['Coco','Inside Out','Up'],pts:100,exp:'Era Soul.'},{q:'Cosa suona Joe?',a:'Pianoforte jazz',w:['Chitarra','Batteria','Sassofono'],pts:500,exp:'Pianoforte jazz.'},{q:'In che decennio è uscito Soul?',a:'Anni 2020',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Soul è degli Anni 2020.'},{q:'Di che genere è soprattutto Soul?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Soul è Animazione.'}]},
  {id:'encanto', title:'Encanto', trailerId:'CaimF1h8pME', start:0, dur:30, desc:'Famiglia, magia, Colombia.',
-  qs:[{q:'Che film hai appena visto?',a:'Encanto',w:['Coco','Moana','Frozen'],pts:100,exp:'Era Encanto.'},{q:'Chi non ha un dono magico?',a:'Mirabel',w:['Isabela','Luisa','Bruno'],pts:500,exp:'Mirabel.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Encanto',w:['Coco','Moana','Frozen'],pts:100,exp:'Era Encanto.'},{q:'Chi non ha un dono magico?',a:'Mirabel',w:['Isabela','Luisa','Bruno'],pts:500,exp:'Mirabel.'},{q:'In che decennio è uscito Encanto?',a:'Anni 2020',w:['Anni 70','Anni 80','Anni 90'],pts:500,exp:'Encanto è degli Anni 2020.'},{q:'Di che genere è soprattutto Encanto?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Encanto è Animazione.'}]},
  {id:'lionking2', title:'Il Re Leone 2 - Il regno di Simba', trailerId:'o7ZpPp2X7Ww', start:0, dur:30, desc:'Simba re, Kiara, Kovu.',
-  qs:[{q:'Che film hai appena visto?',a:'Il Re Leone 2',w:['Il Re Leone','Il Re Leone 3','Tarzan'],pts:100,exp:'Era Il Re Leone 2.'},{q:'Come si chiama la figlia di Simba?',a:'Kiara',w:['Nala','Vitani','Zira'],pts:500,exp:'Kiara.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Il Re Leone 2',w:['Il Re Leone','Il Re Leone 3','Tarzan'],pts:100,exp:'Era Il Re Leone 2.'},{q:'Come si chiama la figlia di Simba?',a:'Kiara',w:['Nala','Vitani','Zira'],pts:500,exp:'Kiara.'},{q:'In che decennio è uscito Il Re Leone 2 - Il regno di Simba?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Il Re Leone 2 - Il regno di Simba è degli Anni 90.'},{q:'Di che genere è soprattutto Il Re Leone 2 - Il regno di Simba?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Il Re Leone 2 - Il regno di Simba è Animazione.'}]},
  {id:'tarzan', title:'Tarzan', trailerId:'Tpyg4DgIyQg', start:0, dur:30, desc:'Giungla, scimmie, Jane.',
-  qs:[{q:'Che film hai appena visto?',a:'Tarzan',w:['Il Libro della Giungla','Il Re Leone','Mowgli'],pts:100,exp:'Era Tarzan.'},{q:'Chi cresce Tarzan?',a:'I gorilla',w:['Le scimmie','Gli elefanti','I leoni'],pts:500,exp:'I gorilla.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Tarzan',w:['Il Libro della Giungla','Il Re Leone','Mowgli'],pts:100,exp:'Era Tarzan.'},{q:'Chi cresce Tarzan?',a:'I gorilla',w:['Le scimmie','Gli elefanti','I leoni'],pts:500,exp:'I gorilla.'},{q:'In che decennio è uscito Tarzan?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Tarzan è degli Anni 90.'},{q:'Di che genere è soprattutto Tarzan?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Tarzan è Animazione.'}]},
  {id:'mulan', title:'Mulan', trailerId:'KK8FHdoggBk', start:0, dur:30, desc:'Cina, guerriera, drago Mushu.',
-  qs:[{q:'Che film hai appena visto?',a:'Mulan',w:['Pocahontas','Moana','Raya'],pts:100,exp:'Era Mulan.'},{q:'Chi accompagna Mulan?',a:'Mushu',w:['Cri-Kee','Khan','Shang'],pts:500,exp:'Mushu.'}]},
+  qs:[{q:'Che film hai appena visto?',a:'Mulan',w:['Pocahontas','Moana','Raya'],pts:100,exp:'Era Mulan.'},{q:'Chi accompagna Mulan?',a:'Mushu',w:['Cri-Kee','Khan','Shang'],pts:500,exp:'Mushu.'},{q:'In che decennio è uscito Mulan?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Mulan è degli Anni 90.'},{q:'Di che genere è soprattutto Mulan?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Mulan è Animazione.'}]},
  {id:'aladdin', title:'Aladdin', trailerId:'foyufD52qz8', start:0, dur:30, desc:'Genio, lampada, Agrabah.',
-  qs:[{q:'Che film hai appena visto?',a:'Aladdin',w:['Mulan','Il Re Leone','La Bella e la Bestia'],pts:100,exp:'Era Aladdin.'},{q:'Cosa esce dalla lampada?',a:'Il Genio',w:['Un drago','Un fantasma','Un mago'],pts:500,exp:'Il Genio.'}]}
+  qs:[{q:'Che film hai appena visto?',a:'Aladdin',w:['Mulan','Il Re Leone','La Bella e la Bestia'],pts:100,exp:'Era Aladdin.'},{q:'Cosa esce dalla lampada?',a:'Il Genio',w:['Un drago','Un fantasma','Un mago'],pts:500,exp:'Il Genio.'},{q:'In che decennio è uscito Aladdin?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Aladdin è degli Anni 90.'},{q:'Di che genere è soprattutto Aladdin?',a:'Animazione',w:['Fantascienza','Commedia','Drammatico'],pts:500,exp:'Aladdin è Animazione.'}]}
 ];
 let clipRoundActive=false, clipRoundIdx=0, clipRoundScore=0, clipCurrent=null, clipTimerInt=null;
 function showClipPicker(){ /* Clip Round separato rimosso: le clip ora sono dentro la partita */ return; }
@@ -1044,7 +1044,7 @@ function answerClipQuestion(i, chosen){
   </div>`;
 }
 
-// AUDIO ROUND v7.2 - 100 domande: 70 colonne sonore (preview iTunes 30s, legale) + 30 dialoghi (voce TTS, legale)
+// AUDIO ROUND v7.3 - 100 domande: 70 colonne sonore (preview iTunes 30s, legale) + 30 dialoghi (voce TTS, legale)
 const AUDIO_ROUND=[
  // 70 COLONNE SONORE - audioTerm = ricerca su iTunes per preview
  {type:'soundtrack', search:'John Williams Star Wars Main Theme', q:'Di che film è questa colonna sonora?', a:'Star Wars', w:['Jurassic Park','Indiana Jones','Harry Potter'], film:'Star Wars', exp:'Star Wars Main Theme di John Williams.'},
@@ -1569,7 +1569,7 @@ const TECH_CINEMA=[
 {q:'Cosa fa il direttore della fotografia?',a:'Decide luci, inquadrature e look del film',w:['Sceglie i costumi','Scrive la sceneggiatura','Fa il montaggio'],film:'Blade Runner 2049',exp:'Il DoP decide luci e inquadrature, è il look del film.'}
 ];
 
-// --- LOBBY + AVATAR PIXEL ART 8-BIT v7.2 - 18 personaggi, più grandi (64px) e riconoscibili ---
+// --- LOBBY + AVATAR PIXEL ART 8-BIT v7.3 - 18 personaggi, più grandi (64px) e riconoscibili ---
 const AVATARS=[
  {name:'Il Padrino', colors:{K:'#111111',W:'#FFFFFF',R:'#C0392B',N:'#5C3A1A',T:'#FFD8B0',S:'#888888'}, map:['.....KKKKKK.....','....KKKKKKKK....','...KKKKKKKKKK...','....KKKKKKKK....','.....KKKKKK.....','....TTTTTTTT....','...TTKTTKTTTT...','...TTTTTTTTTT...','....TTTTTTTT....','....TWWWWTTT....','...KKWWWWKKK....','..KKKWWWWKKKK...','..KKKWWWWKKKK...','..KKKKKKKKKKK...','..KKKRRRKKKK....','................']},
  {name:'Il Jedi', colors:{K:'#111111',W:'#FFFFFF',N:'#6B4226',B:'#00BFFF',T:'#FFD8B0',S:'#888888'}, map:['.....NNNNNN.....','....NNNNNNNN....','...NNNNNNNNNN...','...NNTTTTTTNN...','...NTTKTTKTTN...','...NTTTTTTTTN...','....NTTTTTTN....','....NNNNNNNN....','....NNNNNNNN....','....NBBNNNNN....','....NBBNNNNN....','...NNNNNNNNNN...','..NNNNNNNNNNNN..','..NNNNNNNNNNNN..','................','................']},
@@ -1632,7 +1632,7 @@ async function inizia(){
   qi=0; mostraDomanda(); show('s-gioco');
 }
 
-// FALLBACK OFFLINE v7.2 - Se TMDB non risponde, il gioco NON si blocca: usa 30 film famosi già pronti
+// FALLBACK OFFLINE v7.3 - Se TMDB non risponde, il gioco NON si blocca: usa 30 film famosi già pronti
 const OFFLINE_MOVIES=[
  {id:9001,title:'Il Padrino',year:'1972',vote:9.2,poster:'',overview:'Un boss mafioso cede il potere al figlio.',genres:['Crime','Dramma'],director:'Francis Ford Coppola',cast:['Marlon Brando','Al Pacino']},
  {id:9002,title:'Pulp Fiction',year:'1994',vote:8.9,poster:'',overview:'Storie intrecciate di killer, boxe e rapine.',genres:['Crime','Dramma'],director:'Quentin Tarantino',cast:['John Travolta','Samuel L. Jackson']},
@@ -1673,7 +1673,7 @@ function useOfflineMovies(){
 
 async function generaDomande(){
   const genEl=document.getElementById('genStatus'); if(genEl) genEl.innerHTML='<span class="gen-loading"><span class="green-dot"></span> Genero domande...</span>';
-  // v7.2 FIX REGRESSIONE 7.4: se la home ha già film buoni, NON ricaricare da zero.
+  // v7.3 FIX REGRESSIONE 7.4: se la home ha già film buoni, NON ricaricare da zero.
   // La home ha già chiamato TMDB e ha i film - riusali. Ricarica SOLO se mancano film.
   try{
     const caricaJob=(async()=>{
@@ -1769,7 +1769,7 @@ async function generaDomande(){
   // GENERA CON GARANZIA: continua finché non hai numQ domande, non fermarti a 1-2
   // Funzione che prova a creare una domanda per un film + categoria, ritorna null se non si può
 
-  // HELPER v7.2: trova locandina del film VERO della domanda. Se non la trova, restituisce '' (icona), MAI una locandina a caso.
+  // HELPER v7.3: trova locandina del film VERO della domanda. Se non la trova, restituisce '' (icona), MAI una locandina a caso.
   function findPosterForFilm(filmName){
     if(!filmName) return '';
     const norm = s=> (s||'').toLowerCase().replace(/[^a-z0-9àèéìòù ]/g,' ').replace(/\s+/g,' ').trim();
@@ -1923,7 +1923,7 @@ async function generaDomande(){
     const dq=tryMakeQ(m,cat,altri,movies);
     if(dq){ domande.push(dq); usedTitles.add(m.title); }
   }
-  // FIX POSTER COERENZA v7.2 - la locandina DEVE essere del film della domanda, mai di un altro film.
+  // FIX POSTER COERENZA v7.3 - la locandina DEVE essere del film della domanda, mai di un altro film.
   // Se la domanda cita un film tra virgolette, usa SOLO la sua locandina. Se non la trovi, nascondi la locandina (icona), mai mostrare una a caso.
   domande.forEach(dq=>{
     try{
@@ -2008,48 +2008,47 @@ async function generaDomande(){
     }
     domande=ordered;
   }
-  // 🎬 CLIP DENTRO LA PARTITA (niente Clip Round separato): 10->1 clip, 15->2, 20->3, 25->4
-  // Ogni clip conta come 1 domanda del totale. Posizioni: 5, 11, 17, 23 (0-index: 4,10,16,22) - così non sono mai all'inizio né alla fine.
+  // 🎬 CLIP DENTRO LA PARTITA - BLOCCO da 4 domande: 10->1 blocco, 15->1 blocco, 20->2 blocchi, 25->2 blocchi
+  // Ogni blocco = 1 video 30s + 4 domande in fila. Il blocco conta dentro il totale, non aggiunge domande.
   try{
-    const numClip = numQ<=10 ? 1 : numQ<=15 ? 2 : numQ<=20 ? 3 : 4;
-    const clipPositions = [4,10,16,22].slice(0, numClip);
-    // Scegli clip mai usate di recente (localStorage), altrimenti pesca a caso
+    const numBlocks = numQ<=10 ? 1 : numQ<=15 ? 1 : numQ<=20 ? 2 : 2;
+    // Posizioni di inizio blocco (0-index): 10-> [4], 15->[5], 20->[4,12], 25->[4,14]
+    const blockStarts = numQ<=10 ? [4] : numQ<=15 ? [5] : numQ<=20 ? [4,12] : [4,14];
     let usedClips=[]; try{ const s=localStorage.getItem('mone_used_clips'); if(s) usedClips=JSON.parse(s); }catch(e){}
     let availClips = (typeof CLIP_ROUNDS!=='undefined'?CLIP_ROUNDS:[]).filter(c=>!usedClips.includes(c.id));
-    if(availClips.length < numClip){ usedClips=[]; availClips=[...(typeof CLIP_ROUNDS!=='undefined'?CLIP_ROUNDS:[])]; }
+    if(availClips.length < numBlocks){ usedClips=[]; availClips=[...(typeof CLIP_ROUNDS!=='undefined'?CLIP_ROUNDS:[])]; }
     const pickedClips=[];
-    for(let i=0;i<numClip;i++){
-      if(!availClips.length) break;
-      const ci=Math.floor(Math.random()*availClips.length);
-      pickedClips.push(availClips.splice(ci,1)[0]);
-    }
-    // Salva clip usate
+    for(let i=0;i<numBlocks;i++){ if(!availClips.length) break; const ci=Math.floor(Math.random()*availClips.length); pickedClips.push(availClips.splice(ci,1)[0]); }
     try{ const merged=[...new Set([...usedClips, ...pickedClips.map(c=>c.id)])]; localStorage.setItem('mone_used_clips', JSON.stringify(merged.slice(-40))); }catch(e){}
-    // Crea domande clip: 1 clip = 1 domanda (video 30s + 1 domanda su quello che hai visto)
-    const clipQs=[];
+    // Crea blocchi: ogni blocco = 4 domande, la prima ha il video, le altre 3 sono "follow" senza video
+    const allBlockQs=[];
     for(const c of pickedClips){
-      const qq=c.qs[Math.floor(Math.random()*c.qs.length)];
-      const opts=[qq.a, ...qq.w];
-      // Mescola opts e trova correct
-      for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-      const dq={cat:'🎬 Clip 30s', q:qq.q, img:'', opts, correct:opts.indexOf(qq.a), exp:qq.exp, type:'clip30', isClip30:true, yt:c.trailerId, start:c.start||0, end:(c.start||0)+(c.dur||30), clipTitle:c.title, clipDesc:c.desc, pts:qq.pts||250, noImg:true};
-      clipQs.push(dq);
+      // Prendi le 4 domande della clip (o quante ce ne sono), mescola l'ordine? No: tieni ordine 1-4 così è progressivo, ma mescola le opzioni
+      const qsList=[...c.qs].slice(0,4);
+      qsList.forEach((qq, qi)=>{
+        const opts=[qq.a, ...qq.w];
+        for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
+        const dq={cat:'🎬 Clip 30s', q:qq.q, img:'', opts, correct:opts.indexOf(qq.a), exp:qq.exp, type:'clip30', isClip30:true, isClipStart: qi===0, isClipFollow: qi>0, clipBlockId:c.id, clipBlockPos:qi, clipBlockTotal:qsList.length, yt:c.trailerId, start:c.start||0, end:(c.start||0)+(c.dur||30), clipTitle:c.title, clipDesc:c.desc, pts:qq.pts||250, noImg:true};
+        allBlockQs.push(dq);
+      });
     }
-    // Inserisci alle posizioni (dalla fine verso l'inizio così gli indici non si spostano)
-    for(let i=clipQs.length-1;i>=0;i--){
-      const pos=Math.min(clipPositions[i], domande.length-1);
-      domande.splice(pos, 0, clipQs[i]);
+    // Inserisci blocchi dalla fine verso l'inizio così gli indici non si spostano
+    // Ogni blocco è 4 domande consecutive
+    for(let b=pickedClips.length-1;b>=0;b--){
+      const blockQs = allBlockQs.slice(b*4, b*4+4);
+      const pos=Math.min(blockStarts[b], domande.length-1);
+      // Inserisci le 4 in ordine
+      for(let i=blockQs.length-1;i>=0;i--){ domande.splice(pos, 0, blockQs[i]); }
     }
-    // Se abbiamo superato numQ (perché abbiamo inserito), togli domande normali in eccesso dalla fine (mai togliere clip)
+    // Togli domande normali in eccesso dalla fine (mai togliere clip)
     while(domande.length>numQ){
-      // Rimuovi l'ultima domanda non-clip
       let rm=-1; for(let k=domande.length-1;k>=0;k--){ if(!domande[k].isClip30){ rm=k; break; } }
       if(rm===-1) break;
       domande.splice(rm,1);
     }
   }catch(e){ console.log('Errore inserimento clip', e); }
 
-  // FIX v7.2: dopo Genera, MOSTRA la lobby (era display:none) così vedi Aggiungi + INIZIA
+  // FIX v7.3: dopo Genera, MOSTRA la lobby (era display:none) così vedi Aggiungi + INIZIA
   try{
     const lb=document.getElementById('lobbyBox'); if(lb) lb.style.display='block';
     if(genEl) genEl.innerHTML='✅ <b>'+domande.length+' domande pronte!</b> Ora aggiungi i giocatori qui sotto e premi <b>▶️ INIZIA PARTITA</b>';
@@ -2141,65 +2140,103 @@ function mostraDomanda(){
     }
   }catch(e){}
   if(d.isClip30 || d.type==='clip30'){
-    // 🎬 CLIP DENTRO LA PARTITA - 30s, risposte nascoste finché non finisce
+    // 🎬 CLIP A TUTTO SCHERMO - 30s, risposte nascoste finché non finisce
+    // Se è una domanda FOLLOW (2-4 del blocco), non mostrare di nuovo il video, solo la domanda
+    if(d.isClipFollow){
+      // Mostra solo la domanda, senza video
+      qImg.style.display='none';
+      const _mmF=document.getElementById('mascotDiv'); if(_mmF) _mmF.style.display='none';
+      wrap.className=''; wrap.style.height='auto'; wrap.style.width='auto';
+      const ansElF=document.getElementById('answers'); ansElF.innerHTML='';
+      const oldBoxF=document.getElementById('clipBox'); if(oldBoxF) oldBoxF.remove();
+      const bwF=document.getElementById('clipBarWrap'); if(bwF) bwF.remove();
+      const skF=document.getElementById('clipSkipBtn'); if(skF) skF.remove();
+      document.getElementById('qText').textContent='🎬 Clip — Domanda '+( (d.clipBlockPos||0)+1 )+'/'+(d.clipBlockTotal||4)+' — '+d.q;
+      const hintCF=document.getElementById('qHint'); if(hintCF) hintCF.textContent='Stessa clip di prima — ricordi cosa hai visto? • '+d.clipTitle;
+      d.opts.forEach((o,i)=>{
+        const div=document.createElement('div'); div.className='ans'; div.textContent=o;
+        div.onclick=()=>{ if(window._answered) return; rispondi(i); };
+        ansElF.appendChild(div);
+      });
+      return;
+    }
+    // Prima domanda del blocco: VIDEO A TUTTO SCHERMO
     qImg.style.display='none';
     const _mm=document.getElementById('mascotDiv'); if(_mm) _mm.style.display='none';
     wrap.className=''; wrap.style.height='auto'; wrap.style.width='auto';
     const ansEl=document.getElementById('answers'); ansEl.innerHTML='';
     const oldBox=document.getElementById('clipBox'); if(oldBox) oldBox.remove();
-    // Nascondi hint lungo, mostra solo clip
     const hintC0=document.getElementById('qHint'); if(hintC0) hintC0.textContent='';
-    document.getElementById('qText').textContent='🎬 CLIP 30s — Guarda bene, poi rispondi!';
-    // Box video
+    document.getElementById('qText').textContent='🎬 CLIP 30s — Guarda bene, poi 4 domande!';
     const clipBox=document.createElement('div');
     clipBox.id='clipBox';
-    clipBox.style.cssText='width:100%;max-width:420px;margin:8px auto;position:relative;border-radius:14px;overflow:hidden;border:3px solid #FFD93D;background:#000;aspect-ratio:16/9';
-    clipBox.innerHTML='<div id="clipCover" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111;z-index:2;cursor:pointer"><div style="font-size:48px">🎬</div><div style="font-weight:900;margin-top:8px">▶️ Guarda la clip (30s)</div><div style="font-size:12px;opacity:.7;margin-top:4px">Tocca per far partire il video — '+ (d.clipTitle||'') +'</div></div><div style="position:absolute;top:0;left:0;right:0;height:42px;background:#000;z-index:3"></div><div style="position:absolute;bottom:0;left:0;right:0;height:36px;background:#000;z-index:3"></div><div id="clipFrameWrap" style="position:absolute;inset:0"></div>';
+    clipBox.style.cssText='width:100%;max-width:720px;margin:8px auto;position:relative;border-radius:14px;overflow:hidden;border:3px solid #FFD93D;background:#000;aspect-ratio:16/9';
+    clipBox.innerHTML='<div id="clipCover" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111;z-index:2;cursor:pointer;text-align:center;padding:20px"><div style="font-size:64px">🎬</div><div style="font-weight:900;margin-top:10px;font-size:22px;color:#fff">▶️ Guarda la clip (30s)</div><div style="font-size:14px;opacity:.8;margin-top:6px;color:#fff">'+ (d.clipTitle||'') +' — tocca per farla partire a TUTTO SCHERMO</div><div style="font-size:12px;opacity:.6;margin-top:4px;color:#aaa">Dopo la clip, 4 domande su quello che hai visto</div></div><div id="clipFrameWrap" style="position:absolute;inset:0"></div><button id="clipExitBtn" style="display:none;position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,.7);color:#fff;border:1px solid #555;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:900">✕ Esci</button>';
     const qCard=document.getElementById('qCard');
     ansEl.parentNode.insertBefore(clipBox, ansEl);
-    // Barra countdown sotto video
     const barWrap=document.createElement('div');
     barWrap.id='clipBarWrap';
-    barWrap.style.cssText='max-width:420px;margin:10px auto 0 auto;display:flex;align-items:center;gap:10px';
+    barWrap.style.cssText='max-width:720px;margin:10px auto 0 auto;display:flex;align-items:center;gap:10px';
     barWrap.innerHTML='<div style="flex:1;height:10px;background:#222;border-radius:999px;overflow:hidden"><div id="clipBar" style="height:100%;width:100%;background:linear-gradient(90deg,#FFD93D,#FF2E9A);transition:width 1s linear"></div></div><b id="clipCount" style="color:#FFD93D;font-size:18px;min-width:36px">30</b>';
     clipBox.parentNode.insertBefore(barWrap, ansEl);
+    // Bottone "Video non disponibile?" - piano B se YouTube blocca il video
+    const fallbackBtn=document.createElement('button');
+    fallbackBtn.id='clipFallbackBtn';
+    fallbackBtn.textContent='Video non disponibile? Tocca qui per continuare con la locandina →';
+    fallbackBtn.style.cssText='display:none;margin:10px auto;padding:10px 16px;background:transparent;color:#aaa;border:1px solid #444;border-radius:999px;cursor:pointer;font-size:13px';
+    barWrap.parentNode.insertBefore(fallbackBtn, barWrap.nextSibling);
     const cover=document.getElementById('clipCover');
     let clipTimer=null, clipLeft=30;
+    const exitFullscreen=()=>{ try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} const cb=document.getElementById('clipBox'); if(cb) cb.classList.remove('clip-fake-fullscreen'); };
     const showAnswers=()=>{
       if(clipTimer){ clearInterval(clipTimer); clipTimer=null; }
+      exitFullscreen();
       const cb=document.getElementById('clipBox'); if(cb) cb.style.display='none';
       const bw=document.getElementById('clipBarWrap'); if(bw) bw.style.display='none';
-      // Mostra domanda vera + risposte
-      document.getElementById('qText').textContent=d.q;
-      const hintC=document.getElementById('qHint'); if(hintC) hintC.textContent='Hai visto la clip — ora rispondi!';
+      const fb=document.getElementById('clipFallbackBtn'); if(fb) fb.style.display='none';
+      const sk=document.getElementById('clipSkipBtn'); if(sk) sk.remove();
+      document.getElementById('qText').textContent='🎬 Clip — Domanda 1/'+(d.clipBlockTotal||4)+' — '+d.q;
+      const hintC=document.getElementById('qHint'); if(hintC) hintC.textContent='Hai visto la clip — ora rispondi! • '+d.clipTitle;
       d.opts.forEach((o,i)=>{
         const div=document.createElement('div'); div.className='ans'; div.textContent=o;
         div.onclick=()=>{ if(window._answered) return; rispondi(i); };
         ansEl.appendChild(div);
       });
     };
+    fallbackBtn.onclick=()=>{ showAnswers(); };
+    const exitBtn=document.getElementById('clipExitBtn');
+    if(exitBtn) exitBtn.onclick=()=>{ showAnswers(); };
     cover.onclick=()=>{
       const fw=document.getElementById('clipFrameWrap');
-      fw.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+d.yt+'?start='+d.start+'&end='+d.end+'&autoplay=1&mute=0&controls=0&rel=0&modestbranding=1&playsinline=1" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+      fw.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+d.yt+'?start='+d.start+'&end='+d.end+'&autoplay=1&mute=0&controls=0&rel=0&modestbranding=1&playsinline=1" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
       cover.style.display='none';
+      // TUTTO SCHERMO: vero su Android/PC, finto su iPhone (Safari non fa fullscreen su iframe)
+      const cb=document.getElementById('clipBox');
+      if(cb){
+        if(cb.requestFullscreen){ cb.requestFullscreen().catch(()=>{ cb.classList.add('clip-fake-fullscreen'); }); }
+        else if(cb.webkitRequestFullscreen){ try{ cb.webkitRequestFullscreen(); }catch(e){ cb.classList.add('clip-fake-fullscreen'); } }
+        else { cb.classList.add('clip-fake-fullscreen'); }
+      }
+      const eb=document.getElementById('clipExitBtn'); if(eb) eb.style.display='block';
+      const fb2=document.getElementById('clipFallbackBtn'); if(fb2) fb2.style.display='block';
       clipLeft=30;
       clipTimer=setInterval(()=>{
         clipLeft--;
         const bar=document.getElementById('clipBar'); if(bar) bar.style.width=Math.max(0,clipLeft/30*100)+'%';
         const cnt=document.getElementById('clipCount'); if(cnt) cnt.textContent=String(Math.max(0,clipLeft));
         if(clipLeft<=20){
-          // Dopo 10s, mostra "Salta clip" per andare veloci
           let skip=document.getElementById('clipSkipBtn');
           if(!skip){ skip=document.createElement('button'); skip.id='clipSkipBtn'; skip.textContent='Salta clip →'; skip.style.cssText='display:block;margin:10px auto;padding:10px 20px;background:#FFD93D;border:none;border-radius:999px;font-weight:900;cursor:pointer'; skip.onclick=showAnswers; const bw2=document.getElementById('clipBarWrap'); if(bw2) bw2.parentNode.insertBefore(skip, bw2.nextSibling); }
         }
         if(clipLeft<=0){ showAnswers(); }
       },1000);
     };
-    // Se l'utente non tocca, mostra comunque le risposte dopo 45s (non bloccare mai la partita)
+    // Se l'utente non tocca, non bloccare mai la partita
     setTimeout(()=>{ if(document.getElementById('clipBox') && document.getElementById('clipBox').style.display!=='none' && ansEl.children.length===0 && !clipTimer){ showAnswers(); } }, 45000);
     return;
   }
   if(d.type==='clip'){
+
 
     // Nascondi img, mostra player clip
     qImg.style.display='none';
@@ -2210,7 +2247,7 @@ function mostraDomanda(){
     const clipBox=document.createElement('div');
     clipBox.id='clipBox';
     clipBox.style.cssText='width:100%;max-width:360px;margin:6px auto;position:relative;border-radius:14px;overflow:hidden;border:3px solid #C9A227;background:#000;aspect-ratio:16/9';
-    clipBox.innerHTML='<div id="clipCover" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111;z-index:2;cursor:pointer"><div style="font-size:48px">🎬</div><div style="font-weight:900;margin-top:8px">▶️ Guarda la clip (8 sec)</div><div style="font-size:12px;opacity:.7;margin-top:4px">Tocca per far partire il video</div></div><div style="position:absolute;top:0;left:0;right:0;height:42px;background:#000;z-index:3"></div><div style="position:absolute;bottom:0;left:0;right:0;height:36px;background:#000;z-index:3"></div><div id="clipFrameWrap" style="position:absolute;inset:0"></div>';
+    clipBox.innerHTML='<div id="clipCover" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111;z-index:2;cursor:pointer"><div style="font-size:48px">🎬</div><div style="font-weight:900;margin-top:8px">▶️ Guarda la clip (30s)</div><div style="font-size:12px;opacity:.7;margin-top:4px">Tocca per far partire il video</div></div><div style="position:absolute;top:0;left:0;right:0;height:42px;background:#000;z-index:3"></div><div style="position:absolute;bottom:0;left:0;right:0;height:36px;background:#000;z-index:3"></div><div id="clipFrameWrap" style="position:absolute;inset:0"></div>';
     // Inserisci clipBox prima di answers
     const qCard=document.getElementById('qCard');
     const oldBox=document.getElementById('clipBox'); if(oldBox) oldBox.remove();
