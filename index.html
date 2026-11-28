@@ -849,42 +849,163 @@ const VEROFALSO=[
 
 // CLIP ROUND v7.2 - Scene It? style - Trailer ufficiale + 5 domande verificate dai fotogrammi
 const CLIP_ROUNDS=[
- {id:'pulp', title:'Pulp Fiction', trailerId:'tGpTpVyI_OQ', trailerName:'Pulp Fiction | Official Trailer (HD) - MIRAMAX', desc:'Guarda il trailer (30-40s), poi 5 domande senza rivederlo. Occhio ai dettagli!',
-  qs:[
-   {q:'Hai appena visto il trailer. Che film è?', a:'Pulp Fiction', w:['Le Iene','Kill Bill','Jackie Brown'], pts:100, exp:'Era Pulp Fiction, trailer ufficiale Miramax.'},
-   {q:'Chi sono i 2 uomini che vedi nel trailer, in completo nero?', a:'John Travolta e Samuel L. Jackson', w:['Bruce Willis e John Travolta','Tim Roth e Harvey Keitel','Brad Pitt e Edward Norton'], pts:250, exp:'Vincent (Travolta) e Jules (Jackson), completo nero, camicia bianca, cravatta nera.'},
-   {q:'Nella scena della colazione al diner, che maglietta indossa Vincent?', a:'Bianca', w:['Nera','Azzurra','Rossa'], pts:500, exp:'Vincent ha maglietta bianca e taglia i pancakes. Jules ha la maglietta azzurrina - se ti confondi, sbagli.'},
-   {q:'Nel fotogramma del diner, quante tazze di caffè bianche ci sono sul tavolo?', a:'2', w:['1','3','0, bevono solo acqua'], pts:500, exp:'2 tazze bianche, una davanti a Vincent e una davanti a Jules, più 2 bicchieri d’acqua.'},
-   {q:'Nella scena dopo la sparatoria, cosa si vede sul muro verde dietro di loro?', a:'Fori di proiettile', w:['Un poster','Una finestra aperta','Un neon rosso'], pts:500, exp:'Il muro verde è pieno di piccoli fori circolari, i fori della sparatoria.'},
-  ]},
+ {id:'pulp', title:'Pulp Fiction', trailerId:'tGpTpVyI_OQ', start:0, dur:30, desc:'Vincent e Jules in completo nero, diner.',
+  qs:[{q:'Che film hai appena visto?',a:'Pulp Fiction',w:['Le Iene','Kill Bill','Jackie Brown'],pts:100,exp:'Era Pulp Fiction.'},{q:'I due uomini in completo nero sono?',a:'Vincent e Jules',w:['Butch e Marcellus','Ringo e Yolanda','Captain Koons e Butch'],pts:500,exp:'Vincent e Jules.'}]},
+ {id:'releone', title:'Il Re Leone', trailerId:'7TavVZMewpY', start:0, dur:30, desc:'Savana, alba, il cerchio della vita.',
+  qs:[{q:'Che film hai appena visto?',a:'Il Re Leone',w:['Il Libro della Giungla','Madagascar','Zootropolis'],pts:100,exp:'Era Il Re Leone.'},{q:'Chi presenta il cucciolo a tutti gli animali?',a:'Rafiki',w:['Zazu','Timon','Pumbaa'],pts:500,exp:'Rafiki solleva Simba.'}]},
+ {id:'harry1', title:'Harry Potter e la Pietra Filosofale', trailerId:'VyHV0BRtdxo', start:0, dur:30, desc:'Hogwarts, occhiali tondi, la lettera.',
+  qs:[{q:'Che film hai appena visto?',a:'Harry Potter e la Pietra Filosofale',w:['Harry Potter e il Prigioniero di Azkaban','Animali Fantastici','Il Signore degli Anelli'],pts:100,exp:'Era Harry Potter 1.'},{q:'Cosa ha Harry sulla fronte?',a:'Una cicatrice a forma di fulmine',w:['Un tatuaggio','Una voglia','Niente'],pts:500,exp:'La cicatrice a fulmine.'}]},
+ {id:'titanic', title:'Titanic', trailerId:'kVrqfYjkZ6A', start:0, dur:30, desc:'La nave enorme, il mare, Jack e Rose.',
+  qs:[{q:'Che film hai appena visto?',a:'Titanic',w:['Avatar','Inception','Interstellar'],pts:100,exp:'Era Titanic.'},{q:'Come si chiamano i due protagonisti?',a:'Jack e Rose',w:['Sam e Frodo','Harry e Hermione','Neo e Trinity'],pts:500,exp:'Jack e Rose.'}]},
+ {id:'shrek', title:'Shrek', trailerId:'CwXOrWvPBPk', start:0, dur:30, desc:'Palude, orco verde, Ciuchino.',
+  qs:[{q:'Che film hai appena visto?',a:'Shrek',w:['Madagascar','Kung Fu Panda','Dragon Trainer'],pts:100,exp:'Era Shrek.'},{q:'Dove vive Shrek?',a:'In una palude',w:['In un castello','In una città','In una grotta'],pts:500,exp:'Nella sua palude.'}]},
+ {id:'forrest', title:'Forrest Gump', trailerId:'bLvqoHBptjg', start:0, dur:30, desc:'Panchina, scatola di cioccolatini, corsa.',
+  qs:[{q:'Che film hai appena visto?',a:'Forrest Gump',w:['Rain Man','Philadelphia','Cast Away'],pts:100,exp:'Era Forrest Gump.'},{q:'Cosa dice Forrest dei cioccolatini?',a:'Non sai mai cosa ti capita',w:['Sono sempre dolci','Sono amari','Sono finiti'],pts:500,exp:'La vita è come una scatola di cioccolatini.'}]},
+ {id:'inception', title:'Inception', trailerId:'YoHD9XEInc0', start:0, dur:30, desc:'Sogni dentro sogni, città che si piega.',
+  qs:[{q:'Che film hai appena visto?',a:'Inception',w:['Interstellar','Tenet','Matrix'],pts:100,exp:'Era Inception.'},{q:'Cosa usa Cobb come totem?',a:'Una trottola',w:['Una moneta','Un dado','Un anello'],pts:500,exp:'La trottola di Cobb.'}]},
+ {id:'interstellar', title:'Interstellar', trailerId:'zSWdZVtXT7E', start:0, dur:30, desc:'Spazio, buco nero, orologio.',
+  qs:[{q:'Che film hai appena visto?',a:'Interstellar',w:['Inception','Gravity','The Martian'],pts:100,exp:'Era Interstellar.'},{q:'Cosa lascia Cooper a Murph?',a:'Un orologio',w:['Un libro','Una foto','Una chiave'],pts:500,exp:'L\'orologio è la chiave.'}]},
+ {id:'padrino', title:'Il Padrino', trailerId:'sY1S34973zA', start:0, dur:30, desc:'Famiglia Corleone, matrimonio, offerta.',
+  qs:[{q:'Che film hai appena visto?',a:'Il Padrino',w:['Scarface','Quei bravi ragazzi','Casino'],pts:100,exp:'Era Il Padrino.'},{q:'Chi è il Padrino?',a:'Vito Corleone',w:['Michael Corleone','Sonny Corleone','Tom Hagen'],pts:500,exp:'Vito Corleone.'}]},
+ {id:'lotr1', title:'Il Signore degli Anelli - La Compagnia dell\'Anello', trailerId:'V75dMMIW2B4', start:0, dur:30, desc:'Hobbit, anello, viaggio.',
+  qs:[{q:'Che film hai appena visto?',a:'Il Signore degli Anelli',w:['Lo Hobbit','Harry Potter','Narnia'],pts:100,exp:'Era Il Signore degli Anelli.'},{q:'Chi deve portare l\'anello?',a:'Frodo',w:['Sam','Gandalf','Aragorn'],pts:500,exp:'Frodo porta l\'anello.'}]},
+ {id:'matrix', title:'Matrix', trailerId:'m8e-FF8MsqU', start:0, dur:30, desc:'Pillola rossa, codice verde, Kung Fu.',
+  qs:[{q:'Che film hai appena visto?',a:'Matrix',w:['Inception','Terminator','Blade Runner'],pts:100,exp:'Era Matrix.'},{q:'Che pillola prende Neo?',a:'Rossa',w:['Blu','Verde','Gialla'],pts:500,exp:'La pillola rossa.'}]},
+ {id:'jurassic', title:'Jurassic Park', trailerId:'lc0UehYemQA', start:0, dur:30, desc:'Dinosauri, parco, T-Rex.',
+  qs:[{q:'Che film hai appena visto?',a:'Jurassic Park',w:['King Kong','Godzilla','Avatar'],pts:100,exp:'Era Jurassic Park.'},{q:'Perché i dinosauri sono tutti femmine?',a:'Per non riprodursi',w:['Perché sono più forti','Perché sono più belle','Per errore'],pts:500,exp:'Erano tutte femmine.'}]},
+ {id:'avatar', title:'Avatar', trailerId:'5PSNL1qE6VY', start:0, dur:30, desc:'Pandora, Na\'vi blu, foresta.',
+  qs:[{q:'Che film hai appena visto?',a:'Avatar',w:['Dune','Interstellar','Guardiani della Galassia'],pts:100,exp:'Era Avatar.'},{q:'Di che colore sono i Na\'vi?',a:'Blu',w:['Verde','Rossi','Gialli'],pts:500,exp:'I Na\'vi sono blu.'}]},
+ {id:'starwars', title:'Star Wars - Una nuova speranza', trailerId:'1g3_CFmnU7k', start:0, dur:30, desc:'Spade laser, Darth Vader, Forza.',
+  qs:[{q:'Che film hai appena visto?',a:'Star Wars',w:['Star Trek','Dune','Avatar'],pts:100,exp:'Era Star Wars.'},{q:'Cosa dice Obi-Wan sulla Forza?',a:'Che la Forza sia con te',w:['Che è un trucco','Che è pericolosa','Che è finita'],pts:500,exp:'Che la Forza sia con te.'}]},
+ {id:'terminator2', title:'Terminator 2', trailerId:'k64P4l2Wmeg', start:0, dur:30, desc:'Robot, moto, T-1000 liquido.',
+  qs:[{q:'Che film hai appena visto?',a:'Terminator 2',w:['RoboCop','Matrix','Blade Runner'],pts:100,exp:'Era Terminator 2.'},{q:'Perché il T-800 non può uccidere?',a:'John glielo ha ordinato',w:['È rotto','Non ha armi','Ha paura'],pts:500,exp:'John ordina di non uccidere.'}]},
+ {id:'ritorno', title:'Ritorno al Futuro', trailerId:'qvsgGtivCgs', start:0, dur:30, desc:'DeLorean, 88 miglia, 1985.',
+  qs:[{q:'Che film hai appena visto?',a:'Ritorno al Futuro',w:['Ghostbusters','Gremlins','E.T.'],pts:100,exp:'Era Ritorno al Futuro.'},{q:'A che velocità va la DeLorean?',a:'88 miglia orarie',w:['100 miglia','50 miglia','200 miglia'],pts:500,exp:'88 miglia orarie.'}]},
+ {id:'et', title:'E.T. l\'extraterrestre', trailerId:'qYAETtIIClk', start:0, dur:30, desc:'Bambino, alieno, bicicletta che vola.',
+  qs:[{q:'Che film hai appena visto?',a:'E.T. l\'extraterrestre',w:['Incontri ravvicinati','Alien','Cocoon'],pts:100,exp:'Era E.T.'},{q:'Cosa usa Elliott per attirare E.T.?',a:'Caramelle Reese\'s Pieces',w:['Cioccolato','Pizza','Popcorn'],pts:500,exp:'Le Reese\'s Pieces.'}]},
+ {id:'alien', title:'Alien', trailerId:'jQ5lPt9edzQ', start:0, dur:30, desc:'Nave, alieno, uovo.',
+  qs:[{q:'Che film hai appena visto?',a:'Alien',w:['Predator','Terminator','Blade Runner'],pts:100,exp:'Era Alien.'},{q:'Come si chiama la nave?',a:'Nostromo',w:['Enterprise','Millennium Falcon','Titanic'],pts:500,exp:'La Nostromo.'}]},
+ {id:'ghostbusters', title:'Ghostbusters', trailerId:'m9EyM3LtyR0', start:0, dur:30, desc:'Fantasmi, protoni, New York.',
+  qs:[{q:'Che film hai appena visto?',a:'Ghostbusters',w:['Gremlins','Beetlejuice','Casper'],pts:100,exp:'Era Ghostbusters.'},{q:'Cosa succede se incroci i flussi?',a:'Esplosione totale',w:['Niente','Diventi fantasma','Si spegne tutto'],pts:500,exp:'Non incrociare i flussi.'}]},
+ {id:'toystory', title:'Toy Story', trailerId:'v-PjgYDrg70', start:0, dur:30, desc:'Giocattoli vivi, Woody, Buzz.',
+  qs:[{q:'Che film hai appena visto?',a:'Toy Story',w:['Shrek','Nemo','Coco'],pts:100,exp:'Era Toy Story.'},{q:'Cosa c\'è scritto sotto lo stivale di Woody?',a:'Andy',w:['Buzz','Pixar','Woody'],pts:500,exp:'Sotto lo stivale c\'è Andy.'}]},
+ {id:'coco', title:'Coco', trailerId:'Ga6RYeB5WmA', start:0, dur:30, desc:'Messico, chitarra, Día de Muertos.',
+  qs:[{q:'Che film hai appena visto?',a:'Coco',w:['Encanto','Up','Ratatouille'],pts:100,exp:'Era Coco.'},{q:'Cosa deve fare Miguel per tornare a casa?',a:'Ricevere la benedizione',w:['Cantare','Ballare','Correre'],pts:500,exp:'La benedizione.'}]},
+ {id:'up', title:'Up', trailerId:'pkqzFUhGPJg', start:0, dur:30, desc:'Casa che vola, palloncini, Carl.',
+  qs:[{q:'Che film hai appena visto?',a:'Up',w:['Coco','Wall-E','Inside Out'],pts:100,exp:'Era Up.'},{q:'Cosa fa volare la casa di Carl?',a:'Migliaia di palloncini',w:['Un motore','La magia','Il vento'],pts:500,exp:'I palloncini.'}]},
+ {id:'ratatouille', title:'Ratatouille', trailerId:'Ngs0hPkwQ30', start:0, dur:30, desc:'Topo cuoco, Parigi, cucina.',
+  qs:[{q:'Che film hai appena visto?',a:'Ratatouille',w:['Coco','Up','Wall-E'],pts:100,exp:'Era Ratatouille.'},{q:'Chi è il cuoco umano che aiuta Remy?',a:'Linguini',w:['Colette','Skinner','Gusteau'],pts:500,exp:'Linguini.'}]},
+ {id:'walle', title:'WALL-E', trailerId:'8-_9n5Dtko8', start:0, dur:30, desc:'Robot, Terra deserta, pianta.',
+  qs:[{q:'Che film hai appena visto?',a:'WALL-E',w:['Up','Coco','Ratatouille'],pts:100,exp:'Era WALL-E.'},{q:'Cosa colleziona WALL-E?',a:'Oggetti umani',w:['Pietre','Fiori','Robot'],pts:500,exp:'Oggetti umani.'}]},
+ {id:'gladiatore', title:'Il Gladiatore', trailerId:'owK1KBctFW0', start:0, dur:30, desc:'Arena, spada, Roma.',
+  qs:[{q:'Che film hai appena visto?',a:'Il Gladiatore',w:['Braveheart','Troia','300'],pts:100,exp:'Era Il Gladiatore.'},{q:'Cosa dice Massimo prima di combattere?',a:'Forza e onore',w:['Vincere o morire','Per Roma','Per la gloria'],pts:500,exp:'Forza e onore.'}]},
+ {id:'braveheart', title:'Braveheart', trailerId:'1NJO0jxWp3c', start:0, dur:30, desc:'Scozia, faccia blu, libertà.',
+  qs:[{q:'Che film hai appena visto?',a:'Braveheart',w:['Il Gladiatore','Troia','Robin Hood'],pts:100,exp:'Era Braveheart.'},{q:'Di che colore si dipinge Wallace?',a:'Blu',w:['Rosso','Verde','Nero'],pts:500,exp:'Di blu.'}]},
+ {id:'rocky', title:'Rocky', trailerId:'7RYpJAUMqVI', start:0, dur:30, desc:'Boxe, scale, uova crude.',
+  qs:[{q:'Che film hai appena visto?',a:'Rocky',w:['Raging Bull','Creed','Million Dollar Baby'],pts:100,exp:'Era Rocky.'},{q:'Cosa mangia Rocky a colazione?',a:'Uova crude',w:['Pancake','Bistecca','Cereali'],pts:500,exp:'Uova crude.'}]},
+ {id:'karate', title:'Karate Kid', trailerId:'2VqIwA8xFq4', start:0, dur:30, desc:'Karate, wax on wax off, Miyagi.',
+  qs:[{q:'Che film hai appena visto?',a:'Karate Kid',w:['Rocky','Cobra Kai','Kung Fu Panda'],pts:100,exp:'Era Karate Kid.'},{q:'Cosa deve fare Daniel prima di imparare?',a:'Lucidare macchine e dipingere',w:['Correre','Fare flessioni','Meditare'],pts:500,exp:'Wax on, wax off.'}]},
+ {id:'mammamia', title:'Mamma Mia!', trailerId:'lP_nLQwuGak', start:0, dur:30, desc:'Grecia, ABBA, matrimonio.',
+  qs:[{q:'Che film hai appena visto?',a:'Mamma Mia!',w:['Grease','Dirty Dancing','La La Land'],pts:100,exp:'Era Mamma Mia!'},{q:'Dove si svolge il film?',a:'In Grecia',w:['In Italia','In Spagna','In Francia'],pts:500,exp:'In Grecia.'}]},
+ {id:'grease', title:'Grease', trailerId:'f9b1-DzVqjA', start:0, dur:30, desc:'Scuola, ballo, anni \'50.',
+  qs:[{q:'Che film hai appena visto?',a:'Grease',w:['Dirty Dancing','Mamma Mia!','Hairspray'],pts:100,exp:'Era Grease.'},{q:'Come si chiama la scuola?',a:'Rydell High',w:['West High','Grease High','Summer High'],pts:500,exp:'Rydell High.'}]},
+ {id:'dirty', title:'Dirty Dancing', trailerId:'WULx6p7Zq6s', start:0, dur:30, desc:'Ballo, sollevamento, Baby.',
+  qs:[{q:'Che film hai appena visto?',a:'Dirty Dancing',w:['Grease','Mamma Mia!','Footloose'],pts:100,exp:'Era Dirty Dancing.'},{q:'Cosa dice Baby quando balla?',a:'Nessuno mette Baby in un angolo',w:['Non so ballare','Aiutami','Basta'],pts:500,exp:'Nessuno mette Baby in un angolo.'}]},
+ {id:'pretty', title:'Pretty Woman', trailerId:'2EBAVoN8L_0', start:0, dur:30, desc:'Vestito rosso, Rodeo Drive, amore.',
+  qs:[{q:'Che film hai appena visto?',a:'Pretty Woman',w:['Notting Hill','Dirty Dancing','Grease'],pts:100,exp:'Era Pretty Woman.'},{q:'Cosa compra Edward per Vivian?',a:'Un vestito rosso',w:['Un anello','Una macchina','Una casa'],pts:500,exp:'Il vestito rosso.'}]},
+ {id:'dune', title:'Dune', trailerId:'n9xhJrPXop4', start:0, dur:30, desc:'Deserto, spezia, vermi.',
+  qs:[{q:'Che film hai appena visto?',a:'Dune',w:['Star Wars','Interstellar','Avatar'],pts:100,exp:'Era Dune.'},{q:'Come si chiama il deserto di Arrakis?',a:'Dune',w:['Sabbia','Deserto','Arrakis'],pts:500,exp:'Arrakis è Dune.'}]},
+ {id:'joker', title:'Joker', trailerId:'zAGVQLHvwOY', start:0, dur:30, desc:'Clown, risata, Gotham.',
+  qs:[{q:'Che film hai appena visto?',a:'Joker',w:['Batman','Il Cavaliere Oscuro','Suicide Squad'],pts:100,exp:'Era Joker.'},{q:'Cosa fa Arthur quando ride?',a:'Non riesce a smettere',w:['Piange','Canta','Balla'],pts:500,exp:'La risata è un sintomo.'}]},
+ {id:'lalaland', title:'La La Land', trailerId:'0pdqf4P9MB8', start:0, dur:30, desc:'Jazz, Los Angeles, sogno.',
+  qs:[{q:'Che film hai appena visto?',a:'La La Land',w:['Mamma Mia!','Grease','Dirty Dancing'],pts:100,exp:'Era La La Land.'},{q:'Cosa suona Seb al pianoforte?',a:'Jazz',w:['Classica','Pop','Rock'],pts:500,exp:'Jazz.'}]},
+ {id:'bohemian', title:'Bohemian Rhapsody', trailerId:'mP0VHJYFOAU', start:0, dur:30, desc:'Queen, Freddie, Wembley.',
+  qs:[{q:'Che film hai appena visto?',a:'Bohemian Rhapsody',w:['Rocketman','Elvis','A Star Is Born'],pts:100,exp:'Era Bohemian Rhapsody.'},{q:'Chi è il cantante dei Queen?',a:'Freddie Mercury',w:['Elton John','David Bowie','Mick Jagger'],pts:500,exp:'Freddie Mercury.'}]},
+ {id:'frozen', title:'Frozen - Il regno di ghiaccio', trailerId:'TbQm5doF_Uc', start:0, dur:30, desc:'Ghiaccio, Elsa, Olaf.',
+  qs:[{q:'Che film hai appena visto?',a:'Frozen',w:['Moana','Encanto','Rapunzel'],pts:100,exp:'Era Frozen.'},{q:'Chi ha il potere del ghiaccio?',a:'Elsa',w:['Anna','Olaf','Kristoff'],pts:500,exp:'Elsa.'}]},
+ {id:'moana', title:'Oceania', trailerId:'LKFuXETZUsI', start:0, dur:30, desc:'Oceano, barca, Maui.',
+  qs:[{q:'Che film hai appena visto?',a:'Oceania',w:['Moana','Frozen','Encanto'],pts:100,exp:'Era Oceania / Moana.'},{q:'Chi accompagna Vaiana?',a:'Maui',w:['Pua','HeiHei','Tala'],pts:500,exp:'Maui.'}]},
+ {id:'insideout', title:'Inside Out', trailerId:'seMwpP0yeu4', start:0, dur:30, desc:'Emozioni, Gioia, Tristezza.',
+  qs:[{q:'Che film hai appena visto?',a:'Inside Out',w:['Up','Coco','Soul'],pts:100,exp:'Era Inside Out.'},{q:'Chi è l\'emozione principale?',a:'Gioia',w:['Tristezza','Rabbia','Paura'],pts:500,exp:'Gioia.'}]},
+ {id:'spiderman', title:'Spider-Man: No Way Home', trailerId:'JfVOs4VSpmA', start:0, dur:30, desc:'Ragnatela, multiverso, tre Spider-Man.',
+  qs:[{q:'Che film hai appena visto?',a:'Spider-Man: No Way Home',w:['Avengers','Batman','Superman'],pts:100,exp:'Era Spider-Man.'},{q:'Quanti Spider-Man ci sono nel film?',a:'Tre',w:['Uno','Due','Quattro'],pts:500,exp:'Tre Spider-Man.'}]},
+ {id:'avengers', title:'Avengers: Endgame', trailerId:'TcMBFSGVi1c', start:0, dur:30, desc:'Supereroi, guanto, schiocco.',
+  qs:[{q:'Che film hai appena visto?',a:'Avengers: Endgame',w:['Avengers: Infinity War','Justice League','X-Men'],pts:100,exp:'Era Avengers: Endgame.'},{q:'Chi ha il Guanto dell\'Infinito?',a:'Thanos',w:['Iron Man','Thor','Hulk'],pts:500,exp:'Thanos.'}]},
+ {id:'blackpanther', title:'Black Panther', trailerId:'xjDjIWPwcPU', start:0, dur:30, desc:'Wakanda, pantera, vibranio.',
+  qs:[{q:'Che film hai appena visto?',a:'Black Panther',w:['Avengers','Thor','Iron Man'],pts:100,exp:'Era Black Panther.'},{q:'Dove si trova Wakanda?',a:'In Africa',w:['In Asia','In America','Nello spazio'],pts:500,exp:'In Africa.'}]},
+ {id:'spirited', title:'La Città Incantata', trailerId:'fDUFP7XvZhU', start:0, dur:30, desc:'Spiriti, bagno termale, Chihiro.',
+  qs:[{q:'Che film hai appena visto?',a:'La Città Incantata',w:['Il mio vicino Totoro','Ponyo','Kiki'],pts:100,exp:'Era La Città Incantata.'},{q:'Come si chiama la protagonista?',a:'Chihiro',w:['Sophie','Kiki','Satsuki'],pts:500,exp:'Chihiro.'}]},
+ {id:'nemo', title:'Alla ricerca di Nemo', trailerId:'wZdpNglLbt8', start:0, dur:30, desc:'Pesce pagliaccio, oceano, Dory.',
+  qs:[{q:'Che film hai appena visto?',a:'Alla ricerca di Nemo',w:['Up','Coco','Ratatouille'],pts:100,exp:'Era Nemo.'},{q:'Chi aiuta Marlin a cercare Nemo?',a:'Dory',w:['Squirt','Crush','Bruce'],pts:500,exp:'Dory.'}]},
+ {id:'soul', title:'Soul', trailerId:'xOsVwU1vJpM', start:0, dur:30, desc:'Jazz, anima, New York.',
+  qs:[{q:'Che film hai appena visto?',a:'Soul',w:['Coco','Inside Out','Up'],pts:100,exp:'Era Soul.'},{q:'Cosa suona Joe?',a:'Pianoforte jazz',w:['Chitarra','Batteria','Sassofono'],pts:500,exp:'Pianoforte jazz.'}]},
+ {id:'encanto', title:'Encanto', trailerId:'CaimF1h8pME', start:0, dur:30, desc:'Famiglia, magia, Colombia.',
+  qs:[{q:'Che film hai appena visto?',a:'Encanto',w:['Coco','Moana','Frozen'],pts:100,exp:'Era Encanto.'},{q:'Chi non ha un dono magico?',a:'Mirabel',w:['Isabela','Luisa','Bruno'],pts:500,exp:'Mirabel.'}]},
+ {id:'lionking2', title:'Il Re Leone 2 - Il regno di Simba', trailerId:'o7ZpPp2X7Ww', start:0, dur:30, desc:'Simba re, Kiara, Kovu.',
+  qs:[{q:'Che film hai appena visto?',a:'Il Re Leone 2',w:['Il Re Leone','Il Re Leone 3','Tarzan'],pts:100,exp:'Era Il Re Leone 2.'},{q:'Come si chiama la figlia di Simba?',a:'Kiara',w:['Nala','Vitani','Zira'],pts:500,exp:'Kiara.'}]},
+ {id:'tarzan', title:'Tarzan', trailerId:'Tpyg4DgIyQg', start:0, dur:30, desc:'Giungla, scimmie, Jane.',
+  qs:[{q:'Che film hai appena visto?',a:'Tarzan',w:['Il Libro della Giungla','Il Re Leone','Mowgli'],pts:100,exp:'Era Tarzan.'},{q:'Chi cresce Tarzan?',a:'I gorilla',w:['Le scimmie','Gli elefanti','I leoni'],pts:500,exp:'I gorilla.'}]},
+ {id:'mulan', title:'Mulan', trailerId:'KK8FHdoggBk', start:0, dur:30, desc:'Cina, guerriera, drago Mushu.',
+  qs:[{q:'Che film hai appena visto?',a:'Mulan',w:['Pocahontas','Moana','Raya'],pts:100,exp:'Era Mulan.'},{q:'Chi accompagna Mulan?',a:'Mushu',w:['Cri-Kee','Khan','Shang'],pts:500,exp:'Mushu.'}]},
+ {id:'aladdin', title:'Aladdin', trailerId:'foyufD52qz8', start:0, dur:30, desc:'Genio, lampada, Agrabah.',
+  qs:[{q:'Che film hai appena visto?',a:'Aladdin',w:['Mulan','Il Re Leone','La Bella e la Bestia'],pts:100,exp:'Era Aladdin.'},{q:'Cosa esce dalla lampada?',a:'Il Genio',w:['Un drago','Un fantasma','Un mago'],pts:500,exp:'Il Genio.'}]}
 ];
-let clipRoundActive=false, clipRoundIdx=0, clipRoundScore=0;
-function startClipRound(){
-  const clip=CLIP_ROUNDS[0];
-  clipRoundActive=true; clipRoundIdx=0; clipRoundScore=0;
-  const box=document.getElementById('clipBox');
-  if(!box) return;
+let clipRoundActive=false, clipRoundIdx=0, clipRoundScore=0, clipCurrent=null, clipTimerInt=null;
+function showClipPicker(){ /* Clip Round separato rimosso: le clip ora sono dentro la partita */ return; }
+function _showClipPicker_old(){
+  const box=document.getElementById('clipBox'); if(!box) return;
   box.style.display='block';
+  box.innerHTML=`<div style="background:#111;padding:16px;border-radius:16px;border:2px solid #FFD700;text-align:center">
+    <h3 style="color:#FFD700;margin:0 0 4px">🎬 CLIP ROUND — Scene It?</h3>
+    <p style="color:#fff;font-size:14px;margin:0 0 6px">Scegli una clip. Dura <b>30 secondi</b>, poi sparisce. Dopo, 5 domande su quello che hai visto.</p>
+    <p style="color:#aaa;font-size:12px;margin:0 0 14px">Non puoi rivederla. Non puoi mandarla avanti. Guarda bene.</p>
+    <div style="display:grid;gap:10px">${CLIP_ROUNDS.map((c,i)=>`<button onclick="startClipVideo(${i})" style="background:#1A1A1A;color:#fff;padding:14px;border:2px solid #333;border-radius:12px;font-size:16px;cursor:pointer;text-align:left">🎬 <b>${c.title}</b><br><span style="font-size:12px;color:#aaa">${c.desc}</span><br><span style="font-size:12px;color:#FFD700;font-weight:900">▶ 30s • 5 domande • max 1850pt</span></button>`).join('')}</div>
+    <button onclick="document.getElementById('clipBox').style.display='none'" style="background:transparent;color:#aaa;border:1px solid #333;padding:10px;border-radius:10px;margin-top:12px;width:100%;cursor:pointer">Chiudi</button>
+  </div>`;
+  box.scrollIntoView({behavior:'smooth'});
+}
+function startClipRound(){ showClipPicker(); }
+function startClipVideo(idx){
+  const clip=CLIP_ROUNDS[idx]; if(!clip) return;
+  clipCurrent=clip; clipRoundActive=true; clipRoundIdx=0; clipRoundScore=0;
+  const box=document.getElementById('clipBox'); if(!box) return;
+  box.style.display='block';
+  const start=clip.start||0, end=start+(clip.dur||30);
   box.innerHTML=`<div style="background:#111;padding:16px;border-radius:16px;border:2px solid #FFD700;text-align:center">
     <h3 style="color:#FFD700;margin:0 0 8px">🎬 CLIP ROUND - ${clip.title}</h3>
     <p style="color:#fff;font-size:14px;margin:0 0 12px">${clip.desc}</p>
     <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#000">
-      <iframe id="clipFrame" src="https://www.youtube-nocookie.com/embed/${clip.trailerId}?autoplay=1&rel=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <iframe id="clipFrame" src="https://www.youtube-nocookie.com/embed/${clip.trailerId}?autoplay=1&start=${start}&end=${end}&rel=0&controls=0&modestbranding=1" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
     </div>
-    <p style="color:#aaa;font-size:12px;margin:10px 0">Guarda bene: magliette, tazze, muro, dettagli. Dopo non puoi rivederlo.</p>
-    <button onclick="startClipQuestions()" style="background:#FFD700;color:#000;font-weight:900;padding:14px 24px;border:none;border-radius:12px;font-size:16px;cursor:pointer;width:100%">HO VISTO IL CLIP - INIZIA LE 5 DOMANDE →</button>
-    <button onclick="document.getElementById('clipBox').style.display='none'" style="background:transparent;color:#aaa;border:1px solid #333;padding:10px;border-radius:10px;margin-top:8px;width:100%;cursor:pointer">Chiudi</button>
+    <div style="margin:12px 0 4px;display:flex;align-items:center;gap:10px"><div style="flex:1;height:10px;background:#222;border-radius:999px;overflow:hidden"><div id="clipBar" style="height:100%;width:100%;background:linear-gradient(90deg,#FFD93D,#FF2E9A);transition:width 1s linear"></div></div><b id="clipCount" style="color:#FFD93D;font-size:18px;min-width:36px">30</b></div>
+    <p id="clipStatus" style="color:#aaa;font-size:12px;margin:6px 0">⏱️ Clip di 30 secondi — guarda bene, poi sparisce da sola.</p>
+    <button id="clipNextBtn" onclick="startClipQuestions()" style="display:none;background:#FFD700;color:#000;font-weight:900;padding:14px 24px;border:none;border-radius:12px;font-size:16px;cursor:pointer;width:100%">HO VISTO IL CLIP - INIZIA LE 5 DOMANDE →</button>
   </div>`;
   box.scrollIntoView({behavior:'smooth'});
+  // Countdown 30s: barra + numero, a 0 il video sparisce e appare il bottone domande
+  let left=clip.dur||30;
+  const bar=document.getElementById('clipBar'), cnt=document.getElementById('clipCount');
+  if(clipTimerInt) clearInterval(clipTimerInt);
+  clipTimerInt=setInterval(()=>{
+    left--;
+    if(bar) bar.style.width=Math.max(0,(left/(clip.dur||30))*100)+'%';
+    if(cnt) cnt.textContent=String(Math.max(0,left));
+    if(left<=0){
+      clearInterval(clipTimerInt); clipTimerInt=null;
+      const fr=document.getElementById('clipFrame'); if(fr) fr.src='about:blank';
+      const st=document.getElementById('clipStatus'); if(st) st.textContent='✅ Clip finita — ora rispondi, non puoi rivederla.';
+      const nb=document.getElementById('clipNextBtn'); if(nb) nb.style.display='block';
+    }
+  },1000);
 }
 function startClipQuestions(){
-  const clip=CLIP_ROUNDS[0];
+  if(clipTimerInt){ clearInterval(clipTimerInt); clipTimerInt=null; }
+  const clip=clipCurrent||CLIP_ROUNDS[0];
   const box=document.getElementById('clipBox');
-  // Nascondi video, mostra Q1
   showClipQuestion(0);
 }
 function showClipQuestion(i){
-  const clip=CLIP_ROUNDS[0];
+  const clip=clipCurrent||CLIP_ROUNDS[0];
   if(i>=clip.qs.length){
     const box=document.getElementById('clipBox');
     let bonus = clipRoundScore>=1500 ? 500 : 0;
@@ -893,7 +1014,7 @@ function showClipQuestion(i){
       <p style="color:#fff;font-size:22px;font-weight:900">Hai fatto ${clipRoundScore} punti</p>
       ${bonus?'<p style="color:#FFD700;font-weight:900">🏆 BONUS CLIP +500! Hai fatto quasi tutto giusto!</p>':''}
       <p style="color:#aaa">Totale Clip: ${clipRoundScore+bonus} punti</p>
-      <button onclick="document.getElementById('clipBox').style.display='none'; clipRoundActive=false;" style="background:#FFD700;color:#000;font-weight:900;padding:14px 24px;border:none;border-radius:12px;font-size:16px;cursor:pointer;width:100%">TORNA AL GIOCO</button>
+      <button onclick="if(clipTimerInt){clearInterval(clipTimerInt);clipTimerInt=null;} document.getElementById('clipBox').style.display='none'; clipRoundActive=false; clipCurrent=null;" style="background:#FFD700;color:#000;font-weight:900;padding:14px 24px;border:none;border-radius:12px;font-size:16px;cursor:pointer;width:100%">TORNA AL GIOCO</button>
     </div>`;
     return;
   }
@@ -910,7 +1031,7 @@ function showClipQuestion(i){
   </div>`;
 }
 function answerClipQuestion(i, chosen){
-  const clip=CLIP_ROUNDS[0];
+  const clip=clipCurrent||CLIP_ROUNDS[0];
   const q=clip.qs[i];
   const box=document.getElementById('clipBox');
   const ok = chosen===q.a;
@@ -1887,6 +2008,47 @@ async function generaDomande(){
     }
     domande=ordered;
   }
+  // 🎬 CLIP DENTRO LA PARTITA (niente Clip Round separato): 10->1 clip, 15->2, 20->3, 25->4
+  // Ogni clip conta come 1 domanda del totale. Posizioni: 5, 11, 17, 23 (0-index: 4,10,16,22) - così non sono mai all'inizio né alla fine.
+  try{
+    const numClip = numQ<=10 ? 1 : numQ<=15 ? 2 : numQ<=20 ? 3 : 4;
+    const clipPositions = [4,10,16,22].slice(0, numClip);
+    // Scegli clip mai usate di recente (localStorage), altrimenti pesca a caso
+    let usedClips=[]; try{ const s=localStorage.getItem('mone_used_clips'); if(s) usedClips=JSON.parse(s); }catch(e){}
+    let availClips = (typeof CLIP_ROUNDS!=='undefined'?CLIP_ROUNDS:[]).filter(c=>!usedClips.includes(c.id));
+    if(availClips.length < numClip){ usedClips=[]; availClips=[...(typeof CLIP_ROUNDS!=='undefined'?CLIP_ROUNDS:[])]; }
+    const pickedClips=[];
+    for(let i=0;i<numClip;i++){
+      if(!availClips.length) break;
+      const ci=Math.floor(Math.random()*availClips.length);
+      pickedClips.push(availClips.splice(ci,1)[0]);
+    }
+    // Salva clip usate
+    try{ const merged=[...new Set([...usedClips, ...pickedClips.map(c=>c.id)])]; localStorage.setItem('mone_used_clips', JSON.stringify(merged.slice(-40))); }catch(e){}
+    // Crea domande clip: 1 clip = 1 domanda (video 30s + 1 domanda su quello che hai visto)
+    const clipQs=[];
+    for(const c of pickedClips){
+      const qq=c.qs[Math.floor(Math.random()*c.qs.length)];
+      const opts=[qq.a, ...qq.w];
+      // Mescola opts e trova correct
+      for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
+      const dq={cat:'🎬 Clip 30s', q:qq.q, img:'', opts, correct:opts.indexOf(qq.a), exp:qq.exp, type:'clip30', isClip30:true, yt:c.trailerId, start:c.start||0, end:(c.start||0)+(c.dur||30), clipTitle:c.title, clipDesc:c.desc, pts:qq.pts||250, noImg:true};
+      clipQs.push(dq);
+    }
+    // Inserisci alle posizioni (dalla fine verso l'inizio così gli indici non si spostano)
+    for(let i=clipQs.length-1;i>=0;i--){
+      const pos=Math.min(clipPositions[i], domande.length-1);
+      domande.splice(pos, 0, clipQs[i]);
+    }
+    // Se abbiamo superato numQ (perché abbiamo inserito), togli domande normali in eccesso dalla fine (mai togliere clip)
+    while(domande.length>numQ){
+      // Rimuovi l'ultima domanda non-clip
+      let rm=-1; for(let k=domande.length-1;k>=0;k--){ if(!domande[k].isClip30){ rm=k; break; } }
+      if(rm===-1) break;
+      domande.splice(rm,1);
+    }
+  }catch(e){ console.log('Errore inserimento clip', e); }
+
   // FIX v7.2: dopo Genera, MOSTRA la lobby (era display:none) così vedi Aggiungi + INIZIA
   try{
     const lb=document.getElementById('lobbyBox'); if(lb) lb.style.display='block';
@@ -1899,6 +2061,8 @@ function mostraDomanda(){
   const d=domande[qi];
   // ANTI-BLOCCO: se domanda rotta/manca, salta alla prossima invece di bloccare il gioco alla 12ª
   if(!d || !d.opts || !Array.isArray(d.opts) || d.opts.length<2){ qi++; if(qi>=domande.length){ try{ if(!duelDone && players.length>=2 && domande.length>1){ startDuel(); } else { mostraFinale(); } }catch(e){ mostraFinale(); } return; } mostraDomanda(); return; }
+  // Pulisci clip precedente: video, barra, bottone salta - altrimenti resta il video della clip prima
+  try{ const _cb=document.getElementById('clipBox'); if(_cb) _cb.remove(); const _bw=document.getElementById('clipBarWrap'); if(_bw) _bw.remove(); const _sk=document.getElementById('clipSkipBtn'); if(_sk) _sk.remove(); }catch(e){}
   if(d.noImg) d.img=''; // MAI immagine per Prima/Dopo, Easter, Segreti, Vita, Citazioni, ecc.
   window._qStartAt=Date.now(); window._qTempoScelto=tempoScelto; // Per bonus velocità
   // FIX ICONA SOTTO LOCANDINA: se c'è locandina, l'icona popcorn NON deve esistere proprio (non solo nascosta)
@@ -1976,7 +2140,67 @@ function mostraDomanda(){
       else { qt2.style.cssText=''; }
     }
   }catch(e){}
+  if(d.isClip30 || d.type==='clip30'){
+    // 🎬 CLIP DENTRO LA PARTITA - 30s, risposte nascoste finché non finisce
+    qImg.style.display='none';
+    const _mm=document.getElementById('mascotDiv'); if(_mm) _mm.style.display='none';
+    wrap.className=''; wrap.style.height='auto'; wrap.style.width='auto';
+    const ansEl=document.getElementById('answers'); ansEl.innerHTML='';
+    const oldBox=document.getElementById('clipBox'); if(oldBox) oldBox.remove();
+    // Nascondi hint lungo, mostra solo clip
+    const hintC0=document.getElementById('qHint'); if(hintC0) hintC0.textContent='';
+    document.getElementById('qText').textContent='🎬 CLIP 30s — Guarda bene, poi rispondi!';
+    // Box video
+    const clipBox=document.createElement('div');
+    clipBox.id='clipBox';
+    clipBox.style.cssText='width:100%;max-width:420px;margin:8px auto;position:relative;border-radius:14px;overflow:hidden;border:3px solid #FFD93D;background:#000;aspect-ratio:16/9';
+    clipBox.innerHTML='<div id="clipCover" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111;z-index:2;cursor:pointer"><div style="font-size:48px">🎬</div><div style="font-weight:900;margin-top:8px">▶️ Guarda la clip (30s)</div><div style="font-size:12px;opacity:.7;margin-top:4px">Tocca per far partire il video — '+ (d.clipTitle||'') +'</div></div><div style="position:absolute;top:0;left:0;right:0;height:42px;background:#000;z-index:3"></div><div style="position:absolute;bottom:0;left:0;right:0;height:36px;background:#000;z-index:3"></div><div id="clipFrameWrap" style="position:absolute;inset:0"></div>';
+    const qCard=document.getElementById('qCard');
+    ansEl.parentNode.insertBefore(clipBox, ansEl);
+    // Barra countdown sotto video
+    const barWrap=document.createElement('div');
+    barWrap.id='clipBarWrap';
+    barWrap.style.cssText='max-width:420px;margin:10px auto 0 auto;display:flex;align-items:center;gap:10px';
+    barWrap.innerHTML='<div style="flex:1;height:10px;background:#222;border-radius:999px;overflow:hidden"><div id="clipBar" style="height:100%;width:100%;background:linear-gradient(90deg,#FFD93D,#FF2E9A);transition:width 1s linear"></div></div><b id="clipCount" style="color:#FFD93D;font-size:18px;min-width:36px">30</b>';
+    clipBox.parentNode.insertBefore(barWrap, ansEl);
+    const cover=document.getElementById('clipCover');
+    let clipTimer=null, clipLeft=30;
+    const showAnswers=()=>{
+      if(clipTimer){ clearInterval(clipTimer); clipTimer=null; }
+      const cb=document.getElementById('clipBox'); if(cb) cb.style.display='none';
+      const bw=document.getElementById('clipBarWrap'); if(bw) bw.style.display='none';
+      // Mostra domanda vera + risposte
+      document.getElementById('qText').textContent=d.q;
+      const hintC=document.getElementById('qHint'); if(hintC) hintC.textContent='Hai visto la clip — ora rispondi!';
+      d.opts.forEach((o,i)=>{
+        const div=document.createElement('div'); div.className='ans'; div.textContent=o;
+        div.onclick=()=>{ if(window._answered) return; rispondi(i); };
+        ansEl.appendChild(div);
+      });
+    };
+    cover.onclick=()=>{
+      const fw=document.getElementById('clipFrameWrap');
+      fw.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+d.yt+'?start='+d.start+'&end='+d.end+'&autoplay=1&mute=0&controls=0&rel=0&modestbranding=1&playsinline=1" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+      cover.style.display='none';
+      clipLeft=30;
+      clipTimer=setInterval(()=>{
+        clipLeft--;
+        const bar=document.getElementById('clipBar'); if(bar) bar.style.width=Math.max(0,clipLeft/30*100)+'%';
+        const cnt=document.getElementById('clipCount'); if(cnt) cnt.textContent=String(Math.max(0,clipLeft));
+        if(clipLeft<=20){
+          // Dopo 10s, mostra "Salta clip" per andare veloci
+          let skip=document.getElementById('clipSkipBtn');
+          if(!skip){ skip=document.createElement('button'); skip.id='clipSkipBtn'; skip.textContent='Salta clip →'; skip.style.cssText='display:block;margin:10px auto;padding:10px 20px;background:#FFD93D;border:none;border-radius:999px;font-weight:900;cursor:pointer'; skip.onclick=showAnswers; const bw2=document.getElementById('clipBarWrap'); if(bw2) bw2.parentNode.insertBefore(skip, bw2.nextSibling); }
+        }
+        if(clipLeft<=0){ showAnswers(); }
+      },1000);
+    };
+    // Se l'utente non tocca, mostra comunque le risposte dopo 45s (non bloccare mai la partita)
+    setTimeout(()=>{ if(document.getElementById('clipBox') && document.getElementById('clipBox').style.display!=='none' && ansEl.children.length===0 && !clipTimer){ showAnswers(); } }, 45000);
+    return;
+  }
   if(d.type==='clip'){
+
     // Nascondi img, mostra player clip
     qImg.style.display='none';
     const _mm=document.getElementById('mascotDiv'); if(_mm) _mm.style.display='none';
