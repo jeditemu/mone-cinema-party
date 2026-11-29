@@ -278,6 +278,13 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 .shop-card.active{animation:shopGoldPulse 1s ease}
 .shop-buy-btn{transition:transform .15s}
 .shop-buy-btn:active{transform:scale(.95)}
+</style><style>
+@keyframes pawnJump{0%{transform:translate(-50%,-50%) scale(1)}35%{transform:translate(-50%,-78%) scale(1.12) rotate(-4deg)}65%{transform:translate(-50%,-58%) scale(1.05) rotate(3deg)}100%{transform:translate(-50%,-50%) scale(1)}}
+.board-pawn{position:absolute;transform:translate(-50%,-50%);transition:left .38s cubic-bezier(.2,.9,.3,1.2),top .38s cubic-bezier(.2,.9,.3,1.2);z-index:10;pointer-events:none}
+.board-pawn-inner{width:38px;height:38px;border-radius:12px;overflow:hidden;border:3px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.45),0 10px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.6);background:#111;transform:perspective(200px) rotateX(8deg);display:grid;grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(16,1fr);image-rendering:pixelated}
+.board-pawn.jumping .board-pawn-inner{animation:pawnJump .38s ease}
+.board-pawn-shadow{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:28px;height:7px;background:rgba(0,0,0,.45);border-radius:50%;filter:blur(2px)}
+.board-pawn-name{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;background:rgba(0,0,0,.75);color:#fff;font-size:9px;font-weight:900;padding:2px 6px;border-radius:999px;white-space:nowrap;border:1px solid rgba(255,255,255,.4)}
 </style></head>
 <body><div id="moneAnsFlash"></div>
 <div id="introOverlay" onclick="skipIntro()">
@@ -370,6 +377,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
       <div id="boardLights" style="position:absolute;inset:0;pointer-events:none;z-index:0"></div>
       <!-- Caselle: vengono posizionate in cerchio da renderBoard() -->
       <div id="boardTilesLayer" style="position:absolute;inset:0;z-index:2"></div>
+      <div id="boardPawnsLayer" style="position:absolute;inset:0;z-index:10;pointer-events:none"></div>
     </div>
     <!-- Legenda sotto, come nell'immagine -->
     <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px;font-size:11px">
@@ -2805,6 +2813,49 @@ function startBoardGame(){
   try{ show('s-board'); }catch(e){ document.getElementById('s-board').style.display='block'; }
   const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎲 Benvenuto sul tabellone! <b>'+boardState.players[0].n+'</b> comincia. Tira il dado!';
 }
+
+function playPawnTac(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    const ctx=new AC(); const tt=ctx.currentTime;
+    const osc=ctx.createOscillator(); osc.type='square'; osc.frequency.value=900;
+    const gain=ctx.createGain(); gain.gain.setValueAtTime(0.0001, tt); gain.gain.exponentialRampToValueAtTime(0.16, tt+0.008); gain.gain.exponentialRampToValueAtTime(0.0001, tt+0.09);
+    const filt=ctx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value=1800; filt.Q.value=2;
+    osc.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+    osc.start(tt); osc.stop(tt+0.1);
+  }catch(e){}
+}
+function boardTilePos(n){
+  const N=BOARD_TILES.length; const idx=n-1;
+  const ang=(idx/N)*Math.PI*2 - Math.PI/2; const rx=43, ry=43;
+  return {x:50+rx*Math.cos(ang), y:50+ry*Math.sin(ang)};
+}
+function renderBoardPawns(){
+  const layer=document.getElementById('boardPawnsLayer'); if(!layer) return;
+  const players=boardState.players||[];
+  // Se più pedine sulla stessa casella, sfalsale un po' così non si coprono
+  const counts={};
+  let html='';
+  players.forEach((pl,pi)=>{
+    const pos=boardTilePos(pl.pos||1);
+    counts[pl.pos]=(counts[pl.pos]||0)+1;
+    const sameIdx=counts[pl.pos]-1;
+    const offX=(sameIdx%2===0? -10 : 10) * Math.ceil(sameIdx/2) + (sameIdx===0?0:0);
+    const offY=(sameIdx>=2? -14 : 0);
+    const isJumping=boardState.jumpingPlayer===pl.n;
+    // Pedina = avatar pixel, 3D
+    let avatarInner='';
+    if(pl.avatar && pl.avatar.map && pl.avatar.colors){
+      const cols=pl.avatar.colors;
+      pl.avatar.map.forEach(row=>{ [...row].forEach(ch=>{ if(ch==='.'){ avatarInner+='<div style="background:transparent"></div>'; } else { avatarInner+='<div style="background:'+(cols[ch]||'#fff')+'"></div>'; } }); });
+    } else {
+      avatarInner='<div style="grid-column:1/span 16;grid-row:1/span 16;background:#FFD93D;display:flex;align-items:center;justify-content:center;font-size:20px">🎲</div>';
+    }
+    const borderColor=pi===0?'#FF3B30':pi===1?'#22C55E':pi===2?'#FFD93D':pi===3?'#3B82F6':pi===4?'#EC4899':'#fff';
+    html+='<div class="board-pawn'+(isJumping?' jumping':'')+'" style="left:'+(pos.x+offX*0.18)+'%;top:'+(pos.y+offY*0.18)+'%;"><div class="board-pawn-shadow"></div><div class="board-pawn-inner" style="border-color:'+borderColor+'">'+avatarInner+'</div><div class="board-pawn-name" style="border-color:'+borderColor+'">'+pl.n+'</div></div>';
+  });
+  layer.innerHTML=html;
+}
 function renderBoard(){
   const layer=document.getElementById('boardTilesLayer'); if(!layer) return;
   // Posiziona 30 caselle in cerchio: angolo -90° (in alto) -> giro orario
@@ -2821,13 +2872,13 @@ function renderBoard(){
     const ang=(idx/N)*Math.PI*2 - Math.PI/2; // -90° = in alto
     const rx=43, ry=43; // raggio in % (ellisse)
     const x=50+rx*Math.cos(ang), y=50+ry*Math.sin(ang);
-    const here=boardState.players.filter(p=>p.pos===tile.n);
-    const pawns=here.map(p=>'<span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:'+(p.n.includes('1')?'#FF3B30':p.n.includes('2')?'#22C55E':p.n.includes('3')?'#FFD93D':'#3B82F6')+';border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.6);font-size:10px;line-height:14px;text-align:center;color:#fff">●</span>').join('');
+    const here=[]; const pawns=''; // Pedine ora nel layer separato boardPawnsLayer (avatar 3D, non palline)
     const isTrap=boardState.traps[tile.n];
     const isCurrent = boardState.players[boardState.turn] && boardState.players[boardState.turn].pos===tile.n;
     html+='<div style="position:absolute;left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:'+tile.color+';border:3px solid '+(isCurrent?'#fff':tile.type==='traguardo'?'#FFE27A':'rgba(255,255,255,.35)')+';box-shadow:0 4px 14px rgba(0,0,0,.55),'+(isCurrent?'0 0 0 4px rgba(255,217,61,.6),0 0 22px rgba(255,217,61,.7)':'')+';display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:'+(tile.color==='#FFD93D'||tile.color==='#22C55E'?'#111':'#fff')+';z-index:3;cursor:default"><div style="font-size:18px;line-height:1">'+tile.emoji+'</div><div style="font-size:8px;font-weight:900;line-height:1.1;margin-top:1px">'+tile.n+'. '+tile.label+'</div>'+(pawns?'<div style="display:flex;gap:1px;margin-top:2px">'+pawns+'</div>':'')+(isTrap?'<div style="font-size:8px">💣</div>':'')+'</div>';
   });
   layer.innerHTML=html;
+  renderBoardPawns();
   const cur=boardState.players[boardState.turn]||boardState.players[0];
   const tn=document.getElementById('boardTurnName'); if(tn) tn.textContent=cur?cur.n:'—'; const dt=document.getElementById('boardDiceTurn'); if(dt) dt.textContent=cur?cur.n:'—'; const cs=document.getElementById('boardCoinsSide'); if(cs) cs.textContent=cur?cur.coins:0; const ci=document.getElementById('boardCoinIconSide'); if(ci) ci.innerHTML=coinPixelHTML(16); const ci2=document.getElementById('boardCoinIcon'); renderBoardActivePanel(); if(ci2) ci2.innerHTML=coinPixelHTML(16);
   const tp=document.getElementById('boardTurnPos'); if(tp) tp.textContent='Casella '+(cur?cur.pos:1)+' / 30';
@@ -2895,13 +2946,27 @@ function rollBoardDice(){
   };
   tickOnce();
 }
-function moveBoardPawn(steps){
+async function moveBoardPawn(steps){
   const cur=boardState.players[boardState.turn];
   let target=cur.pos+steps;
   if(target>30) target=30;
-  cur.pos=target;
-  const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎲 <b>'+cur.n+'</b> ha fatto <b>'+steps+'</b>! Avanza alla casella <b>'+target+'</b> — '+BOARD_TILES[target-1].label;
+  const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎲 <b>'+cur.n+'</b> ha fatto <b>'+steps+'</b>! Salta di casella in casella…';
+  // Salto casella per casella: tac, tac, tac — non teletrasporto
+  boardState.jumpingPlayer=cur.n;
+  const startPos=cur.pos;
+  for(let s=1;s<=steps;s++){
+    const next=Math.min(30, startPos+s);
+    if(next===cur.pos) break;
+    cur.pos=next;
+    playPawnTac();
+    renderBoard();
+    // Aspetta che il salto finisca (380ms) prima del prossimo tac
+    await new Promise(r=>setTimeout(r, 400));
+    if(cur.pos>=30) break;
+  }
+  boardState.jumpingPlayer=null;
   renderBoard();
+  if(log) log.innerHTML='🎲 <b>'+cur.n+'</b> ha fatto <b>'+steps+'</b>! Arriva alla casella <b>'+cur.pos+'</b> — '+BOARD_TILES[cur.pos-1].label;
   setTimeout(()=>{
     boardState.rolling=false;
     // NON riattivare il dado qui: se atterri su un minigioco, il dado resta bloccato finché non rispondi (boardCloseQuestion lo sblocca).
