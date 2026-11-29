@@ -388,8 +388,8 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
     <div id="boardActiveList" style="display:grid;gap:8px"></div>
     <div style="margin-top:10px;background:#1A1A1A;border:1px solid #333;border-radius:12px;padding:8px;text-align:center"><div style="font-size:11px;color:#aaa">Turno di</div><b id="boardLeftTurn" style="color:#FFD93D">—</b></div>
   </div>
-  <div id="boardWrap" style="flex:1;min-width:280px;max-width:760px;position:relative;perspective:1200px;padding:24px 10px 10px">
-    <div id="boardGrid" style="position:relative;width:100%;aspect-ratio:1/1;max-width:720px;margin:0 auto;background:radial-gradient(ellipse at center,#1B4D3E 0%,#0F3328 45%,#0A231C 100%);border-radius:50%;border:6px solid #C9A227;box-shadow:0 0 0 8px #0A1F18,0 30px 80px rgba(0,0,0,.6),0 18px 0 rgba(0,0,0,.35),inset 0 0 80px rgba(0,0,0,.45),inset 0 0 40px rgba(255,217,61,.08);overflow:visible;transform:perspective(1100px) rotateX(18deg) rotateZ(-1.5deg);transform-origin:center center">
+  <div id="boardWrap" style="flex:1;min-width:280px;max-width:760px;position:relative;perspective:1200px;padding:24px 10px 44px">
+    <div id="boardGrid" style="position:relative;width:100%;aspect-ratio:1/1;max-width:720px;margin:0 auto;background:radial-gradient(ellipse at center,#1B4D3E 0%,#0F3328 45%,#0A231C 100%);border-radius:50%;border:6px solid #C9A227;box-shadow:0 0 0 8px #0A1F18,0 30px 80px rgba(0,0,0,.6),0 18px 0 rgba(0,0,0,.35),inset 0 0 80px rgba(0,0,0,.45),inset 0 0 40px rgba(255,217,61,.08);overflow:visible;margin-bottom:36px;transform:perspective(1100px) rotateX(18deg) rotateZ(-1.5deg);transform-origin:center center">
       <!-- Centro MONE'S come nell'immagine -->
       <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:1;pointer-events:none">
         <div style="display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:nowrap">
@@ -409,7 +409,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
       <div id="boardPawnsLayer" style="position:absolute;inset:0;z-index:10;pointer-events:none"></div>
     </div>
     <!-- Legenda sotto, come nell'immagine -->
-    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px;font-size:11px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-size:11px;position:relative;z-index:20;background:rgba(0,0,0,.55);border:1px solid rgba(255,217,61,.25);border-radius:14px;padding:10px">
       <span style="background:#3B82F6;color:#fff;padding:4px 8px;border-radius:999px">🔵 Domanda</span>
       <span style="background:#00E5C7;color:#111;padding:4px 8px;border-radius:999px">⏱️ Prima o Dopo</span>
       <span style="background:#EF4444;color:#fff;padding:4px 8px;border-radius:999px">🚫 Intruso</span>
