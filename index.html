@@ -285,6 +285,27 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 .board-pawn.jumping .board-pawn-inner{animation:pawnJump .38s ease}
 .board-pawn-shadow{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:28px;height:7px;background:rgba(0,0,0,.45);border-radius:50%;filter:blur(2px)}
 .board-pawn-name{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;background:rgba(0,0,0,.75);color:#fff;font-size:9px;font-weight:900;padding:2px 6px;border-radius:999px;white-space:nowrap;border:1px solid rgba(255,255,255,.4)}
+</style><style>
+@keyframes boardAnsGlow{0%{box-shadow:0 0 0 0 rgba(255,217,61,.9);transform:scale(1)}50%{box-shadow:0 0 0 8px rgba(255,217,61,.5),0 0 30px rgba(255,217,61,.8);transform:scale(1.04)}100%{box-shadow:0 0 0 0 rgba(255,217,61,0);transform:scale(1.02)}}
+.board-ans-correct{animation:boardAnsGlow .9s ease 2 !important;background:linear-gradient(135deg,#FFD93D,#FFB800,#FF8A00)!important;color:#111!important;border-color:#FFE27A!important;box-shadow:0 0 30px rgba(255,217,61,.8)!important}
+@keyframes boardStarPop{0%{transform:scale(.5) rotate(-10deg);opacity:0}60%{transform:scale(1.15) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes boardTrapShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px) rotate(-2deg)}40%{transform:translateX(10px) rotate(2deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style><style>
+.dice-circle{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2A2A35,#111);border:4px solid #FFD93D;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 6px rgba(255,217,61,.12),0 0 30px rgba(255,217,61,.25);display:flex;align-items:center;justify-content:center;margin:0 auto;cursor:pointer;transition:transform .15s}
+.dice-circle:active{transform:scale(.94)}
+.dice-scene{width:64px;height:64px;perspective:600px}
+.dice-cube{width:64px;height:64px;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.9,.3,1.2)}
+.dice-cube.rolling{animation:diceSpin3D .18s linear infinite}
+@keyframes diceSpin3D{0%{transform:rotateX(0) rotateY(0)}25%{transform:rotateX(90deg) rotateY(90deg)}50%{transform:rotateX(180deg) rotateY(180deg)}75%{transform:rotateX(270deg) rotateY(270deg)}100%{transform:rotateX(360deg) rotateY(360deg)}}
+.dice-face{position:absolute;width:64px;height:64px;background:linear-gradient(135deg,#fff,#E8E8E8);border:2px solid #111;border-radius:12px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;box-sizing:border-box;box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(0,0,0,.12)}
+.dice-face:nth-child(1){transform:translateZ(32px)}
+.dice-face:nth-child(2){transform:rotateY(180deg) translateZ(32px)}
+.dice-face:nth-child(3){transform:rotateY(90deg) translateZ(32px)}
+.dice-face:nth-child(4){transform:rotateY(-90deg) translateZ(32px)}
+.dice-face:nth-child(5){transform:rotateX(90deg) translateZ(32px)}
+.dice-face:nth-child(6){transform:rotateX(-90deg) translateZ(32px)}
+.dice-pip{width:10px;height:10px;border-radius:50%;background:#111;align-self:center;justify-self:center;box-shadow:inset 0 1px 2px rgba(255,255,255,.3)}
+.dice-pip.red{background:#FF3B30}
 </style></head>
 <body><div id="moneAnsFlash"></div>
 <div id="introOverlay" onclick="skipIntro()">
@@ -399,7 +420,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
   <div id="boardDicePanel" style="width:170px;flex-shrink:0;background:#111;border:2px solid #FFD93D;border-radius:20px;padding:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);position:sticky;top:12px">
     <div style="font-size:11px;letter-spacing:2px;color:#FFD93D;font-weight:900">TURNO DI</div>
     <div id="boardDiceTurn" style="font-size:14px;font-weight:900;color:#fff;margin:2px 0 10px">—</div>
-    <button id="boardDiceBtn" onclick="rollBoardDice()" style="background:#fff;border:4px solid #111;border-radius:18px;width:104px;height:104px;font-size:56px;line-height:1;cursor:pointer;box-shadow:0 8px 0 #C9A227,0 12px 24px rgba(0,0,0,.5);transition:transform .12s,box-shadow .12s" onmousedown="this.style.transform='translateY(4px)';this.style.boxShadow='0 4px 0 #C9A227'" onmouseup="this.style.transform='translateY(0)';this.style.boxShadow='0 8px 0 #C9A227,0 12px 24px rgba(0,0,0,.5)'"><span id="boardDiceResult" style="display:block">🎲</span></button>
+    <div id="boardDiceBtn" onclick="rollBoardDice()" class="dice-circle" title="Tira il dado"><div class="dice-scene"><div id="boardDiceCube" class="dice-cube"><div class="dice-face"><div></div><div></div><div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip red"></div></div><div></div><div></div><div></div><div></div></div><div class="dice-face"><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div></div><div class="dice-face"><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div><div></div><div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip red"></div></div><div></div><div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div></div><div class="dice-face"><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div><div></div><div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div></div><div class="dice-face"><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div></div><div class="dice-face"><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip red"></div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div><div></div><div style="display:flex;align-items:center;justify-content:center"><div class="dice-pip"></div></div></div></div></div><span id="boardDiceResult" style="display:none">🎲</span></div>
     <div style="margin-top:10px;font-weight:900;color:#111;background:#FFD93D;border-radius:999px;padding:8px 10px;font-size:14px;cursor:pointer" onclick="rollBoardDice()">🎲 TIRA IL DADO</div>
     <div style="font-size:11px;color:#aaa;margin-top:8px;line-height:1.4">Tocca il dado<br>per tirare</div>
     <div style="margin-top:10px;background:#1A1A1A;border:1px solid #333;border-radius:12px;padding:8px"><div style="font-size:11px;color:#aaa">Le tue monete</div><div style="color:#FFD93D;font-weight:900;font-size:16px"><span id="boardCoinsSide">0</span> <span id="boardCoinIconSide"></span></div></div>
@@ -2699,13 +2720,26 @@ async function ensureBoardPool(){
     if(!window.movies || movies.length<10){ if(typeof useOfflineMovies==='function') useOfflineMovies(); }
   }catch(e){ console.log('ensureBoardPool',e); }
 }
+let boardLastFotogrammaTitle='';
 function boardPickMovieNoRepeat(filterFn){
   let f=boardPickMovie(filterFn);
-  // Se il film è già usato in questa partita, riprova con un altro (max 20 tentativi)
   let tries=0;
-  while(f && f.id && boardUsedFilmIds.has(f.id) && tries<20){ f=boardPickMovie(filterFn); tries++; }
+  // Controlla sia ID sia TITOLO (i 5 film fallback non hanno ID, quindi prima si ripetevano sempre)
+  const isUsed=(x)=>{ if(!x) return true; if(x.id && boardUsedFilmIds.has(x.id)) return true; if(x.title && boardUsedQKeys.has('title:'+x.title)) return true; return false; };
+  while(isUsed(f) && tries<30){ f=boardPickMovie(filterFn); tries++; }
+  // Se tutti i film sono usati, resetta e riprova (così non resta bloccato su Inception)
+  if(isUsed(f)){
+    boardUsedFilmIds.clear(); boardUsedQKeys.clear();
+    f=boardPickMovie(filterFn);
+  }
   if(f && f.id) boardUsedFilmIds.add(f.id);
-  else if(f && f.title) { const k='title:'+f.title; if(boardUsedQKeys.has(k) && tries<20){ /* fallback 5 film: evita loop infinito, accetta */ } boardUsedQKeys.add(k); }
+  if(f && f.title) boardUsedQKeys.add('title:'+f.title);
+  // Anti-ripetizione immediata per Fotogramma: mai 2 volte di fila lo stesso film
+  if(f && f.title===boardLastFotogrammaTitle){
+    let f2=boardPickMovie(filterFn); let t2=0;
+    while(f2 && f2.title===boardLastFotogrammaTitle && t2<20){ f2=boardPickMovie(filterFn); t2++; }
+    if(f2 && f2.title!==boardLastFotogrammaTitle){ f=f2; if(f.id) boardUsedFilmIds.add(f.id); boardUsedQKeys.add('title:'+f.title); }
+  }
   return f;
 }
 
@@ -2772,7 +2806,7 @@ function renderBoardLobbyPlayers(){
   const el=document.getElementById('boardLobbyPlayers'); if(!el) return;
   if(!window.players) window.players=[];
   if(!players.length){ el.innerHTML='<div style="background:#1A1A1A;border:1px dashed #444;border-radius:12px;padding:12px;text-align:center;color:#aaa;font-size:13px">Nessun giocatore ancora. Aggiungi il primo qui sopra.</div>'; return; }
-  el.innerHTML=players.map((p,i)=>'<div style="display:flex;align-items:center;gap:10px;background:#1A1A1A;border:1px solid #333;border-radius:12px;padding:10px">'+(typeof avatarPixelHTML==='function'&&p.avatar?avatarPixelHTML(p.avatar,44):'<span style="width:44px;height:44px;border-radius:12px;background:#FFD93D;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px">'+(i+1)+'</span>')+'<b style="flex:1">'+p.n+'</b><button onclick="removeBoardPlayer('+i+')" style="background:transparent;color:#FF3B30;border:1px solid #FF3B30;border-radius:999px;padding:4px 10px;cursor:pointer;font-size:12px">Rimuovi</button></div>').join('');
+  el.innerHTML=players.map((p,i)=>'<div style="display:flex;align-items:center;gap:10px;background:#1A1A1A;border:1px solid #333;border-radius:12px;padding:10px">'+(typeof avatarPixelHTML==='function'&&p.avatar?avatarPixelHTML(p.avatar,44):'<span style="width:44px;height:44px;border-radius:12px;background:#FFD93D;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px">'+(i+1)+'</span>')+'<div style="flex:1;line-height:1.2"><b>'+p.n+'</b>'+(p.avatar&&p.avatar.name?'<div style="font-size:12px;color:#FFD93D;font-weight:700">✨ '+p.avatar.name+'</div>':'<div style="font-size:11px;color:#666">Nessun avatar</div>')+'</div><button onclick="removeBoardPlayer('+i+')" style="background:transparent;color:#FF3B30;border:1px solid #FF3B30;border-radius:999px;padding:4px 10px;cursor:pointer;font-size:12px">Rimuovi</button></div>').join('');
 }
 function addBoardPlayer(){
   const inp=document.getElementById('boardNewPlayer'); const v=inp?inp.value.trim():'';
@@ -2882,7 +2916,7 @@ function renderBoard(){
   const cur=boardState.players[boardState.turn]||boardState.players[0];
   const tn=document.getElementById('boardTurnName'); if(tn) tn.textContent=cur?cur.n:'—'; const dt=document.getElementById('boardDiceTurn'); if(dt) dt.textContent=cur?cur.n:'—'; const cs=document.getElementById('boardCoinsSide'); if(cs) cs.textContent=cur?cur.coins:0; const ci=document.getElementById('boardCoinIconSide'); if(ci) ci.innerHTML=coinPixelHTML(16); const ci2=document.getElementById('boardCoinIcon'); renderBoardActivePanel(); if(ci2) ci2.innerHTML=coinPixelHTML(16);
   const tp=document.getElementById('boardTurnPos'); if(tp) tp.textContent='Casella '+(cur?cur.pos:1)+' / 30';
-  const bp=document.getElementById('boardPlayers'); if(bp) bp.innerHTML=boardState.players.map((p,i)=>'<div style="display:flex;align-items:center;gap:8px;background:'+(i===boardState.turn?'#FFD93D':'#111')+';color:'+(i===boardState.turn?'#111':'#fff')+';border:1px solid #333;border-radius:999px;padding:6px 14px 6px 6px;font-size:14px">'+(typeof avatarPixelHTML==='function'&&p.avatar?avatarPixelHTML(p.avatar,32):'')+'<span><b>'+p.n+'</b> — Casella '+p.pos+' • '+p.p+' pt • '+p.coins+' '+coinPixelHTML(14)+'</span></div>').join('');
+  const bp=document.getElementById('boardPlayers'); if(bp) bp.innerHTML=boardState.players.map((p,i)=>'<div style="display:flex;align-items:center;gap:8px;background:'+(i===boardState.turn?'#FFD93D':'#111')+';color:'+(i===boardState.turn?'#111':'#fff')+';border:1px solid #333;border-radius:999px;padding:6px 14px 6px 6px;font-size:14px">'+(typeof avatarPixelHTML==='function'&&p.avatar?avatarPixelHTML(p.avatar,32):'')+'<span><b>'+p.n+'</b>'+(p.avatar&&p.avatar.name?'<span style="color:#FFD93D;font-size:11px"> • '+p.avatar.name+'</span>':'')+' — Casella '+p.pos+' • '+p.p+' pt • '+p.coins+' '+coinPixelHTML(14)+'</span></div>').join('');
 }
 function playDiceRoll(){
   // Suono dado che rotola: colpi secchi di legno/plastica che rallentano, senza file esterni
@@ -2915,28 +2949,34 @@ function playDiceRoll(){
     setTimeout(()=>{ try{ const o=ctx.createOscillator(); o.type='sine'; o.frequency.value=320; const g=ctx.createGain(); g.gain.setValueAtTime(0.15, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.12); o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+0.14); }catch(e){} }, 1900);
   }catch(e){}
 }
+function boardDiceFaceTransform(v){
+  // Mostra la faccia giusta ruotando il cubo 3D (faccia 1 davanti, 6 dietro, 3 destra, 4 sinistra, 2 sopra, 5 sotto)
+  const map={1:'rotateX(0deg) rotateY(0deg)',2:'rotateX(-90deg) rotateY(0deg)',3:'rotateX(0deg) rotateY(-90deg)',4:'rotateX(0deg) rotateY(90deg)',5:'rotateX(90deg) rotateY(0deg)',6:'rotateX(0deg) rotateY(180deg)'};
+  return map[v]||map[1];
+}
 function rollBoardDice(){
   if(boardState.rolling) return;
   const cur=boardState.players[boardState.turn]; if(!cur) return;
   boardState.rolling=true;
-  const btn=document.getElementById('boardDiceBtn'); if(btn) btn.disabled=true;
+  const btn=document.getElementById('boardDiceBtn'); if(btn) btn.style.pointerEvents='none';
   playDiceRoll();
-  // Animazione dado LUNGA: 1.9s, 24 cambi, prima veloce poi rallenta (come un dado vero)
+  const cube=document.getElementById('boardDiceCube'); if(cube) cube.classList.add('rolling');
+  // Animazione dado 3D: gira in 3D per 1.9s, poi si ferma sulla faccia giusta
   let ticks=0;
   const totalTicks=24;
-  const dr0=document.getElementById('boardDiceResult'); if(dr0) dr0.style.transition='transform .12s'; 
   const tickOnce=()=>{
-    const r=Math.floor(Math.random()*6)+1;
-    const dr=document.getElementById('boardDiceResult'); if(dr){ dr.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][r]; dr.style.transform='rotate('+(Math.random()*30-15)+'deg) scale('+(1+Math.random()*0.15)+')'; }
     ticks++;
     if(ticks>=totalTicks){
+      if(cube) cube.classList.remove('rolling');
       let final=Math.floor(Math.random()*6)+1;
       // Bonus attivi: Fungo +2, Nebbia -2, Doppio Dado = tiri 2 volte e scegli il migliore
       const _pl=boardState.players[boardState.turn];
       if(_pl && _pl.diceMinus2){ final=Math.max(1, final-2); _pl.diceMinus2=false; }
       if(_pl && _pl.bonus==='fungo'){ final=Math.min(6, final+2); _pl.bonus=null; try{ renderBoardActivePanel(); }catch(e){} }
       if(_pl && _pl.bonus==='doppio'){ const second=Math.floor(Math.random()*6)+1; final=Math.max(final, second); _pl.bonus=null; try{ renderBoardActivePanel(); }catch(e){} const _log=document.getElementById('boardLog'); if(_log) _log.innerHTML='⭐ Doppio Dado! Hai fatto '+final+' e '+second+' → prendi il migliore: <b>'+final+'</b>'; }
-      const dr2=document.getElementById('boardDiceResult'); if(dr2){ dr2.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][final]; dr2.style.transform='rotate(0deg) scale(1.25)'; setTimeout(()=>{ if(dr2) dr2.style.transform='rotate(0deg) scale(1)'; }, 180); }
+      const dr2=document.getElementById('boardDiceResult'); if(dr2){ dr2.textContent=String(final); }
+      if(cube){ cube.style.transform=boardDiceFaceTransform(final); }
+      setTimeout(()=>{ const b2=document.getElementById('boardDiceBtn'); if(b2) b2.style.pointerEvents='auto'; }, 200);
       moveBoardPawn(final);
     } else {
       // Rallenta: intervallo da 45ms a 140ms
@@ -2979,6 +3019,18 @@ async function moveBoardPawn(steps){
     }
   }, 700);
 }
+function boardShowCenterAlert(emojiTitle, bigText, desc, color, cb){
+  const el=document.getElementById('boardTileIntro'); if(!el){ if(cb) cb(); return; }
+  el.style.display='flex';
+  el.innerHTML='<div style="animation:boardStarPop .6s ease;text-align:center;max-width:90vw"><div style="font-size:64px;filter:drop-shadow(0 0 24px '+color+')">'+emojiTitle.split(' ')[0]+'</div><div style="font-family:Georgia,serif;font-weight:900;font-size:clamp(24px,6vw,44px);color:'+color+';text-shadow:0 4px 30px '+color+';margin:8px 0">'+emojiTitle+'</div><div style="color:#fff;font-size:18px;font-weight:900">'+bigText+'</div><div style="color:#aaa;font-size:13px;margin-top:8px;line-height:1.5;max-width:420px;margin-left:auto;margin-right:auto">'+desc+'</div><button onclick="document.getElementById(\'boardTileIntro\').style.display=\'none\';document.getElementById(\'boardTileIntro\').innerHTML=\'\';" style="margin-top:14px;background:'+color+';color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer">Avanti →</button></div>';
+  try{ playDing(); }catch(e){}
+  // Chiude anche da solo dopo 2.2s se non premi Avanti, ma non chiama cb 2 volte
+  let done=false;
+  const close=()=>{ if(done) return; done=true; el.style.display='none'; el.innerHTML=''; if(cb) cb(); };
+  setTimeout(close, 2600);
+  // Il bottone Avanti chiude subito
+  const btn=el.querySelector('button'); if(btn) btn.onclick=()=>close();
+}
 function landOnBoardTile(player){
   const tile=BOARD_TILES[player.pos-1];
   const log=document.getElementById('boardLog');
@@ -2990,11 +3042,11 @@ function landOnBoardTile(player){
     delete boardState.traps[player.pos+3];
     if(log) log.innerHTML=msg;
     renderBoard();
-    nextBoardTurn();
+    boardShowCenterAlert('💣 TRAPPOLA DI '+player.n.toUpperCase()+'!','Torna indietro di 3 caselle','Un avversario aveva messo una bomba qui! La tua pedina torna indietro di 3. Occhio alle 💣!', '#FF3B30', ()=>{ nextBoardTurn(); });
     return;
   }
-  if(tile.type==='trappola'){ player.pos=Math.max(1, player.pos-2); msg='💣 Trappola! Torni indietro di 2 → casella '+player.pos; if(log) log.innerHTML=msg; renderBoard(); nextBoardTurn(); return; }
-  if(tile.type==='bonus'){ player.coins+=5; addCoins(5); msg='⭐ Stella! +5 monete! Ora hai '+player.coins+' 🪙'; if(log) log.innerHTML=msg; renderBoard(); nextBoardTurn(); return; }
+  if(tile.type==='trappola'){ const from=player.pos; player.pos=Math.max(1, player.pos-2); msg='💣 Trappola! Torni indietro di 2 → casella '+player.pos; if(log) log.innerHTML=msg; renderBoard(); boardShowCenterAlert('💣 TRAPPOLA!','Torna indietro di 2 caselle','Eri alla casella '+from+', la trappola ti manda alla casella '+player.pos+'. La pedina torna indietro saltando. Attento alle caselle 💣!', '#FF3B30', ()=>{ nextBoardTurn(); }); return; }
+  if(tile.type==='bonus'){ player.coins+=5; player.p+=50; addCoins(5); msg='⭐ Stella! +5 monete e +50 punti! Ora hai '+player.coins+' 🪙 e '+player.p+' pt'; if(log) log.innerHTML=msg; renderBoard(); boardShowCenterAlert('⭐ STELLA!','+5 '+coinPixelHTML(20)+' e +50 punti!','Hai preso la Stella! Le monete si vedono a sinistra, i punti salgono. Continua così!', '#FFD93D', ()=>{ nextBoardTurn(); }); return; }
   if(tile.type==='traguardo'){ msg='🏆 TRAGUARDO! <b>'+player.n+'</b> vince la serata! +20 monete!'; addCoins(20); if(log) log.innerHTML=msg; renderBoard(); setTimeout(()=>{ alert('🏆 '+player.n+' vince la serata! +20 monete!'); }, 400); return; }
   // Duello: va a boardAskQuestion (domanda duello +200pt), non più +50 finto
   // Caselle minigioco: prima animazione premium che preannuncia la casella, poi domanda vera
@@ -3126,7 +3178,7 @@ function boardAskQuestion(tile, player){
         const ok=chosen===correctIdx;
         qBox.querySelectorAll('button[data-i]').forEach((b,bi)=>{
           b.disabled=true;
-          if(bi===correctIdx){ b.style.background='linear-gradient(135deg,#FFD93D,#FFB800)'; b.style.color='#111'; b.style.borderColor='#FFE27A'; }
+          if(bi===correctIdx){ b.style.background='linear-gradient(135deg,#FFD93D,#FFB800)'; b.style.color='#111'; b.style.borderColor='#FFE27A'; b.classList.add('board-ans-correct'); b.style.boxShadow='0 0 30px rgba(255,217,61,.9)'; }
           else if(bi===chosen){ b.style.background='#FF3B30'; b.style.color='#fff'; }
           else { b.style.opacity='.5'; }
         });
@@ -3147,7 +3199,7 @@ function boardAskQuestion(tile, player){
   // === CLIP ELIMINATA v8.1: tolta per problemi video / domande non inerenti. Al suo posto: Fotogramma / Locandina / Colonna. In futuro: clip caricate da te. ===
   // === FOTOGRAMMA — frame vero del film da TMDB ===
   if(tile.type==='fotogramma'){
-    const film=boardPickMovieNoRepeat();
+    const film=boardPickMovieNoRepeat(); boardLastFotogrammaTitle=film.title;
     const wrongs=boardWrongTitles(film.title,3);
     const opts=[film.title, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     const correctIdx=opts.indexOf(film.title);
@@ -3162,7 +3214,7 @@ function boardAskQuestion(tile, player){
         qDiv.querySelectorAll('button[data-i]').forEach(btn=>{
           btn.onclick=()=>{
             const chosen=parseInt(btn.getAttribute('data-i')); const ok=chosen===correctIdx;
-            qDiv.querySelectorAll('button[data-i]').forEach((b,bi)=>{ b.disabled=true; if(bi===correctIdx){ b.style.background='linear-gradient(135deg,#FFD93D,#FFB800)'; b.style.color='#111'; b.style.borderColor='#FFE27A'; } else if(bi===chosen){ b.style.background='#FF3B30'; b.style.color='#fff'; } else b.style.opacity='.5'; });
+            qDiv.querySelectorAll('button[data-i]').forEach((b,bi)=>{ b.disabled=true; if(bi===correctIdx){ b.style.background='linear-gradient(135deg,#FFD93D,#FFB800)'; b.style.color='#111'; b.style.borderColor='#FFE27A'; b.classList.add('board-ans-correct'); b.style.boxShadow='0 0 30px rgba(255,217,61,.9)'; } else if(bi===chosen){ b.style.background='#FF3B30'; b.style.color='#fff'; } else b.style.opacity='.5'; });
             if(ok){ player.p+=100; player.coins+=2; addCoins(2); try{ playDing(); }catch(e){} qDiv.innerHTML+='<div style="text-align:center;margin-top:12px;animation:boardCorrectGold .6s ease"><div style="display:inline-block;position:relative;overflow:hidden;background:linear-gradient(135deg,#FFD93D,#FFB800);color:#111;border-radius:14px;padding:12px 18px;font-weight:900;font-size:18px;box-shadow:0 10px 30px rgba(255,217,61,.5)">✨ ✅ GIUSTO! +100pt e +2 🪙<span style="position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);left:-80%;animation:boardGoldSweep 1s ease forwards"></span></div></div><p style="text-align:center;color:#aaa;font-size:13px">'+film.title+' — uscito nel '+film.year+'</p><button onclick="boardCloseQuestion()" style="background:#06B6D4;color:#fff;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
             else { try{ playWrong(); }catch(e){} qDiv.innerHTML+='<div style="text-align:center;margin-top:10px;color:#FF3B30;font-weight:900">❌ SBAGLIATO. Era: '+opts[correctIdx]+'</div><p style="text-align:center;color:#aaa;font-size:13px">'+film.title+' — uscito nel '+film.year+'</p><button onclick="boardCloseQuestion()" style="background:#06B6D4;color:#fff;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
             renderBoard();
