@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0A0A0F;color:#F5F2EB;font-family:Arial,sans-serif}
 header{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 20px;background:rgba(10,10,15,.92);position:sticky;top:0;z-index:10;border-bottom:1px solid rgba(255,255,255,.08)}
-.logo{font-weight:900;font-size:22px}.logo span{color:#C9A227;font-size:28px}
+.logo{font-weight:900;font-size:16px}.logo span{color:#C9A227;font-size:28px}
 .btn{border:none;cursor:pointer;border-radius:999px;padding:14px 22px;font-weight:900;font-size:16px}.btn:active{transform:scale(.97)}
 .btn-yellow{background:#C9A227;color:#0A0A0F}.btn-pink{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18)}.btn-teal{background:#C9A227;color:#0A0A0F}
 .wrap{max-width:1100px;margin:0 auto;padding:20px}
@@ -284,14 +284,14 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 .board-pawn-inner{width:38px;height:38px;border-radius:12px;overflow:hidden;border:3px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.45),0 10px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.6);background:#111;transform:perspective(200px) rotateX(8deg);display:grid;grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(16,1fr);image-rendering:pixelated}
 .board-pawn.jumping .board-pawn-inner{animation:pawnJump .38s ease}
 .board-pawn-shadow{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:28px;height:7px;background:rgba(0,0,0,.45);border-radius:50%;filter:blur(2px)}
-.board-pawn-name{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;background:rgba(0,0,0,.75);color:#fff;font-size:9px;font-weight:900;padding:2px 6px;border-radius:999px;white-space:nowrap;border:1px solid rgba(255,255,255,.4)}
+.board-pawn-name{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;background:rgba(0,0,0,.75);color:#fff;font-size:7px;font-weight:900;padding:2px 6px;border-radius:999px;white-space:nowrap;border:1px solid rgba(255,255,255,.4)}
 </style><style>
 @keyframes boardAnsGlow{0%{box-shadow:0 0 0 0 rgba(255,217,61,.9);transform:scale(1)}50%{box-shadow:0 0 0 8px rgba(255,217,61,.5),0 0 30px rgba(255,217,61,.8);transform:scale(1.04)}100%{box-shadow:0 0 0 0 rgba(255,217,61,0);transform:scale(1.02)}}
 .board-ans-correct{animation:boardAnsGlow .9s ease 2 !important;background:linear-gradient(135deg,#FFD93D,#FFB800,#FF8A00)!important;color:#111!important;border-color:#FFE27A!important;box-shadow:0 0 30px rgba(255,217,61,.8)!important}
 @keyframes boardStarPop{0%{transform:scale(.5) rotate(-10deg);opacity:0}60%{transform:scale(1.15) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes boardTrapShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px) rotate(-2deg)}40%{transform:translateX(10px) rotate(2deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 </style><style>
-.dice-circle{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2A2A35,#111);border:4px solid #FFD93D;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 6px rgba(255,217,61,.12),0 0 30px rgba(255,217,61,.25);display:flex;align-items:center;justify-content:center;margin:0 auto;cursor:pointer;transition:transform .15s}
+.dice-circle{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF8E1,#FFD93D);border:4px solid #8B4513;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 6px rgba(255,217,61,.12),0 0 30px rgba(255,217,61,.25);display:flex;align-items:center;justify-content:center;margin:0 auto;cursor:pointer;transition:transform .15s}
 .dice-circle:active{transform:scale(.94)}
 .dice-scene{width:64px;height:64px;perspective:600px}
 .dice-cube{width:64px;height:64px;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.9,.3,1.2)}
@@ -306,6 +306,10 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 .dice-face:nth-child(6){transform:rotateX(-90deg) translateZ(32px)}
 .dice-pip{width:10px;height:10px;border-radius:50%;background:#111;align-self:center;justify-self:center;box-shadow:inset 0 1px 2px rgba(255,255,255,.3)}
 .dice-pip.red{background:#FF3B30}
+</style><style>
+#boardGrid{will-change:transform}
+#boardTilesLayer>div{will-change:transform}
+@media(max-width:560px){#boardGrid{transform:perspective(900px) rotateX(14deg) rotateZ(-1.5deg)!important} #boardTilesLayer>div{width:48px!important;height:36px!important} #boardTilesLayer>div>div:first-child{font-size:16px!important}}
 </style></head>
 <body><div id="moneAnsFlash"></div>
 <div id="introOverlay" onclick="skipIntro()">
@@ -384,15 +388,19 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
     <div id="boardActiveList" style="display:grid;gap:8px"></div>
     <div style="margin-top:10px;background:#1A1A1A;border:1px solid #333;border-radius:12px;padding:8px;text-align:center"><div style="font-size:11px;color:#aaa">Turno di</div><b id="boardLeftTurn" style="color:#FFD93D">—</b></div>
   </div>
-  <div id="boardWrap" style="flex:1;min-width:280px;max-width:760px;position:relative">
-    <div id="boardGrid" style="position:relative;width:100%;aspect-ratio:1/1;max-width:720px;margin:0 auto;background:radial-gradient(ellipse at center,#1A1A22 0%,#0A0A0F 70%);border-radius:50%;border:4px solid #C9A227;box-shadow:0 0 0 6px #111,0 0 60px rgba(255,217,61,.25),inset 0 0 80px rgba(0,0,0,.7);overflow:hidden">
+  <div id="boardWrap" style="flex:1;min-width:280px;max-width:760px;position:relative;perspective:1200px;padding:24px 10px 10px">
+    <div id="boardGrid" style="position:relative;width:100%;aspect-ratio:1/1;max-width:720px;margin:0 auto;background:radial-gradient(ellipse at center,#1B4D3E 0%,#0F3328 45%,#0A231C 100%);border-radius:50%;border:6px solid #C9A227;box-shadow:0 0 0 8px #0A1F18,0 30px 80px rgba(0,0,0,.6),0 18px 0 rgba(0,0,0,.35),inset 0 0 80px rgba(0,0,0,.45),inset 0 0 40px rgba(255,217,61,.08);overflow:visible;transform:perspective(1100px) rotateX(18deg) rotateZ(-1.5deg);transform-origin:center center">
       <!-- Centro MONE'S come nell'immagine -->
-      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58%;aspect-ratio:1/1;background:radial-gradient(ellipse at center,#1A1A1A 0%,#000 75%);border-radius:50%;border:3px solid #FFD93D;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;box-shadow:0 0 50px rgba(255,217,61,.3),inset 0 0 40px rgba(255,217,61,.08);z-index:1">
-        <div style="font-size:11px;letter-spacing:4px;color:#FFD93D;font-weight:900">★ ★ ★</div>
-        <div style="font-family:Georgia,serif;font-weight:900;font-size:clamp(22px,5.5vw,42px);line-height:.95;color:#FFD93D;text-shadow:0 2px 20px rgba(255,217,61,.5)">MONE'S<br><span style="font-size:.62em;letter-spacing:2px">CINEMA PARTY</span></div>
-        <div style="font-size:22px;margin:6px 0">🎬 🍿 🎭</div>
-        <div style="font-size:11px;color:#aaa;line-height:1.4">Tira il dado • Muovi la pedina<br>La casella decide il minigioco</div>
-        <div style="margin-top:8px;background:#FFD93D;color:#111;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900">30 CASELLE • 11 MINIGIOCHI</div>
+      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:1;pointer-events:none">
+        <div style="display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:nowrap">
+          <div style="width:60px;height:60px;min-width:60px;border-radius:16px;background:linear-gradient(135deg,#FFD93D,#C9A227);display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(255,217,61,.55),0 6px 16px rgba(0,0,0,.4);font-size:34px;line-height:1">🎬</div>
+          <div style="display:flex;flex-direction:column;line-height:1;text-align:left">
+            <div style="font-family:Georgia,serif;font-weight:900;font-size:clamp(30px,6vw,50px);letter-spacing:.5px;color:#FFD93D;text-shadow:0 2px 20px rgba(255,217,61,.5)">MONE'S</div>
+            <div style="font-family:Georgia,serif;font-weight:900;font-size:clamp(20px,4vw,34px);letter-spacing:2px;color:#FFFFFF;text-shadow:0 2px 18px rgba(255,255,255,.35);margin-top:2px">CINEMA PARTY</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;width:64px;height:3px;background:linear-gradient(90deg,transparent,#FFD93D,transparent);border-radius:2px"></div>
+        <div style="font-size:11px;color:rgba(255,255,255,.85);line-height:1.4;margin-top:8px;text-shadow:0 1px 6px rgba(0,0,0,.6)">Tira il dado • Muovi la pedina<br>La casella decide il minigioco</div>
       </div>
       <!-- Luci intorno al bordo -->
       <div id="boardLights" style="position:absolute;inset:0;pointer-events:none;z-index:0"></div>
@@ -2882,7 +2890,7 @@ function playPawnTac(){
 }
 function boardTilePos(n){
   const N=BOARD_TILES.length; const idx=n-1;
-  const ang=(idx/N)*Math.PI*2 - Math.PI/2; const rx=43, ry=43;
+  const ang=(idx/N)*Math.PI*2 - Math.PI/2; const rx=46, ry=46;
   return {x:50+rx*Math.cos(ang), y:50+ry*Math.sin(ang)};
 }
 function renderBoardPawns(){
@@ -2925,12 +2933,12 @@ function renderBoard(){
   }
   BOARD_TILES.forEach((tile,idx)=>{
     const ang=(idx/N)*Math.PI*2 - Math.PI/2; // -90° = in alto
-    const rx=43, ry=43; // raggio in % (ellisse)
+    const rx=46, ry=46; // raggio 46%: 69px a casella, casella 64px = 5px di aria, mai sovrapposte
     const x=50+rx*Math.cos(ang), y=50+ry*Math.sin(ang);
     const here=[]; const pawns=''; // Pedine ora nel layer separato boardPawnsLayer (avatar 3D, non palline)
     const isTrap=boardState.traps[tile.n];
     const isCurrent = boardState.players[boardState.turn] && boardState.players[boardState.turn].pos===tile.n;
-    html+='<div style="position:absolute;left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:'+tile.color+';border:3px solid '+(isCurrent?'#fff':tile.type==='traguardo'?'#FFE27A':'rgba(255,255,255,.35)')+';box-shadow:0 4px 14px rgba(0,0,0,.55),'+(isCurrent?'0 0 0 4px rgba(255,217,61,.6),0 0 22px rgba(255,217,61,.7)':'')+';display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:'+(tile.color==='#FFD93D'||tile.color==='#22C55E'?'#111':'#fff')+';z-index:3;cursor:default"><div style="font-size:18px;line-height:1">'+tile.emoji+'</div><div style="font-size:8px;font-weight:900;line-height:1.1;margin-top:1px">'+tile.n+'. '+tile.label+'</div>'+(pawns?'<div style="display:flex;gap:1px;margin-top:2px">'+pawns+'</div>':'')+(isTrap?'<div style="font-size:8px">💣</div>':'')+'</div>';
+    html+='<div style="position:absolute;left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%);width:64px;height:46px;border-radius:10px;background:linear-gradient(180deg,'+tile.color+' 0%,'+tile.color+' 78%,rgba(0,0,0,.18) 100%);border:3px solid '+(isCurrent?'#FFE27A':'#fff')+';box-shadow:0 6px 0 rgba(0,0,0,.28),0 12px 22px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.12),'+(isCurrent?'0 0 0 4px rgba(255,217,61,.6),0 0 26px rgba(255,217,61,.8)':'')+';display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:'+(tile.color==='#FFD93D'||tile.color==='#22C55E'?'#111':'#fff')+';z-index:3;cursor:default"><div style="font-size:22px;line-height:1">'+tile.emoji+'</div><div style="font-size:9px;font-weight:900;line-height:1.1;margin-top:2px">'+tile.n+'. '+tile.label+'</div>'+(pawns?'<div style="display:flex;gap:1px;margin-top:2px">'+pawns+'</div>':'')+(isTrap?'<div style="font-size:8px">💣</div>':'')+'</div>';
   });
   layer.innerHTML=html;
   renderBoardPawns();
