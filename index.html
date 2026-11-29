@@ -344,7 +344,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
         <div style="font-family:Georgia,serif;font-weight:900;font-size:clamp(22px,5.5vw,42px);line-height:.95;color:#FFD93D;text-shadow:0 2px 20px rgba(255,217,61,.5)">MONE'S<br><span style="font-size:.62em;letter-spacing:2px">CINEMA PARTY</span></div>
         <div style="font-size:22px;margin:6px 0">🎬 🍿 🎭</div>
         <div style="font-size:11px;color:#aaa;line-height:1.4">Tira il dado • Muovi la pedina<br>La casella decide il minigioco</div>
-        <div style="margin-top:8px;background:#FFD93D;color:#111;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900">30 CASELLE • 10 MINIGIOCHI</div>
+        <div style="margin-top:8px;background:#FFD93D;color:#111;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900">30 CASELLE • 9 MINIGIOCHI</div>
       </div>
       <!-- Luci intorno al bordo -->
       <div id="boardLights" style="position:absolute;inset:0;pointer-events:none;z-index:0"></div>
@@ -355,7 +355,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
     <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px;font-size:11px">
       <span style="background:#3B82F6;color:#fff;padding:4px 8px;border-radius:999px">🔵 Domanda</span>
       <span style="background:#A855F7;color:#fff;padding:4px 8px;border-radius:999px">🟣 Fantascienza</span>
-      <span style="background:#FFD93D;color:#111;padding:4px 8px;border-radius:999px">🎬 Clip 30s</span>
+      
       <span style="background:#22C55E;color:#fff;padding:4px 8px;border-radius:999px">🖼️ Locandina</span>
       <span style="background:#06B6D4;color:#fff;padding:4px 8px;border-radius:999px">🎞️ Fotogramma</span>
       <span style="background:#EC4899;color:#fff;padding:4px 8px;border-radius:999px">🎭 Chi Sono?</span>
@@ -1081,8 +1081,8 @@ function _showClipPicker_old(){
   </div>`;
   box.scrollIntoView({behavior:'smooth'});
 }
-function startClipRound(){ showClipPicker(); }
-function startClipVideo(idx){
+function startClipRound(){ /* Clip eliminata v8.1 */ return; showClipPicker(); }
+function startClipVideo(idx){ /* Clip eliminata v8.1 — in futuro clip caricate da te */ return;
   const clip=CLIP_ROUNDS[idx]; if(!clip) return;
   clipCurrent=clip; clipRoundActive=true; clipRoundIdx=0; clipRoundScore=0;
   const box=document.getElementById('clipBox'); if(!box) return;
@@ -1880,7 +1880,7 @@ async function generaDomande(){
     let cat;
     if(Math.random()<0.95){ cat=ALGO_CATS[Math.floor(Math.random()*ALGO_CATS.length)]; }
     else { cat=CURATED_CATS[Math.floor(Math.random()*CURATED_CATS.length)]; }
-    if(cat==='voto'||cat==='ordina') cat='clip';
+    if(cat==='voto'||cat==='ordina') cat='anno'; // Clip eliminata v8.1: voto/ordina -> domanda Anno, mai più clip
     picked.push({m,cat});
   }
   // GENERA CON GARANZIA: continua finché non hai numQ domande, non fermarti a 1-2
@@ -2585,7 +2585,7 @@ let BOARD_TILES=[
  {n:1,type:'start',label:'START',emoji:'🏁',color:'#FFD93D'},
  {n:2,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
  {n:3,type:'fantascienza',label:'Fantascienza',emoji:'🟣',color:'#A855F7'},
- {n:4,type:'clip',label:'Clip 30s',emoji:'🎬',color:'#FFD93D'},
+ {n:4,type:'fotogramma',label:'Fotogramma',emoji:'🎞️',color:'#06B6D4'},
  {n:5,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
  {n:6,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
  {n:7,type:'fotogramma',label:'Fotogramma',emoji:'🎞️',color:'#06B6D4'},
@@ -2596,14 +2596,14 @@ let BOARD_TILES=[
  {n:12,type:'duello',label:'DUELLO',emoji:'⚔️',color:'#EF4444'},
  {n:13,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
  {n:14,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
- {n:15,type:'clip',label:'Clip 30s',emoji:'🎬',color:'#FFD93D'},
+ {n:15,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
  {n:16,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
  {n:17,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
  {n:18,type:'chisono',label:'Chi Sono?',emoji:'🎭',color:'#EC4899'},
  {n:19,type:'colonna',label:'Colonna Sonora',emoji:'🎵',color:'#F97316'},
  {n:20,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
  {n:21,type:'fantascienza',label:'Fantascienza',emoji:'🟣',color:'#A855F7'},
- {n:22,type:'clip',label:'Clip 30s',emoji:'🎬',color:'#FFD93D'},
+ {n:22,type:'colonna',label:'Colonna Sonora',emoji:'🎵',color:'#F97316'},
  {n:23,type:'fotogramma',label:'Fotogramma',emoji:'🎞️',color:'#06B6D4'},
  {n:24,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
  {n:25,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
@@ -2769,7 +2769,7 @@ function moveBoardPawn(steps){
     // NON riattivare il dado qui: se atterri su un minigioco, il dado resta bloccato finché non rispondi (boardCloseQuestion lo sblocca).
     // Se è trappola/bonus/traguardo, landOnBoardTile chiama nextBoardTurn che sblocca via boardClose? No: per quelle, sblocchiamo dopo.
     const tile2=BOARD_TILES[cur.pos-1];
-    const isMini=['classica','fantascienza','clip','locandina','fotogramma','chisono','colonna','duello'].includes(tile2?tile2.type:'');
+    const isMini=['classica','fantascienza','locandina','fotogramma','chisono','colonna','duello'].includes(tile2?tile2.type:'');
     landOnBoardTile(cur);
     if(!isMini){
       const btn=document.getElementById('boardDiceBtn'); if(btn) btn.disabled=false;
@@ -2851,32 +2851,7 @@ function boardAskQuestion(tile, player){
       };
     });
   };
-  // === CLIP 30s ===
-  if(tile.type==='clip'){
-    const clips=(typeof CLIP_ROUNDS!=='undefined'?CLIP_ROUNDS:[]);
-    const c=clips[Math.floor(Math.random()*clips.length)]||{title:'Pulp Fiction',trailerId:'tGpTpVyI_OQ',start:0,dur:30,qs:[{q:'Che film hai visto?',a:'Pulp Fiction',w:['Le Iene','Kill Bill','Jackie Brown'],pts:100,exp:'Era Pulp Fiction.'}]};
-    const qq=c.qs[Math.floor(Math.random()*c.qs.length)];
-    const opts=[qq.a, ...qq.w]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    const correctIdx=opts.indexOf(qq.a);
-    qBox.innerHTML='<div style="text-align:center"><b style="color:#FFD93D">🎬 CLIP 30s — '+c.title+'</b><p style="color:#fff;font-size:14px;margin:6px 0">Guarda la clip (tocca per farla partire), poi rispondi. Se il video non va, tocca "Video non disponibile" e rispondi lo stesso.</p><div style="position:relative;max-width:480px;margin:0 auto;border-radius:12px;overflow:hidden;border:2px solid #FFD93D;background:#000;aspect-ratio:16/9"><div id="boardClipCover" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111;cursor:pointer;text-align:center;padding:12px"><div style="font-size:40px">🎬</div><div style="font-weight:900;color:#fff">▶️ Guarda la clip (30s)</div><div style="font-size:12px;color:#aaa">'+c.title+'</div></div><div id="boardClipFrame" style="position:absolute;inset:0"></div></div><button id="boardClipFallback" style="margin-top:8px;background:transparent;color:#aaa;border:1px solid #444;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:12px">Video non disponibile? Tocca qui →</button><div id="boardClipQ" style="display:none;margin-top:10px"></div></div>';
-    const cover=document.getElementById('boardClipCover');
-    const showClipQ=()=>{
-      const qDiv=document.getElementById('boardClipQ'); if(!qDiv) return; qDiv.style.display='block';
-      qDiv.innerHTML='<h3 style="color:#fff;font-size:17px;margin:0 0 8px">'+qq.q+'</h3><div style="display:grid;gap:8px">'+opts.map((o,i)=>'<button data-i="'+i+'" style="background:#26262E;color:#fff;border:2px solid #333;border-radius:12px;padding:12px;font-size:15px;cursor:pointer;text-align:left">'+['A','B','C','D'][i]+' — '+o+'</button>').join('')+'</div>';
-      qDiv.querySelectorAll('button[data-i]').forEach(btn=>{
-        btn.onclick=()=>{
-          const chosen=parseInt(btn.getAttribute('data-i')); const ok=chosen===correctIdx;
-          qDiv.querySelectorAll('button[data-i]').forEach((b,bi)=>{ b.disabled=true; if(bi===correctIdx){ b.style.background='linear-gradient(135deg,#FFD93D,#FFB800)'; b.style.color='#111'; } else if(bi===chosen){ b.style.background='#FF3B30'; b.style.color='#fff'; } else b.style.opacity='.5'; });
-          if(ok){ player.p+=100; player.coins+=2; addCoins(2); try{ playDing(); }catch(e){} qDiv.innerHTML+='<div style="text-align:center;margin-top:10px;color:#FFD93D;font-weight:900">✅ GIUSTO! +100pt e +2 🪙</div><p style="text-align:center;color:#aaa;font-size:13px">'+qq.exp+'</p><button onclick="boardCloseQuestion()" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
-          else { try{ playWrong(); }catch(e){} qDiv.innerHTML+='<div style="text-align:center;margin-top:10px;color:#FF3B30;font-weight:900">❌ SBAGLIATO. Era: '+opts[correctIdx]+'</div><p style="text-align:center;color:#aaa;font-size:13px">'+qq.exp+'</p><button onclick="boardCloseQuestion()" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
-          renderBoard();
-        };
-      });
-    };
-    if(cover) cover.onclick=()=>{ const fr=document.getElementById('boardClipFrame'); if(fr) fr.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+c.trailerId+'?start='+(c.start||0)+'&end='+((c.start||0)+(c.dur||30))+'&autoplay=1&mute=0&controls=0&rel=0&modestbranding=1&playsinline=1&vq=hd2160&hd=1" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>'; cover.style.display='none'; setTimeout(showClipQ, 8000); const skip=document.createElement('button'); skip.textContent='Ho visto la clip → Rispondi'; skip.style.cssText='margin-top:8px;background:#FFD93D;color:#111;border:none;border-radius:999px;padding:10px 18px;font-weight:900;cursor:pointer'; skip.onclick=showClipQ; cover.parentNode.parentNode.appendChild(skip); };
-    const fb=document.getElementById('boardClipFallback'); if(fb) fb.onclick=showClipQ;
-    return;
-  }
+  // === CLIP ELIMINATA v8.1: tolta per problemi video / domande non inerenti. Al suo posto: Fotogramma / Locandina / Colonna. In futuro: clip caricate da te. ===
   // === FOTOGRAMMA — frame vero del film da TMDB ===
   if(tile.type==='fotogramma'){
     const film=boardPickMovie();
