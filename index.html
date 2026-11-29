@@ -419,6 +419,21 @@ body.board-mode #boardOverlayBg{z-index:3999!important}
   #boardGrid > div:not(#boardLights):not(#boardTilesLayer):not(#boardPawnsLayer){transform:translate(-50%,-50%) scale(.55)!important}
 }
 </style>
+<style id="mone-game-page">
+/* PAGINA SOLO-GIOCO v8.12 — come il tabellone: INIZIA = altra pagina. Solo domanda + risposte + suoi menu. Niente header, niente nav, niente scroll per cercare la partita. */
+body.game-mode{overflow:hidden!important;height:100dvh!important}
+body.game-mode header, body.game-mode .nav{display:none!important}
+body.game-mode .wrap{max-width:none!important;margin:0!important;padding:0!important}
+body.game-mode #s-gioco.active, body.game-mode #s-ris.active, body.game-mode #s-finale.active{position:fixed!important;inset:0!important;z-index:2000!important;display:block!important;background:#0A0A0F!important;height:100dvh!important;max-height:100dvh!important;width:100%!important;max-width:none!important;overflow-y:auto!important;overflow-x:hidden!important;padding:12px 12px 32px!important;margin:0!important}
+body.game-mode #s-gioco.active > *, body.game-mode #s-ris.active > *, body.game-mode #s-finale.active > *{max-width:720px;margin-left:auto;margin-right:auto}
+body.game-mode #s-gioco.active .answers{max-width:720px!important}
+/* Tasti risposta touch, diversi da desktop: alti, leggibili, mai tagliati dalla nav */
+@media (max-width:760px){
+  body.game-mode #s-gioco.active .answers button, body.game-mode #s-gioco.active .answers .btn{min-height:56px!important;font-size:16px!important;padding:14px 12px!important;border-radius:16px!important}
+  body.game-mode #s-gioco.active #qCard{padding:14px!important}
+  body.game-mode #s-gioco.active #timer{font-size:24px!important}
+}
+</style>
 </head>
 <body><div id="moneAnsFlash"></div>
 <div id="introOverlay" onclick="skipIntro()">
@@ -572,16 +587,16 @@ body.board-mode #boardOverlayBg{z-index:3999!important}
     </div>
   </div>
 </section>
-<section id="s-gioco" class="screen">
+<section id="s-gioco" class="screen"><div style="display:flex;justify-content:space-between;align-items:center;max-width:720px;margin:0 auto 10px"><button class="btn" onclick="show('s-crea')" style="background:#222;color:#fff;padding:10px 14px;font-size:14px">← Esci</button><span style="font-size:12px;letter-spacing:2px;color:#C9A227;font-weight:900">MONE'S CINEMA PARTY</span><span style="width:64px"></span></div>
 <div style="display:flex;justify-content:space-between;align-items:center"><div><b id="qProgress">Domanda 1 / 10</b><br><span id="turnLabel" style="font-size:13px;color:#C9A227;font-weight:900"></span></div><span id="qCat" style="background:#fff;color:#111;padding:6px 12px;border-radius:999px;font-size:13px">🎬 Quiz</span><b id="timer" style="font-size:28px;color:#C9A227">20s</b></div>
 <div id="timerBar"><div id="timerFill"></div></div>
 <div id="qCard" style="background:#14141B;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:18px;margin-top:12px;text-align:center"><div id="qImgWrap" style="overflow:hidden;border-radius:14px;max-width:340px;margin:0 auto"><img id="qImg" style="width:100%;max-width:340px;border-radius:14px;display:block"></div><div id="qText" class="q" style="margin-top:12px">Carico domanda...</div><p id="qHint" style="font-size:13px;opacity:.7;margin:8px 0 0">Tocca una risposta — è immediata!</p></div>
 <div class="answers" id="answers"></div>
 </section>
-<section id="s-ris" class="screen" style="text-align:center">
+<section id="s-ris" class="screen" style="text-align:center"><div style="display:flex;justify-content:space-between;align-items:center;max-width:720px;margin:0 auto 10px"><button class="btn" onclick="show('s-crea')" style="background:#222;color:#fff;padding:10px 14px;font-size:14px">← Esci</button><span style="font-size:12px;letter-spacing:2px;color:#C9A227;font-weight:900">MONE'S CINEMA PARTY</span><span style="width:64px"></span></div>
 <h1 id="risTitle">✅ CORRETTA!</h1><p id="risExp" style="font-size:20px"></p><div style="font-size:44px;font-weight:900;color:#C9A227" id="risPoints">+240 punti</div><h3>Classifica provvisoria</h3><div id="miniBoard"></div><button class="btn btn-yellow" onclick="prossima()">Prossima domanda →</button>
 </section>
-<section id="s-finale" class="screen" style="text-align:center;max-width:640px;margin:0 auto">
+<section id="s-finale" class="screen" style="text-align:center;max-width:640px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;max-width:720px;margin:0 auto 10px"><button class="btn" onclick="show('s-crea')" style="background:#222;color:#fff;padding:10px 14px;font-size:14px">← Esci</button><span style="font-size:12px;letter-spacing:2px;color:#C9A227;font-weight:900">MONE'S CINEMA PARTY</span><span style="width:64px"></span></div>
 <div style="font-size:11px;letter-spacing:4px;color:#C9A227;font-weight:800">MONE’S CINEMA PARTY • FINE PARTITA</div>
 <h1 style="font-size:36px;font-weight:900;margin:10px 0 4px">Il sipario si chiude.</h1>
 <p id="finaleSubtitle" style="font-size:16px;opacity:.8;margin:0 0 18px">Ecco come è andata — e cosa ti aspetta dopo.</p>
@@ -636,7 +651,7 @@ function setTime(s,el){ tempoScelto=s; if(el){ document.querySelectorAll('#timeG
 function toggleCat(el){ const c=el.dataset.cat; if(activeCats.has(c)){activeCats.delete(c); el.classList.remove('sel');}else{activeCats.add(c); el.classList.add('sel');} if(activeCats.size===0){activeCats.add('locandina'); document.querySelector('[data-cat="locandina"]').classList.add('sel');} }
 function getBaseUrl(){ const path=window.location.pathname.replace(/\/[^\/]*$/, ''); return window.location.origin + (path==='/'?'':path); }
 function rigeneraQR(){ const code='CINE-'+Math.floor(1000+Math.random()*9000); const base=getBaseUrl(); const url=base+'/?code='+code; document.getElementById('lobbyCode').textContent=code; document.getElementById('lobbyUrl').textContent=window.location.host+'/?code='+code; const img=document.getElementById('qrImg'); if(img) img.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data='+encodeURIComponent(url); }
-function show(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo(0,0);try{if(id==='s-board'){document.body.classList.add('board-mode');}else{document.body.classList.remove('board-mode');}}catch(e){}}
+function show(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo(0,0);try{if(id==='s-board'){document.body.classList.add('board-mode');document.body.classList.remove('game-mode');}else if(id==='s-gioco'||id==='s-ris'||id==='s-finale'){document.body.classList.add('game-mode');document.body.classList.remove('board-mode');}else{document.body.classList.remove('board-mode');document.body.classList.remove('game-mode');}}catch(e){}}
 function setPill(id,el,val){document.querySelectorAll('#'+id+' .pill').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');numQ=val;}
 // ===== CAMINO ACCESO - sfrigola continuo, mai in loop corto =====
 let audioCtx=null, musicOn=false, musicTimer=null, musicVolume=0.40, fireNodes=[];
