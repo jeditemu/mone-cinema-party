@@ -309,7 +309,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 </style><style>
 #boardGrid{will-change:transform}
 #boardTilesLayer>div{will-change:transform}
-@media(max-width:560px){#boardGrid{transform:perspective(900px) rotateX(14deg) rotateZ(-1.5deg)!important} #boardTilesLayer>div{width:44px!important;height:34px!important} #boardTilesLayer>div>div:first-child{font-size:16px!important}}
+@media(max-width:560px){#boardGrid{transform:perspective(900px) rotateX(14deg) rotateZ(-1.5deg)!important} #boardTilesLayer>div{width:42px!important;height:32px!important;box-sizing:border-box!important;border-width:2px!important;border-radius:8px!important;overflow:hidden!important} #boardTilesLayer>div>div:first-child{font-size:16px!important}}
 </style></head>
 <body><div id="moneAnsFlash"></div>
 <div id="introOverlay" onclick="skipIntro()">
@@ -2732,8 +2732,8 @@ async function ensureBoardPool(){
     if(typeof espandiPoolGrande==='function'){ await espandiPoolGrande((msg)=>{ try{ const ge=document.getElementById('boardLog'); if(ge) ge.innerHTML=msg; }catch(e){} }); }
     else if(typeof generaDomande==='function'){ await generaDomande(); }
     if(!window.movies || movies.length<10){ if(typeof useOfflineMovies==='function') useOfflineMovies(); }
-    // Mescola il pool a ogni partita: l'ordine non deve mai essere lo stesso
-    try{ for(let i=movies.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=movies[i]; movies[i]=movies[j]; movies[j]=tmp; } }catch(e){}
+    // Costruisci il MAZZO: mescolato una volta, pescato senza reinserimento (come il gioco base)
+    try{ boardBuildDeck(); }catch(e){}
   }catch(e){ console.log('ensureBoardPool',e); }
 }
 // Memoria tra partite: i film usati restano usati anche alla 5ª partita, non solo dentro una partita. Salvata in localStorage.
@@ -2746,24 +2746,12 @@ function boardSavePersistentUsed(){
 }
 let boardLastFotogrammaTitle='';
 function boardPickMovieNoRepeat(filterFn){
-  let f=boardPickMovie(filterFn);
-  let tries=0;
-  // Controlla sia ID sia TITOLO (i 5 film fallback non hanno ID, quindi prima si ripetevano sempre)
-  const isUsed=(x)=>{ if(!x) return true; if(x.id && boardUsedFilmIds.has(x.id)) return true; if(x.title && boardUsedQKeys.has('title:'+x.title)) return true; return false; };
-  while(isUsed(f) && tries<30){ f=boardPickMovie(filterFn); tries++; }
-  // Se tutti i film sono usati, resetta e riprova (così non resta bloccato su Inception)
-  if(isUsed(f)){
-    boardUsedFilmIds.clear(); boardUsedQKeys.clear();
-    f=boardPickMovie(filterFn);
-  }
-  if(f && f.id) boardUsedFilmIds.add(f.id);
-  if(f && f.title) boardUsedQKeys.add('title:'+f.title);
-  try{ boardSavePersistentUsed(); }catch(e){}
-  // Anti-ripetizione immediata per Fotogramma: mai 2 volte di fila lo stesso film
+  // Ora è il mazzo: pesca e togli, mai più 30 tentativi + cancella tutto
+  const f=boardDrawFromDeck(filterFn);
+  // Anti-ripetizione immediata Fotogramma: mai 2 volte di fila lo stesso film
   if(f && f.title===boardLastFotogrammaTitle){
-    let f2=boardPickMovie(filterFn); let t2=0;
-    while(f2 && f2.title===boardLastFotogrammaTitle && t2<20){ f2=boardPickMovie(filterFn); t2++; }
-    if(f2 && f2.title!==boardLastFotogrammaTitle){ f=f2; if(f.id) boardUsedFilmIds.add(f.id); boardUsedQKeys.add('title:'+f.title); }
+    const f2=boardDrawFromDeck(filterFn);
+    if(f2 && f2.title!==boardLastFotogrammaTitle) return f2;
   }
   return f;
 }
@@ -2867,6 +2855,7 @@ function startBoardGame(){
   try{ if(window.players && players.length) base=players.map(p=>({n:p.n, p:0, pos:1, coins: 0, avatar:p.avatar||null, bonus:null, malus:null, skipNext:false, diceMinus2:false, noPosterNext:false, doubleQ:false})); }catch(e){}
   if(!base.length) base=[{n:'Giocatore 1',p:0,pos:1,coins:0},{n:'Giocatore 2',p:0,pos:1,coins:0}];
   boardState={players:base,turn:0,rolling:false,traps:{},selectedBonus:boardState.selectedBonus,selectedMalus:boardState.selectedMalus};
+  try{ if(!boardDeck.length) boardBuildDeck(); }catch(e){}
   shuffleBoardTiles();
   // Chiudi eventuale overlay domanda della partita precedente
   try{ const bq=document.getElementById('boardQuestion'); if(bq){ bq.style.display='none'; bq.innerHTML=''; } const bg=document.getElementById('boardOverlayBg'); if(bg) bg.style.display='none'; }catch(e){}
@@ -2943,7 +2932,7 @@ function renderBoard(){
     const isTrap=boardState.traps[tile.n];
     const isCurrent = boardState.players[boardState.turn] && boardState.players[boardState.turn].pos===tile.n;
     const rotDeg=(ang*180/Math.PI)+90; // tangente al cerchio: la casella segue la curva, non resta dritta
-    html+='<div style="position:absolute;left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%) rotate('+rotDeg+'deg);width:58px;height:44px;border-radius:10px;background:linear-gradient(180deg,'+tile.color+' 0%,'+tile.color+' 78%,rgba(0,0,0,.18) 100%);border:3px solid '+(isCurrent?'#FFE27A':'#fff')+';box-shadow:0 6px 0 rgba(0,0,0,.28),0 12px 22px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.12),'+(isCurrent?'0 0 0 4px rgba(255,217,61,.6),0 0 26px rgba(255,217,61,.8)':'')+';display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:'+(tile.color==='#FFD93D'||tile.color==='#22C55E'?'#111':'#fff')+';z-index:3;cursor:default"><div style="font-size:16px;line-height:1">'+tile.emoji+'</div><div style="font-size:7px;font-weight:900;line-height:1.1;margin-top:2px">'+tile.n+'. '+tile.label+'</div>'+(pawns?'<div style="display:flex;gap:1px;margin-top:2px">'+pawns+'</div>':'')+(isTrap?'<div style="font-size:8px">💣</div>':'')+'</div>';
+    html+='<div style="position:absolute;left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%) rotate('+rotDeg+'deg);width:56px;height:42px;box-sizing:border-box;border-radius:9px;overflow:hidden;background:linear-gradient(180deg,'+tile.color+' 0%,'+tile.color+' 82%,rgba(0,0,0,.16) 100%);border:2px solid '+(isCurrent?'#FFE27A':'rgba(255,255,255,.95)')+';box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.25),'+(isCurrent?'inset 0 0 0 1px rgba(255,217,61,.9),0 0 14px rgba(255,217,61,.7)':'')+';display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:'+(tile.color==='#FFD93D'||tile.color==='#22C55E'?'#111':'#fff')+';z-index:3;cursor:default"><div style="font-size:16px;line-height:1">'+tile.emoji+'</div><div style="font-size:7px;font-weight:900;line-height:1.1;margin-top:2px">'+tile.n+'. '+tile.label+'</div>'+(pawns?'<div style="display:flex;gap:1px;margin-top:2px">'+pawns+'</div>':'')+(isTrap?'<div style="font-size:8px">💣</div>':'')+'</div>';
   });
   layer.innerHTML=html;
   renderBoardPawns();
@@ -3136,26 +3125,66 @@ function boardPosterFallback(img){
   }catch(e){ try{ img.style.display='none'; }catch(e2){} }
 }
 
-function boardPickMovie(filterFn){
+let boardDeck=[]; // MAZZO vero: mescolato una volta, pescato senza reinserimento. Un film uscito NON riesce finché il mazzo non finisce.
+function boardBuildDeck(){
+  // Pool pulito: solo film con poster vero, mai i 5 fallback
   const pool=(window.movies||[]).filter(m=>m && m.title && m.poster && String(m.poster).startsWith('http') && !String(m.poster).includes('null') && !String(m.poster).includes('d5iIlFn5s0ImszYzBPbDykOaAR0'));
-  if(!pool.length){
-    // Fallback se TMDB non ha caricato ancora: film famosi con locandina TMDB
+  // Escludi i film già usati nelle partite precedenti (memoria persistente) — così non rivedi gli stessi film alla 2ª partita
+  let fresh=pool.filter(m=>!(m.id && boardUsedFilmIds.has(m.id)) && !boardUsedQKeys.has('title:'+m.title));
+  // Se i freschi sono troppo pochi (<40), usa tutto il pool ma mescola — meglio variare che bloccarsi
+  if(fresh.length<40) fresh=pool.slice();
+  // Mescola Fisher-Yates vero (non sort random, che è biased)
+  for(let i=fresh.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=fresh[i]; fresh[i]=fresh[j]; fresh[j]=tmp; }
+  boardDeck=fresh;
+  // console.log('Mazzo tabellone:', boardDeck.length, 'film');
+}
+function boardDrawFromDeck(filterFn){
+  // Se mazzo vuoto o quasi, ricostruisci (con memoria persistente aggiornata)
+  if(!boardDeck.length) boardBuildDeck();
+  if(!boardDeck.length){
+    // Pool TMDB vuoto: fallback 5 film famosi, ma almeno ruotali
     const fb=[{title:'Il Padrino',year:'1972',poster:'https://image.tmdb.org/t/p/w500/3bhkrj58VgiilAP6RrLxB7R1c8z.jpg',genres:[],director:'Francis Ford Coppola',cast:['Marlon Brando']},{title:'Pulp Fiction',year:'1994',poster:'https://image.tmdb.org/t/p/w500/fIE3lAGcZDV1G6XM5KmuWnNsPp1.jpg',genres:[],director:'Quentin Tarantino',cast:['John Travolta']},{title:'Inception',year:'2010',poster:'https://image.tmdb.org/t/p/w500/ljsZTbVsrQSqZgWeep2B1QiDKuh.jpg',genres:['Fantascienza'],director:'Christopher Nolan',cast:['Leonardo DiCaprio']},{title:'Interstellar',year:'2014',poster:'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',genres:['Fantascienza'],director:'Christopher Nolan',cast:['Matthew McConaughey']},{title:'Titanic',year:'1997',poster:'https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg',genres:[],director:'James Cameron',cast:['Leonardo DiCaprio']}];
-    const f2=filterFn?fb.filter(filterFn):fb;
-    return (f2.length?f2:fb)[Math.floor(Math.random()*(f2.length?f2:fb).length)];
+    return fb[Math.floor(Math.random()*fb.length)];
   }
-  const f=filterFn?pool.filter(filterFn):pool;
-  const arr=(f.length?f:pool).filter(m=>m.poster && m.poster.indexOf('http')===0);
-  const finalArr=arr.length?arr:(f.length?f:pool);
-  return finalArr[Math.floor(Math.random()*finalArr.length)];
+  // Cerca nel mazzo il primo film che passa il filtro, TOGLILO dal mazzo e restituiscilo
+  if(!filterFn){
+    const f=boardDeck.pop();
+    if(f) { if(f.id) boardUsedFilmIds.add(f.id); if(f.title) boardUsedQKeys.add('title:'+f.title); try{ boardSavePersistentUsed(); }catch(e){} }
+    return f;
+  }
+  // Con filtro: scorri dal fondo (così è O(1) nel caso comune), trova il primo che passa
+  for(let i=boardDeck.length-1;i>=0;i--){
+    const m=boardDeck[i];
+    try{ if(filterFn(m)){ boardDeck.splice(i,1); if(m.id) boardUsedFilmIds.add(m.id); if(m.title) boardUsedQKeys.add('title:'+m.title); try{ boardSavePersistentUsed(); }catch(e){} return m; } }catch(e){}
+  }
+  // Nessun film nel mazzo passa il filtro: ricostruisci mazzo e riprova UNA volta, poi prendi qualsiasi film
+  boardBuildDeck();
+  for(let i=boardDeck.length-1;i>=0;i--){
+    const m=boardDeck[i];
+    try{ if(filterFn(m)){ boardDeck.splice(i,1); if(m.id) boardUsedFilmIds.add(m.id); if(m.title) boardUsedQKeys.add('title:'+m.title); try{ boardSavePersistentUsed(); }catch(e){} return m; } }catch(e){}
+  }
+  // Ultima spiaggia: prendi un film qualsiasi dal mazzo (non bloccarti mai)
+  const f=boardDeck.pop();
+  if(f){ if(f.id) boardUsedFilmIds.add(f.id); if(f.title) boardUsedQKeys.add('title:'+f.title); }
+  return f;
+}
+function boardPickMovie(filterFn){
+  // ORA USA IL MAZZO, non Math.random() con reinserimento
+  return boardDrawFromDeck(filterFn);
 }
 function boardWrongTitles(correct, n){
+  // Titoli sbagliati dal POOL VERO, mai dalla lista fissa di 10 famosi (era quello che faceva vedere sempre Padrino/Pulp/Interstellar)
   const pool=(window.movies||[]).filter(m=>m && m.title && m.title!==correct);
+  // Mescola Fisher-Yates vero
+  const sh=[...pool];
+  for(let i=sh.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=sh[i]; sh[i]=sh[j]; sh[j]=tmp; }
   const out=[];
-  const sh=[...pool].sort(()=>Math.random()-0.5);
   for(const m of sh){ if(out.length>=n) break; if(!out.includes(m.title)) out.push(m.title); }
-  const fb=['Il Padrino','Forrest Gump','Inception','Il Re Leone','Titanic','Avatar','Joker','Dune','Interstellar','Coco'];
-  let i=0; while(out.length<n && i<fb.length*2){ const c=fb[i%fb.length]; if(c!==correct && !out.includes(c)) out.push(c); i++; }
+  // Fallback SOLO se il pool è davvero vuoto (TMDB giù): lista larga, non solo 10
+  if(out.length<n){
+    const fb=['Forrest Gump','Il Re Leone','Avatar','Joker','Dune','Coco','Il Signore degli Anelli','Harry Potter','Star Wars','Jurassic Park','Matrix','Il Gladiatore','Shrek','Toy Story','La Vita è Bella','Blade Runner','Alien','Terminator 2','Ritorno al Futuro','Ghostbusters'];
+    for(let i=0;i<fb.length && out.length<n;i++){ if(fb[i]!==correct && !out.includes(fb[i])) out.push(fb[i]); }
+  }
   return out.slice(0,n);
 }
 function boardTileIntro(tile, player, cb){
@@ -3303,7 +3332,7 @@ function boardAskQuestion(tile, player){
   }
   // === PRIMA O DOPO — meccanica, non genere. 2 film, quale è uscito prima? ===
   if(tile.type==='primadopo'){
-    const filmA=boardPickMovie();
+    const filmA=boardPickMovieNoRepeat();
     let filmB=boardPickMovieNoRepeat();
     let tries=0;
     while(filmB.title===filmA.title || String(filmB.year)===String(filmA.year) && tries<10){ filmB=boardPickMovieNoRepeat(); tries++; }
@@ -3489,7 +3518,13 @@ function boardAskQuestion(tile, player){
     const _ai=_availA[Math.floor(Math.random()*_availA.length)]; boardUsedAnime.add(_ai);
     const _aq=ANIME_Q[_ai];
     const _opts=[_aq.a, ..._aq.w]; for(let k=_opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=_opts[k]; _opts[k]=_opts[j]; _opts[j]=tmp; }
-    showQ('🍥 Anime', _aq.q, _opts, _opts.indexOf(_aq.a), _aq.exp);
+    // FIX quadrante vuoto Anime: mostra immagine di riferimento della serie (poster vero da TMDB TV), come Locandina/Fotogramma
+    // La serie si ricava dalla domanda (Naruto, One Piece, ecc.) — così ogni domanda Anime ha la sua immagine, mai vuoto
+    const _animeSeries=(()=>{ const q=_aq.q+' '+_aq.exp; const map=[['Naruto','Naruto'],['One Piece','One Piece'],['Rufy','One Piece'],['Dragon Ball','Dragon Ball'],['Death Note','Death Note'],['Attacco dei Giganti','Attack on Titan'],['Eren Yeager','Attack on Titan'],['Demon Slayer','Demon Slayer'],['Tanjiro','Demon Slayer'],['Jujutsu Kaisen','Jujutsu Kaisen'],['My Hero Academia','My Hero Academia'],['Fullmetal','Fullmetal Alchemist'],['Città Incantata','Spirited Away'],['Sailor Moon','Sailor Moon'],['Pokémon','Pokemon'],['Pikachu','Pokemon'],['One Punch','One Punch Man'],['Hunter x Hunter','Hunter x Hunter'],['Bleach','Bleach'],['Cowboy Bebop','Cowboy Bebop'],['Evangelion','Neon Genesis Evangelion'],['Violet Evergarden','Violet Evergarden'],['Your Name','Your Name'],['Spy x Family','Spy x Family'],['Chainsaw Man','Chainsaw Man'],['Solo Leveling','Solo Leveling'],['Frieren','Frieren'],['Vinland','Vinland Saga'],['Berserk','Berserk'],['Vagabond','Vagabond'],['Volpe a Nove Code','Naruto']]; for(const [k,v] of map){ if(q.includes(k)) return v; } return 'Anime'; })();
+    const _animeImgHtml='<div id="boardAnimeImgWrap" style="text-align:center;margin-bottom:8px"><div id="boardAnimeImg" style="width:180px;height:270px;margin:0 auto;border-radius:14px;border:3px solid #8B5CF6;background:linear-gradient(135deg,#8B5CF6,#4C1D95);display:flex;align-items:center;justify-content:center;font-size:64px;box-shadow:0 10px 30px rgba(0,0,0,.5)">🍥</div><div style="font-size:11px;color:#aaa;margin-top:4px">🍥 '+_animeSeries+'</div></div>';
+    showQ('🍥 Anime', _aq.q, _opts, _opts.indexOf(_aq.a), _aq.exp, _animeImgHtml);
+    // Carica poster vero da TMDB (serie TV) — se TMDB non risponde, resta l'emoji 🍥, mai vuoto
+    (async ()=>{ try{ if(typeof tmdb==='function' && _animeSeries!=='Anime'){ const j=await tmdb('/search/tv', '&query='+encodeURIComponent(_animeSeries)+'&language=it-IT'); const res=(j&&j.results)||[]; const hit=res.find(r=>r.poster_path)||res[0]; if(hit&&hit.poster_path){ const el=document.getElementById('boardAnimeImg'); if(el){ el.innerHTML='<img src="https://image.tmdb.org/t/p/w500'+hit.poster_path+'" data-title="'+_animeSeries.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" style="width:100%;height:100%;object-fit:cover;border-radius:11px">'; el.style.fontSize='0'; } } } }catch(e){} })();
     return;
   }
   // === DUELLO ===
