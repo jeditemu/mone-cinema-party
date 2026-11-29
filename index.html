@@ -271,6 +271,13 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 @keyframes boardCorrectGold{0%{transform:scale(.8);opacity:0}30%{transform:scale(1.05);opacity:1}60%{transform:scale(1)}100%{transform:scale(1);opacity:1}}
 .board-gold-btn{position:relative;overflow:hidden}
 .board-gold-btn::after{content:'';position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);left:-80%;animation:boardGoldSweep 1.2s ease forwards}
+</style><style>
+@keyframes shopPop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes shopGoldPulse{0%{box-shadow:0 0 0 0 rgba(255,217,61,.7)}100%{box-shadow:0 0 0 18px rgba(255,217,61,0)}}
+.shop-card{animation:shopPop .3s ease}
+.shop-card.active{animation:shopGoldPulse 1s ease}
+.shop-buy-btn{transition:transform .15s}
+.shop-buy-btn:active{transform:scale(.95)}
 </style></head>
 <body><div id="moneAnsFlash"></div>
 <div id="introOverlay" onclick="skipIntro()">
@@ -342,6 +349,13 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
     <div style="background:#111;border:1px solid #333;border-radius:14px;padding:10px 14px;text-align:center"><div style="font-size:12px;opacity:.7">Le tue monete</div><b id="boardCoins" style="color:#FFD93D;font-size:18px;display:inline-flex;align-items:center;gap:4px">0 <span id="boardCoinIcon"></span></b></div>
   </div>
   <div id="boardLayout" style="display:flex;gap:18px;align-items:flex-start;justify-content:center;flex-wrap:wrap;max-width:1020px;margin:0 auto">
+  <!-- Pannello SINISTRA: Bonus attivi per giocatore -->
+  <div id="boardLeftPanel" style="width:190px;flex-shrink:0;background:#111;border:2px solid #FFD93D;border-radius:20px;padding:14px;position:sticky;top:12px">
+    <div style="font-size:11px;letter-spacing:2px;color:#FFD93D;font-weight:900;text-align:center">⚡ BONUS ATTIVI</div>
+    <div style="font-size:11px;color:#aaa;text-align:center;margin:2px 0 10px">A sinistra del tabellone, per giocatore</div>
+    <div id="boardActiveList" style="display:grid;gap:8px"></div>
+    <div style="margin-top:10px;background:#1A1A1A;border:1px solid #333;border-radius:12px;padding:8px;text-align:center"><div style="font-size:11px;color:#aaa">Turno di</div><b id="boardLeftTurn" style="color:#FFD93D">—</b></div>
+  </div>
   <div id="boardWrap" style="flex:1;min-width:280px;max-width:760px;position:relative">
     <div id="boardGrid" style="position:relative;width:100%;aspect-ratio:1/1;max-width:720px;margin:0 auto;background:radial-gradient(ellipse at center,#1A1A22 0%,#0A0A0F 70%);border-radius:50%;border:4px solid #C9A227;box-shadow:0 0 0 6px #111,0 0 60px rgba(255,217,61,.25),inset 0 0 80px rgba(0,0,0,.7);overflow:hidden">
       <!-- Centro MONE'S come nell'immagine -->
@@ -725,7 +739,7 @@ async function espandiPoolGrande(onStatus){
   const mapMovie=m=>({id:m.id,title:m.title, original_title:m.original_title||m.title, original_language:m.original_language||'en', year:m.release_date?m.release_date.slice(0,4):'', vote:m.vote_average, vote_count:m.vote_count||0, popularity:m.popularity||0, poster:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:'', overview:m.overview||'', genres:(m.genre_ids||[]).map(g=>genreMap[g]||'').filter(Boolean), director:'', cast:[]});
   try{
     // Carica pool salvato (se esiste, non ripartire da zero)
-    let savedPool=[]; try{ const s=localStorage.getItem('mone_tmdb_pool'); if(s) savedPool=JSON.parse(s); }catch(e){}
+    let savedPool=[]; try{ const s=localStorage.getItem('mone_tmdb_pool'); if(s) savedPool=(JSON.parse(s)||[]).filter(m=>m && m.title && m.poster && typeof m.poster==='string' && m.poster.indexOf('http')===0 && !m.poster.includes('null') && !m.poster.includes('d5iIlFn5s0ImszYzBPbDykOaAR0')); }catch(e){}
     let seenPages=new Set(); try{ const s=localStorage.getItem('mone_tmdb_pages'); if(s) seenPages=new Set(JSON.parse(s)); }catch(e){}
     // Unisci pool salvato + movies attuali
     const allById=new Map();
@@ -2668,6 +2682,25 @@ const SHOP_ITEMS=[
  {id:'swap',kind:'malus',name:'🔄 Swap — Scambia Posti',desc:'Scambi la tua casella con quella del primo.',cost:50,emoji:'🔄'},
 ];
 let boardState={players:[],turn:0,rolling:false,traps:{},selectedBonus:null,selectedMalus:null};
+let boardUsedFilmIds=new Set(); let boardUsedQKeys=new Set(); let boardUsedColonna=new Set(); let boardUsedCitazioni=new Set();
+async function ensureBoardPool(){
+  try{
+    if(window.movies && movies.length>=50) return;
+    const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎬 Carico il pool TMDB da solo… un attimo, così non ripeti mai le domande.';
+    if(typeof generaDomande==='function'){ await generaDomande(); }
+    if(!window.movies || movies.length<10){ if(typeof useOfflineMovies==='function') useOfflineMovies(); }
+  }catch(e){ console.log('ensureBoardPool',e); }
+}
+function boardPickMovieNoRepeat(filterFn){
+  let f=boardPickMovie(filterFn);
+  // Se il film è già usato in questa partita, riprova con un altro (max 20 tentativi)
+  let tries=0;
+  while(f && f.id && boardUsedFilmIds.has(f.id) && tries<20){ f=boardPickMovie(filterFn); tries++; }
+  if(f && f.id) boardUsedFilmIds.add(f.id);
+  else if(f && f.title) { const k='title:'+f.title; if(boardUsedQKeys.has(k) && tries<20){ /* fallback 5 film: evita loop infinito, accetta */ } boardUsedQKeys.add(k); }
+  return f;
+}
+
 let shopFilter='all';
 function getCoins(){ try{ return parseInt(localStorage.getItem('mone_coins')||'0'); }catch(e){ return 0; } }
 function coinPixelHTML(size){
@@ -2677,16 +2710,48 @@ function coinPixelHTML(size){
 function setCoins(v){ try{ localStorage.setItem('mone_coins', String(v)); }catch(e){} const b=document.getElementById('boardCoins'); if(b) b.innerHTML=v+' '+coinPixelHTML(18); const sb=document.getElementById('shopCoinsBadge'); if(sb) sb.textContent=v; const sc=document.getElementById('shopCoins'); if(sc) sc.textContent=v; }
 function addCoins(v){ setCoins(getCoins()+v); }
 function shuffleBoardTiles(){
-  // Mescola caselle 2-29 ogni partita nuova. 1=START e 30=TRAGUARDO restano fissi.
   const start=BOARD_TILES[0];
   const end=BOARD_TILES[BOARD_TILES.length-1];
-  let middle=BOARD_TILES.slice(1,-1).map(x=>({...x}));
-  // Fisher-Yates
-  for(let i=middle.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=middle[i]; middle[i]=middle[j]; middle[j]=tmp; }
-  // Rinumera 2..29 dopo il mescolamento
-  middle=middle.map((x,idx)=>({...x, n:idx+2}));
+  const base=BOARD_TILES.slice(1,-1).map(x=>({...x}));
+  const isValid=(arr)=>{
+    const full=[start, ...arr, end];
+    for(let i=0;i<full.length-1;i++){
+      // Mai due caselle stesso type/colore vicine (incluso START->2 e 29->TRAGUARDO)
+      if(full[i].type===full[i+1].type) return false;
+      if(full[i].color===full[i+1].color) return false;
+    }
+    return true;
+  };
+  let best=null;
+  for(let attempt=0; attempt<400; attempt++){
+    const arr=[...base];
+    for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=arr[i]; arr[i]=arr[j]; arr[j]=tmp; }
+    if(isValid(arr)){ best=arr; break; }
+    if(!best) best=arr;
+  }
+  // Riparazione: se ancora ci sono vicini uguali, scambia con una casella lontana diversa
+  if(best && !isValid(best)){
+    for(let iter=0; iter<200; iter++){
+      const full=[start, ...best, end];
+      let bad=-1;
+      for(let i=0;i<full.length-1;i++){ if(full[i].type===full[i+1].type || full[i].color===full[i+1].color){ bad=i; break; } }
+      if(bad===-1) break;
+      // Trova una casella lontana (distanza >2) con type/color diverso da entrambi i vicini del punto bad
+      const badIdx=bad-1; // indice in best (bad=0 è START->best[0], quindi best index = bad-1, con clamp)
+      const targetIdx=Math.max(0, Math.min(best.length-1, badIdx));
+      let swapped=false;
+      for(let k=0;k<best.length;k++){
+        if(Math.abs(k-targetIdx)<3) continue;
+        const tmp=best[targetIdx]; best[targetIdx]=best[k]; best[k]=tmp;
+        if(isValid(best)){ swapped=true; break; }
+        // Se non risolve, rimetti e prova un altro k
+        const tmp2=best[targetIdx]; best[targetIdx]=best[k]; best[k]=tmp2;
+      }
+      if(!swapped) break;
+    }
+  }
+  const middle=(best||base).map((x,idx)=>({...x, n:idx+2}));
   BOARD_TILES=[start, ...middle, end];
-  // Mescola anche le trappole piazzate (se ce n'erano, reset)
   if(window.boardState) boardState.traps={};
 }
 function openBoardLobby(){
@@ -2715,15 +2780,18 @@ function addBoardPlayer(){
   try{ renderPlayers(); }catch(e){}
 }
 function removeBoardPlayer(i){ if(window.players) players.splice(i,1); renderBoardLobbyPlayers(); try{ renderPlayers(); }catch(e){} }
-function confirmBoardStart(){
+async function confirmBoardStart(){
   if(!window.players || !players.length){ alert('Aggiungi almeno 1 giocatore prima di iniziare!'); return; }
   const m=document.getElementById('boardLobbyModal'); if(m) m.style.display='none';
+  boardUsedFilmIds.clear(); boardUsedQKeys.clear(); boardUsedColonna.clear(); boardUsedCitazioni.clear();
+  // Carica il pool da solo: non devi aver premuto Genera prima
+  await ensureBoardPool();
   startBoardGame();
 }
 function startBoardGame(){
   // Usa i giocatori esistenti se ci sono, altrimenti crea 2 giocatori di default per test
   let base=[];
-  try{ if(window.players && players.length) base=players.map(p=>({n:p.n, p:p.p||0, pos:1, coins:0, avatar:p.avatar||null})); }catch(e){}
+  try{ if(window.players && players.length) base=players.map(p=>({n:p.n, p:p.p||0, pos:1, coins: 30, avatar:p.avatar||null, bonus:null, malus:null, skipNext:false, diceMinus2:false, noPosterNext:false, doubleQ:false})); }catch(e){}
   if(!base.length) base=[{n:'Giocatore 1',p:0,pos:1,coins:0},{n:'Giocatore 2',p:0,pos:1,coins:0}];
   boardState={players:base,turn:0,rolling:false,traps:{},selectedBonus:boardState.selectedBonus,selectedMalus:boardState.selectedMalus};
   shuffleBoardTiles();
@@ -2761,7 +2829,7 @@ function renderBoard(){
   });
   layer.innerHTML=html;
   const cur=boardState.players[boardState.turn]||boardState.players[0];
-  const tn=document.getElementById('boardTurnName'); if(tn) tn.textContent=cur?cur.n:'—'; const dt=document.getElementById('boardDiceTurn'); if(dt) dt.textContent=cur?cur.n:'—'; const cs=document.getElementById('boardCoinsSide'); if(cs) cs.textContent=cur?cur.coins:0; const ci=document.getElementById('boardCoinIconSide'); if(ci) ci.innerHTML=coinPixelHTML(16); const ci2=document.getElementById('boardCoinIcon'); if(ci2) ci2.innerHTML=coinPixelHTML(16);
+  const tn=document.getElementById('boardTurnName'); if(tn) tn.textContent=cur?cur.n:'—'; const dt=document.getElementById('boardDiceTurn'); if(dt) dt.textContent=cur?cur.n:'—'; const cs=document.getElementById('boardCoinsSide'); if(cs) cs.textContent=cur?cur.coins:0; const ci=document.getElementById('boardCoinIconSide'); if(ci) ci.innerHTML=coinPixelHTML(16); const ci2=document.getElementById('boardCoinIcon'); renderBoardActivePanel(); if(ci2) ci2.innerHTML=coinPixelHTML(16);
   const tp=document.getElementById('boardTurnPos'); if(tp) tp.textContent='Casella '+(cur?cur.pos:1)+' / 30';
   const bp=document.getElementById('boardPlayers'); if(bp) bp.innerHTML=boardState.players.map((p,i)=>'<div style="display:flex;align-items:center;gap:8px;background:'+(i===boardState.turn?'#FFD93D':'#111')+';color:'+(i===boardState.turn?'#111':'#fff')+';border:1px solid #333;border-radius:999px;padding:6px 14px 6px 6px;font-size:14px">'+(typeof avatarPixelHTML==='function'&&p.avatar?avatarPixelHTML(p.avatar,32):'')+'<span><b>'+p.n+'</b> — Casella '+p.pos+' • '+p.p+' pt • '+p.coins+' '+coinPixelHTML(14)+'</span></div>').join('');
 }
@@ -2811,7 +2879,12 @@ function rollBoardDice(){
     const dr=document.getElementById('boardDiceResult'); if(dr){ dr.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][r]; dr.style.transform='rotate('+(Math.random()*30-15)+'deg) scale('+(1+Math.random()*0.15)+')'; }
     ticks++;
     if(ticks>=totalTicks){
-      const final=Math.floor(Math.random()*6)+1;
+      let final=Math.floor(Math.random()*6)+1;
+      // Bonus attivi: Fungo +2, Nebbia -2, Doppio Dado = tiri 2 volte e scegli il migliore
+      const _pl=boardState.players[boardState.turn];
+      if(_pl && _pl.diceMinus2){ final=Math.max(1, final-2); _pl.diceMinus2=false; }
+      if(_pl && _pl.bonus==='fungo'){ final=Math.min(6, final+2); _pl.bonus=null; try{ renderBoardActivePanel(); }catch(e){} }
+      if(_pl && _pl.bonus==='doppio'){ const second=Math.floor(Math.random()*6)+1; final=Math.max(final, second); _pl.bonus=null; try{ renderBoardActivePanel(); }catch(e){} const _log=document.getElementById('boardLog'); if(_log) _log.innerHTML='⭐ Doppio Dado! Hai fatto '+final+' e '+second+' → prendi il migliore: <b>'+final+'</b>'; }
       const dr2=document.getElementById('boardDiceResult'); if(dr2){ dr2.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][final]; dr2.style.transform='rotate(0deg) scale(1.25)'; setTimeout(()=>{ if(dr2) dr2.style.transform='rotate(0deg) scale(1)'; }, 180); }
       moveBoardPawn(final);
     } else {
@@ -2865,27 +2938,58 @@ function landOnBoardTile(player){
 }
 function boardPosterFallback(img){
   try{
-    if(img.dataset.triedFallback){ img.onerror=null; img.src='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="270"><rect width="180" height="270" rx="14" fill="%23111"/><text x="90" y="130" font-size="42" text-anchor="middle">🎬</text><text x="90" y="165" font-size="11" fill="%23FFD93D" text-anchor="middle" font-weight="bold">MONE\'S</text><text x="90" y="185" font-size="10" fill="%23aaa" text-anchor="middle">Locandina non disponibile</text></svg>'; return; }
-    img.dataset.triedFallback='1';
-    // Prova: cerca poster vero nel pool per titolo (se img ha alt con titolo)
-    const title=img.getAttribute('data-title')||'';
-    if(title && window.movies){
-      const found=movies.find(m=>m.title===title && m.poster && m.poster!==img.src);
-      if(found){ img.onerror=null; img.src=found.poster; img.onerror=()=>boardPosterFallback(img); return; }
+    if(img.dataset.tmdbTried){ img.onerror=null; img.src='data:image/svg+xml;utf8,[STRIPPED]'; return; }
+    const title=(img.getAttribute('data-title')||'').trim();
+    // Passo 1: w500 -> w342 (a volte w500 dà 404, w342 no)
+    if(img.src.includes('/w500/') && !img.dataset.tried342){
+      img.dataset.tried342='1';
+      img.src=img.src.replace('/w500/','/w342/');
+      return;
     }
-    // Prova: w500 -> w342 (a volte w500 dà 404, w342 no)
-    if(img.src.includes('/w500/')){ img.src=img.src.replace('/w500/','/w342/'); return; }
-    if(img.src.includes('/w1280/')){ img.src=img.src.replace('/w1280/','/w500/'); return; }
+    if(img.src.includes('/w1280/') && !img.dataset.tried500){
+      img.dataset.tried500='1';
+      img.src=img.src.replace('/w1280/','/w500/');
+      return;
+    }
+    // Passo 2: cerca poster fresco da TMDB per titolo (link vecchio morto -> link nuovo)
+    if(title){
+      img.dataset.tmdbTried='1';
+      img.onerror=null; // evita loop mentre cerchiamo
+      fetch('/api/tmdb.js?endpoint='+encodeURIComponent('/search/movie?query='+encodeURIComponent(title)+'&language=it-IT'))
+        .then(r=>r.json())
+        .then(j=>{
+          const res=(j && j.results)||[];
+          const hit=res.find(m=>m.poster_path) || res[0];
+          if(hit && hit.poster_path){
+            const fresh='https://image.tmdb.org/t/p/w500'+hit.poster_path;
+            if(fresh!==img.src){
+              img.onerror=()=>boardPosterFallback(img);
+              img.dataset.tmdbTried='1';
+              img.src=fresh;
+              // Aggiorna anche il pool in memoria così non si ripete
+              try{ if(window.movies) { const mm=movies.find(m=>m.title===title); if(mm) mm.poster=fresh; } }catch(e){}
+              return;
+            }
+          }
+          img.onerror=null;
+          img.src='data:image/svg+xml;utf8,[STRIPPED]';
+        })
+        .catch(()=>{
+          img.onerror=null;
+          img.src='data:image/svg+xml;utf8,[STRIPPED]';
+        });
+      return;
+    }
     img.onerror=null;
-    img.src='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="270"><rect width="180" height="270" rx="14" fill="%23111"/><text x="90" y="130" font-size="42" text-anchor="middle">🎬</text><text x="90" y="165" font-size="11" fill="%23FFD93D" text-anchor="middle" font-weight="bold">MONE\'S</text><text x="90" y="185" font-size="10" fill="%23aaa" text-anchor="middle">Locandina non disponibile</text></svg>';
+    img.src='data:image/svg+xml;utf8,[STRIPPED]';
   }catch(e){ try{ img.style.display='none'; }catch(e2){} }
 }
 
 function boardPickMovie(filterFn){
-  const pool=(window.movies||[]).filter(m=>m && m.title && m.poster && String(m.poster).startsWith('http'));
+  const pool=(window.movies||[]).filter(m=>m && m.title && m.poster && String(m.poster).startsWith('http') && !String(m.poster).includes('null') && !String(m.poster).includes('d5iIlFn5s0ImszYzBPbDykOaAR0'));
   if(!pool.length){
     // Fallback se TMDB non ha caricato ancora: film famosi con locandina TMDB
-    const fb=[{title:'Il Padrino',year:'1972',poster:'https://image.tmdb.org/t/p/w500/3bhkrj58VgiilAP6RrLxB7R1c8z.jpg',genres:[],director:'Francis Ford Coppola',cast:['Marlon Brando']},{title:'Pulp Fiction',year:'1994',poster:'https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPbDykOaAR0.jpg',genres:[],director:'Quentin Tarantino',cast:['John Travolta']},{title:'Inception',year:'2010',poster:'https://image.tmdb.org/t/p/w500/ljsZTbVsrQSqZgWeep2B1QiDKuh.jpg',genres:['Fantascienza'],director:'Christopher Nolan',cast:['Leonardo DiCaprio']},{title:'Interstellar',year:'2014',poster:'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',genres:['Fantascienza'],director:'Christopher Nolan',cast:['Matthew McConaughey']},{title:'Titanic',year:'1997',poster:'https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg',genres:[],director:'James Cameron',cast:['Leonardo DiCaprio']}];
+    const fb=[{title:'Il Padrino',year:'1972',poster:'https://image.tmdb.org/t/p/w500/3bhkrj58VgiilAP6RrLxB7R1c8z.jpg',genres:[],director:'Francis Ford Coppola',cast:['Marlon Brando']},{title:'Pulp Fiction',year:'1994',poster:'https://image.tmdb.org/t/p/w500/fIE3lAGcZDV1G6XM5KmuWnNsPp1.jpg',genres:[],director:'Quentin Tarantino',cast:['John Travolta']},{title:'Inception',year:'2010',poster:'https://image.tmdb.org/t/p/w500/ljsZTbVsrQSqZgWeep2B1QiDKuh.jpg',genres:['Fantascienza'],director:'Christopher Nolan',cast:['Leonardo DiCaprio']},{title:'Interstellar',year:'2014',poster:'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',genres:['Fantascienza'],director:'Christopher Nolan',cast:['Matthew McConaughey']},{title:'Titanic',year:'1997',poster:'https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg',genres:[],director:'James Cameron',cast:['Leonardo DiCaprio']}];
     const f2=filterFn?fb.filter(filterFn):fb;
     return (f2.length?f2:fb)[Math.floor(Math.random()*(f2.length?f2:fb).length)];
   }
@@ -2928,13 +3032,29 @@ function boardAskQuestion(tile, player){
   const showQ=(title, qText, opts, correctIdx, exp, imgHtml)=>{
     qBox.innerHTML='<div style="text-align:right"><button onclick="boardCloseQuestion()" style="background:transparent;color:#aaa;border:1px solid #444;border-radius:999px;padding:6px 10px;cursor:pointer;font-size:12px">✕ Salta (0 pt)</button></div>';
     qBox.innerHTML+='<div style="text-align:center"><b style="color:#FFD93D;font-size:14px">'+title+'</b><h3 style="margin:8px 0;color:#fff;font-size:18px;line-height:1.3">'+qText+'</h3>'+(imgHtml||'')+'</div><div style="display:grid;gap:8px;margin-top:10px">'+opts.map((o,i)=>'<button data-i="'+i+'" style="background:#26262E;color:#fff;border:2px solid #333;border-radius:12px;padding:12px;font-size:15px;cursor:pointer;text-align:left">'+['A','B','C','D'][i]+' — '+o+'</button>').join('')+'</div><p style="font-size:12px;color:#aaa;text-align:center;margin:8px 0 0">Tocca una risposta. Giusta: +100pt e +2 🪙. Sbagliata: +0.</p>';
-        // Fix bottoni Mostra un po / Mostra tutto (ID, non onclick con virgolette rotte) + locandine più grandi
+        // 🎞️ Svela: se attivo, immagine subito senza blur (si consuma)
+    if(player.bonus==='svela'){
+      const _im=qBox.querySelector('img'); if(_im) _im.style.filter='blur(0)';
+      player.bonus=null; try{ renderBoardActivePanel(); }catch(e){}
+    }
+    // Fix bottoni Mostra un po / Mostra tutto (ID, non onclick con virgolette rotte) + locandine più grandi
     (function(){
       const ps=document.getElementById('boardPosterSome'); if(ps) ps.onclick=()=>{ const im=document.getElementById('boardPosterImg'); if(im) im.style.filter='blur(7px)'; };
       const pa=document.getElementById('boardPosterAll'); if(pa) pa.onclick=()=>{ const im=document.getElementById('boardPosterImg'); if(im) im.style.filter='blur(0)'; };
       const fs=document.getElementById('boardFrameSome'); if(fs) fs.onclick=()=>{ const im=document.getElementById('boardFrameImg'); if(im) im.style.filter='blur(5px)'; };
       const fa=document.getElementById('boardFrameAll'); if(fa) fa.onclick=()=>{ const im=document.getElementById('boardFrameImg'); if(im) im.style.filter='blur(0)'; };
     })();
+    // 💡 Luce: toglie 1 risposta sbagliata (bonus attivo, si consuma)
+    if(player.bonus==='luce'){
+      const wrongBtns=[...qBox.querySelectorAll('button[data-i]')].filter(b=>parseInt(b.getAttribute('data-i'))!==correctIdx);
+      if(wrongBtns.length){ wrongBtns[0].style.opacity='.25'; wrongBtns[0].disabled=true; wrongBtns[0].textContent+=' — ❌ tolta da Luce'; }
+      player.bonus=null; try{ renderBoardActivePanel(); }catch(e){}
+    }
+    // 🌑 Buio: nascondi locandina per questo giocatore
+    if(player.noPosterNext){
+      const _imgs=qBox.querySelectorAll('img'); _imgs.forEach(im=>{ im.style.display='none'; });
+      player.noPosterNext=false;
+    }
     qBox.querySelectorAll('button[data-i]').forEach(btn=>{
       btn.onclick=()=>{
         const chosen=parseInt(btn.getAttribute('data-i'));
@@ -2945,7 +3065,15 @@ function boardAskQuestion(tile, player){
           else if(bi===chosen){ b.style.background='#FF3B30'; b.style.color='#fff'; }
           else { b.style.opacity='.5'; }
         });
-        if(ok){ player.p+=100; player.coins+=2; addCoins(2); try{ playDing(); }catch(e){} qBox.innerHTML+='<div style="text-align:center;margin-top:12px;animation:boardCorrectGold .6s ease"><div style="display:inline-block;position:relative;overflow:hidden;background:linear-gradient(135deg,#FFD93D,#FFB800);color:#111;border-radius:14px;padding:12px 18px;font-weight:900;font-size:18px;box-shadow:0 10px 30px rgba(255,217,61,.5)">✨ ✅ GIUSTO! +100pt e +2 '+coinPixelHTML(16)+'<span style="position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);left:-80%;animation:boardGoldSweep 1s ease forwards"></span></div></div><p style="text-align:center;color:#aaa;font-size:13px">'+exp+'</p><button onclick="boardCloseQuestion()" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
+        if(ok){ const _mult=(player.bonus==='monete2'?2:1); player.p+=100; player.coins+=(2*_mult); addCoins(2*_mult); if(player.bonus==='monete2'){ /* monete2 resta per tutta la partita */ } try{ playDing(); }catch(e){} qBox.innerHTML+='<div style="text-align:center;margin-top:12px;animation:boardCorrectGold .6s ease"><div style="display:inline-block;position:relative;overflow:hidden;background:linear-gradient(135deg,#FFD93D,#FFB800);color:#111;border-radius:14px;padding:12px 18px;font-weight:900;font-size:18px;box-shadow:0 10px 30px rgba(255,217,61,.5)">✨ ✅ GIUSTO! +100pt e +2 '+coinPixelHTML(16)+'<span style="position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);left:-80%;animation:boardGoldSweep 1s ease forwards"></span></div></div><p style="text-align:center;color:#aaa;font-size:13px">'+exp+'</p><button onclick="boardCloseQuestion()" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
+        else if(player.bonus==='cuore'){
+          player.bonus=null; try{ renderBoardActivePanel(); }catch(e){}
+          try{ playWrong(); }catch(e){}
+          qBox.innerHTML+='<div style="text-align:center;margin-top:10px;color:#FF6B9D;font-weight:900">❤️ Seconda Chance! Riprova, questa volta è quella buona.</div>';
+          // Riattiva i bottoni per riprovare (tranne quello appena sbagliato)
+          qBox.querySelectorAll('button[data-i]').forEach((b,bi)=>{ if(bi!==chosen){ b.disabled=false; b.style.opacity='1'; } });
+          return;
+        }
         else { try{ playWrong(); }catch(e){} qBox.innerHTML+='<div style="text-align:center;margin-top:10px;color:#FF3B30;font-weight:900">❌ SBAGLIATO. Era: '+opts[correctIdx]+'</div><p style="text-align:center;color:#aaa;font-size:13px">'+exp+'</p><button onclick="boardCloseQuestion()" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
         renderBoard();
       };
@@ -2954,7 +3082,7 @@ function boardAskQuestion(tile, player){
   // === CLIP ELIMINATA v8.1: tolta per problemi video / domande non inerenti. Al suo posto: Fotogramma / Locandina / Colonna. In futuro: clip caricate da te. ===
   // === FOTOGRAMMA — frame vero del film da TMDB ===
   if(tile.type==='fotogramma'){
-    const film=boardPickMovie();
+    const film=boardPickMovieNoRepeat();
     const wrongs=boardWrongTitles(film.title,3);
     const opts=[film.title, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     const correctIdx=opts.indexOf(film.title);
@@ -2998,7 +3126,7 @@ function boardAskQuestion(tile, player){
   }
   // === LOCANDINA ===
   if(tile.type==='locandina'){
-    const film=boardPickMovie();
+    const film=boardPickMovieNoRepeat();
     const wrongs=boardWrongTitles(film.title,3);
     const opts=[film.title, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     const correctIdx=opts.indexOf(film.title);
@@ -3009,44 +3137,69 @@ function boardAskQuestion(tile, player){
   // === PRIMA O DOPO — meccanica, non genere. 2 film, quale è uscito prima? ===
   if(tile.type==='primadopo'){
     const filmA=boardPickMovie();
-    let filmB=boardPickMovie();
+    let filmB=boardPickMovieNoRepeat();
     let tries=0;
-    while(filmB.title===filmA.title || String(filmB.year)===String(filmA.year) && tries<10){ filmB=boardPickMovie(); tries++; }
+    while(filmB.title===filmA.title || String(filmB.year)===String(filmA.year) && tries<10){ filmB=boardPickMovieNoRepeat(); tries++; }
     const prima=parseInt(filmA.year)<parseInt(filmB.year)?filmA:filmB;
     const dopo=prima===filmA?filmB:filmA;
     const opts=[filmA.title, filmB.title]; // Ordine casuale: non sempre prima il più vecchio
     for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     const correctIdx=opts.indexOf(prima.title);
-    showQ('⏱️ Prima o Dopo','Quale è uscito PRIMA?\n"'+filmA.title+'" O "'+filmB.title+'"', opts, correctIdx, prima.title+' ('+prima.year+') è uscito prima di '+dopo.title+' ('+dopo.year+').', '<div style="text-align:center;display:flex;gap:8px;justify-content:center"><img onerror="boardPosterFallback(this)" src="'+filmA.poster+'" style="width:140px;height:210px;object-fit:cover;border-radius:12px;border:3px solid #00E5C7;box-shadow:0 10px 30px rgba(0,0,0,.5)"><img onerror="boardPosterFallback(this)" src="'+filmB.poster+'" style="width:140px;height:210px;object-fit:cover;border-radius:12px;border:3px solid #00E5C7;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>');
+    showQ('⏱️ Prima o Dopo','Quale è uscito PRIMA?\n"'+filmA.title+'" O "'+filmB.title+'"', opts, correctIdx, prima.title+' ('+prima.year+') è uscito prima di '+dopo.title+' ('+dopo.year+').', '<div style="text-align:center;display:flex;gap:8px;justify-content:center"><img data-title="'+filmA.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+filmA.poster+'" style="width:140px;height:210px;object-fit:cover;border-radius:12px;border:3px solid #00E5C7;box-shadow:0 10px 30px rgba(0,0,0,.5)"><img data-title="'+filmB.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+filmB.poster+'" style="width:140px;height:210px;object-fit:cover;border-radius:12px;border:3px solid #00E5C7;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>');
     return;
   }
   // === CHI SONO? ===
   if(tile.type==='chisono'){
-    const film=boardPickMovie(m=>m.director || (m.cast||[]).length);
+    const film=boardPickMovieNoRepeat(m=>m.director || (m.cast||[]).length);
     const director=film.director|| (film.cast&&film.cast[0] ? film.cast[0] : 'Christopher Nolan');
     const wrongs=['Quentin Tarantino','Steven Spielberg','Martin Scorsese','James Cameron','Christopher Nolan','Ridley Scott','Tim Burton'].filter(d=>d!==director).slice(0,3);
     const opts=[director, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    showQ('🎭 Chi Sono?','Chi ha diretto "'+film.title+'"?', opts, opts.indexOf(director), film.title+' è diretto da '+director+'.', film.poster?'<div style="text-align:center"><img onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:180px;height:270px;object-fit:cover;border-radius:14px;border:3px solid #EC4899;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>':'');
+    showQ('🎭 Chi Sono?','Chi ha diretto "'+film.title+'"?', opts, opts.indexOf(director), film.title+' è diretto da '+director+'.', film.poster?'<div style="text-align:center"><img data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:180px;height:270px;object-fit:cover;border-radius:14px;border:3px solid #EC4899;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>':'');
     return;
   }
   // === COLONNA SONORA ===
   if(tile.type==='colonna'){
-    const tracks=[{q:'Quale film ha la colonna sonora di Hans Zimmer con l’organo che ti entra in testa?',a:'Interstellar',w:['Inception','Dune','Il Re Leone'],exp:'Interstellar — Hans Zimmer, organo.'},{q:'Quale film ha il tema di John Williams con le spade laser?',a:'Star Wars',w:['E.T.','Harry Potter','Indiana Jones'],exp:'Star Wars — John Williams.'},{q:'Quale film ha "My Heart Will Go On" di Celine Dion?',a:'Titanic',w:['Pretty Woman','Dirty Dancing','Ghost'],exp:'Titanic — My Heart Will Go On.'},{q:'Quale film ha la colonna sonora con "Circle of Life" di Elton John?',a:'Il Re Leone',w:['Aladdin','La Bella e la Bestia','Tarzan'],exp:'Il Re Leone — Circle of Life.'}];
-    const tr=tracks[Math.floor(Math.random()*tracks.length)];
+    const tracks=[
+{q:'Quale film ha la colonna sonora di Hans Zimmer con l’organo che ti entra in testa?',a:'Interstellar',w:['Inception','Dune','Il Re Leone'],exp:'Interstellar — Hans Zimmer, organo.'},
+{q:'Quale film ha il tema di John Williams con le spade laser?',a:'Star Wars',w:['E.T.','Harry Potter','Indiana Jones'],exp:'Star Wars — John Williams.'},
+{q:'Quale film ha "My Heart Will Go On" di Celine Dion?',a:'Titanic',w:['Pretty Woman','Dirty Dancing','Ghost'],exp:'Titanic — My Heart Will Go On.'},
+{q:'Quale film ha la colonna sonora con "Circle of Life" di Elton John?',a:'Il Re Leone',w:['Aladdin','La Bella e la Bestia','Tarzan'],exp:'Il Re Leone — Circle of Life.'},
+{q:'Quale film ha il tema "Time" di Hans Zimmer con gli orologi?',a:'Inception',w:['Interstellar','Dune','Tenet'],exp:'Inception — Time di Hans Zimmer.'},
+{q:'Quale film ha "Hedwig\'s Theme" di John Williams?',a:'Harry Potter',w:['Narnia','Percy Jackson','Il Signore degli Anelli'],exp:'Harry Potter — Hedwig Theme.'},
+{q:'Quale film ha "The Imperial March" di John Williams?',a:'Star Wars: L\'Impero colpisce ancora',w:['Star Wars: Una nuova speranza','Star Wars: Il ritorno dello Jedi','Rogue One'],exp:'Star Wars: L\'Impero colpisce ancora — Marcia Imperiale.'},
+{q:'Quale film ha "Jurassic Park Theme" di John Williams?',a:'Jurassic Park',w:['King Kong','Godzilla','Jumanji'],exp:'Jurassic Park — John Williams.'},
+{q:'Quale film ha "Gonna Fly Now" di Bill Conti?',a:'Rocky',w:['Rambo','Creed','Million Dollar Baby'],exp:'Rocky — Gonna Fly Now.'},
+{q:'Quale film ha "Eye of the Tiger" dei Survivor?',a:'Rocky III',w:['Rocky','Rambo II','Top Gun'],exp:'Rocky III — Eye of the Tiger.'},
+{q:'Quale film ha "Danger Zone" di Kenny Loggins?',a:'Top Gun',w:['Top Gun: Maverick','Days of Thunder','Iron Eagle'],exp:'Top Gun — Danger Zone.'},
+{q:'Quale film ha "My Heart Will Go On" - no, quale ha "Unchained Melody"?',a:'Ghost',w:['Dirty Dancing','Pretty Woman','Titanic'],exp:'Ghost — Unchained Melody.'},
+{q:'Quale film ha "(I\'ve Had) The Time of My Life"?',a:'Dirty Dancing',w:['Footloose','Grease','Flashdance'],exp:'Dirty Dancing — Time of My Life.'},
+{q:'Quale film ha "Stayin\' Alive" dei Bee Gees?',a:'La Febbre del Sabato Sera',w:['Grease','Flashdance','Footloose'],exp:'La Febbre del Sabato Sera — Stayin Alive.'},
+{q:'Quale film ha "Bohemian Rhapsody" dei Queen nella scena in macchina?',a:'Wayne\'s World',w:['Bohemian Rhapsody','Guardiani della Galassia','Suicide Squad'],exp:'Wayne\'s World — Bohemian Rhapsody.'},
+{q:'Quale film ha "Don\'t Stop Me Now" dei Queen nella scena iniziale?',a:'Shaun of the Dead',w:['Hot Fuzz','Baby Driver','Guardiani della Galassia'],exp:'Shaun of the Dead — Don\'t Stop Me Now.'},
+{q:'Quale film ha "Immigrant Song" dei Led Zeppelin all\'inizio?',a:'Thor: Ragnarok',w:['Avengers: Endgame','Guardiani della Galassia Vol.2','Shazam!'],exp:'Thor: Ragnarok — Immigrant Song.'},
+{q:'Quale film ha "Come and Get Your Love" dei Redbone?',a:'Guardiani della Galassia',w:['Guardiani Vol.2','Avengers','Thor'],exp:'Guardiani della Galassia — Come and Get Your Love.'},
+{q:'Quale film ha "Mr. Blue Sky" degli ELO nella battaglia?',a:'Guardiani della Galassia Vol.2',w:['Guardiani della Galassia','Avengers: Endgame','Thor: Ragnarok'],exp:'Guardiani Vol.2 — Mr. Blue Sky.'},
+{q:'Quale film ha la colonna sonora di Ennio Morricone con l\'armonica?',a:'C\'era una volta il West',w:['Il Buono il Brutto il Cattivo','Per un pugno di dollari','Django'],exp:'C\'era una volta il West — Morricone.'}
+];
+    // No repeat: pesca una colonna mai usata in questa partita, se finite resetta
+    let availIdx=tracks.map((_,i)=>i).filter(i=>!boardUsedColonna.has(i));
+    if(!availIdx.length){ boardUsedColonna.clear(); availIdx=tracks.map((_,i)=>i); }
+    const trIdx=availIdx[Math.floor(Math.random()*availIdx.length)]; boardUsedColonna.add(trIdx);
+    const tr=tracks[trIdx];
     const opts=[tr.a, ...tr.w]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     showQ('🎵 Colonna Sonora', tr.q, opts, opts.indexOf(tr.a), tr.exp);
     return;
   }
   // === INTRUSO ===
   if(tile.type==='intruso'){
-    const film=boardPickMovie(m=> (m.cast||[]).length>=3);
+    const film=boardPickMovieNoRepeat(m=> (m.cast||[]).length>=3);
     const cast=film.cast||['Leonardo DiCaprio','Kate Winslet','Billy Zane'];
     const giusti=cast.slice(0,3);
     const poolCast=['Tom Cruise','Brad Pitt','Angelina Jolie','Keanu Reeves','Scarlett Johansson','Robert Downey Jr.','Emma Stone','Denzel Washington','Julia Roberts','Will Smith'];
     let intruso=poolCast[Math.floor(Math.random()*poolCast.length)];
     let tries=0; while(giusti.includes(intruso) && tries<10){ intruso=poolCast[Math.floor(Math.random()*poolCast.length)]; tries++; }
     const opts=[intruso, ...giusti]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    showQ('🚫 Intruso','Quale di questi NON ha recitato in "'+film.title+'"?', opts, opts.indexOf(intruso), 'Intruso: '+intruso+' - non ha recitato in '+film.title+'. Gli altri 3 si.', film.poster?'<div style="text-align:center"><img onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:180px;height:270px;object-fit:cover;border-radius:14px;border:3px solid #EF4444;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>':'');
+    showQ('🚫 Intruso','Quale di questi NON ha recitato in "'+film.title+'"?', opts, opts.indexOf(intruso), 'Intruso: '+intruso+' - non ha recitato in '+film.title+'. Gli altri 3 si.', film.poster?'<div style="text-align:center"><img data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:180px;height:270px;object-fit:cover;border-radius:14px;border:3px solid #EF4444;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>':'');
     return;
   }
   // === COMPLETA CITAZIONE ===
@@ -3066,7 +3219,7 @@ function boardAskQuestion(tile, player){
   }
   // === DUELLO ===
   if(tile.type==='duello'){
-    const film=boardPickMovie();
+    const film=boardPickMovieNoRepeat();
     const wrongYears=['1995','2005','2018','1985','2001'].filter(y=>y!==String(film.year)).slice(0,3);
     const opts=[String(film.year), ...wrongYears]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     showQ('⚔️ DUELLO — Chi vince prende +200pt!','Duello! In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'. Se indovini, +200pt invece di +100!');
@@ -3075,10 +3228,10 @@ function boardAskQuestion(tile, player){
     return;
   }
   // === CLASSICA (default) ===
-  const film=boardPickMovie();
+  const film=boardPickMovieNoRepeat();
   const wrongYears=['1995','2005','2018','1985','2001','1999','2010','2021'].filter(y=>y!==String(film.year)).slice(0,3);
   const opts=[String(film.year), ...wrongYears]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-  showQ('🔵 Domanda Classica','In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'.', film.poster?'<div style="text-align:center"><img onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:180px;height:270px;object-fit:cover;border-radius:14px;border:3px solid #3B82F6;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>':'');
+  showQ('🔵 Domanda Classica','In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'.', film.poster?'<div style="text-align:center"><img data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:180px;height:270px;object-fit:cover;border-radius:14px;border:3px solid #3B82F6;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>':'');
 }
 function boardCloseQuestion(){
   const qBox=document.getElementById('boardQuestion'); if(qBox){ qBox.style.display='none'; qBox.innerHTML=''; }
@@ -3089,30 +3242,98 @@ function boardCloseQuestion(){
   nextBoardTurn();
 }
 function nextBoardTurn(){
-  boardState.turn=(boardState.turn+1)%boardState.players.length;
+  // ❄️ Ghiaccio / 🛑 Stop: se il prossimo giocatore deve saltare, salta davvero
+  let guard=0;
+  while(guard<6){
+    boardState.turn=(boardState.turn+1)%boardState.players.length;
+    const nxt=boardState.players[boardState.turn];
+    if(nxt && nxt.skipNext){ nxt.skipNext=false; const _log=document.getElementById('boardLog'); if(_log) _log.innerHTML='❄️ <b>'+nxt.n+'</b> salta il turno (congelato)!'; guard++; continue; }
+    break;
+  }
+
+  
   renderBoard();
 }
 function openShop(){ const m=document.getElementById('shopModal'); if(m) m.style.display='block'; renderShop(); }
 function closeShop(){ const m=document.getElementById('shopModal'); if(m) m.style.display='none'; }
 function renderShop(){
   const grid=document.getElementById('shopGrid'); if(!grid) return;
-  const coins=getCoins();
+  const cur=boardState.players[boardState.turn] || boardState.players[0];
+  const coins=cur ? cur.coins : getCoins();
   const items=SHOP_ITEMS.filter(it=>shopFilter==='all'||it.kind===shopFilter);
   grid.innerHTML=items.map(it=>{
-    const selected = (it.kind==='bonus' && boardState.selectedBonus===it.id) || (it.kind==='malus' && boardState.selectedMalus===it.id);
+    const isActiveBonus = cur && cur.bonus===it.id;
+    const isActiveMalus = cur && cur.malus===it.id;
+    const isActive = isActiveBonus || isActiveMalus;
     const afford = coins>=it.cost;
-    return '<div onclick="selectShopItem(\''+it.id+'\')" style="background:'+(selected?'#FFD93D':'#1A1A1A')+';color:'+(selected?'#111':'#fff')+';border:2px solid '+(selected?'#FFD93D':'#333')+';border-radius:14px;padding:12px;cursor:pointer"><div style="display:flex;justify-content:space-between"><b>'+it.name+'</b><b>'+it.cost+' 🪙</b></div><div style="font-size:13px;opacity:.8;margin-top:4px">'+it.desc+'</div><div style="font-size:12px;margin-top:6px;font-weight:900">'+(selected?'✅ Selezionato — max 1 '+it.kind+' a partita':afford?'Tocca per selezionare':'Non hai abbastanza monete')+'</div></div>';
+    const effect = it.kind==='bonus' ? 'BONUS' : 'MALUS';
+    return '<div class="shop-card'+(isActive?' active':'')+'" onclick="selectShopItem(\''+it.id+'\')" style="background:'+(isActive?'linear-gradient(135deg,#FFD93D,#FFB800)':'#1A1A1A')+';color:'+(isActive?'#111':'#fff')+';border:2px solid '+(isActive?'#FFD93D':'#333')+';border-radius:16px;padding:14px;cursor:pointer;box-shadow:'+(isActive?'0 10px 30px rgba(255,217,61,.4)':'0 4px 14px rgba(0,0,0,.4)')+'"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">'+it.name+'</b><span style="background:'+(isActive?'#111':'#FFD93D')+';color:'+(isActive?'#FFD93D':'#111')+';border-radius:999px;padding:4px 10px;font-size:13px;font-weight:900">'+it.cost+' '+coinPixelHTML(14)+'</span></div><div style="font-size:13px;opacity:.85;margin-top:6px;line-height:1.4">'+it.desc+'</div><div style="font-size:11px;margin-top:8px;font-weight:900;letter-spacing:1px">'+effect+' • '+(isActive?'✅ ATTIVO — si vede a sinistra del tabellone':afford?'👆 Tocca per comprare e attivare subito':'🔒 Non hai abbastanza monete — hai '+coins+'</div></div>');
   }).join('');
-  const sel=document.getElementById('shopSelected'); if(sel) sel.textContent='Bonus: '+(boardState.selectedBonus||'—')+' • Malus: '+(boardState.selectedMalus||'—');
+  const sel=document.getElementById('shopSelected'); if(sel) sel.innerHTML='Turno di: <b>'+(cur?cur.n:'—')+'</b> • Hai <b>'+coins+'</b> '+coinPixelHTML(14)+' • Bonus attivo: <b>'+(cur&&cur.bonus?cur.bonus:'—')+'</b> • Malus attivo: <b>'+(cur&&cur.malus?cur.malus:'—')+'</b><br><span style="font-size:12px;color:#aaa">Max 1 Bonus + 1 Malus a giocatore. Quando compri, il bonus si attiva subito e si vede a sinistra del tabellone.</span>';
 }
 function selectShopItem(id){
   const it=SHOP_ITEMS.find(x=>x.id===id); if(!it) return;
-  const coins=getCoins();
-  if(coins<it.cost){ alert('Non hai abbastanza monete! Hai '+coins+' 🪙, servono '+it.cost); return; }
-  if(it.kind==='bonus') boardState.selectedBonus=it.id;
-  else boardState.selectedMalus=it.id;
-  // Scalo monete solo quando si inizia la partita col tabellone, non qui, così puoi cambiare idea. Per ora mostro selezione.
-  renderShop();
+  const cur=boardState.players[boardState.turn] || boardState.players[0];
+  if(!cur){ alert('Prima inizia una partita sul tabellone!'); return; }
+  if(it.kind==='bonus' && cur.bonus===id){ alert('Hai già attivo: '+it.name); return; }
+  if(it.kind==='malus' && cur.malus===id){ alert('Hai già attivo: '+it.name); return; }
+  if(it.kind==='bonus' && cur.bonus){ if(!confirm('Hai già attivo '+cur.bonus+'. Vuoi sostituirlo con '+it.name+'?')) return; }
+  if(it.kind==='malus' && cur.malus){ if(!confirm('Hai già attivo '+cur.malus+'. Vuoi sostituirlo con '+it.name+'?')) return; }
+  const balance = cur.coins || 0;
+  if(balance<it.cost){ alert('Non hai abbastanza monete! Hai '+balance+' '+it.cost+' servono '+it.cost+'. Rispondi giusto per guadagnare monete: +2 a risposta giusta, +4 con Doppie Monete.'); return; }
+  // Scala monete da giocatore + wallet globale (così restano in sync)
+  cur.coins-=it.cost;
+  try{ setCoins(Math.max(0, getCoins()-it.cost)); }catch(e){}
+  if(it.kind==='bonus') cur.bonus=it.id; else cur.malus=it.id;
+  // Animazione premium + suono
+  try{ playDing(); }catch(e){}
+  renderShop(); renderBoard(); renderBoardActivePanel();
+  // Applica effetto tangibile subito
+  if(it.kind==='bonus') applyBoardBonus(cur, it.id);
+  else applyBoardMalus(cur, it.id);
+}
+function renderBoardActivePanel(){
+  const el=document.getElementById('boardActiveList'); if(!el) return;
+  const cur=boardState.players[boardState.turn];
+  const lt=document.getElementById('boardLeftTurn'); if(lt) lt.textContent=cur?cur.n:'—';
+  if(!boardState.players.length){ el.innerHTML='<div style="color:#aaa;font-size:12px;text-align:center">Nessun giocatore ancora.</div>'; return; }
+  el.innerHTML=boardState.players.map((pl,i)=>{
+    const b=SHOP_ITEMS.find(x=>x.id===pl.bonus);
+    const m=SHOP_ITEMS.find(x=>x.id===pl.malus);
+    const isTurn=i===boardState.turn;
+    return '<div style="background:'+(isTurn?'#FFD93D':'#1A1A1A')+';color:'+(isTurn?'#111':'#fff')+';border:1px solid '+(isTurn?'#FFD93D':'#333')+';border-radius:12px;padding:8px"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:13px;font-weight:900">'+pl.n+'</span><span style="font-size:11px;opacity:.7">'+pl.coins+' '+coinPixelHTML(12)+'</span></div>'+(b?'<div style="font-size:12px;margin-top:4px">✅ '+b.emoji+' '+b.name.split('—')[1]||b.name+'</div>':'<div style="font-size:11px;opacity:.6;margin-top:4px">Nessun bonus</div>')+(m?'<div style="font-size:12px;margin-top:2px">💣 '+m.emoji+' '+m.name.split('—')[1]||m.name+'</div>':'')+'</div>';
+  }).join('');
+}
+function applyBoardBonus(pl, bonusId){
+  const log=document.getElementById('boardLog');
+  const say=(msg)=>{ if(log) log.innerHTML=msg; };
+  if(bonusId==='salto'){ pl.pos=Math.min(30, pl.pos+3); say('🚀 <b>'+pl.n+'</b> usa Razzo! Avanti di 3 → casella '+pl.pos); renderBoard(); return; }
+  if(bonusId==='tele'){ pl.pos=15; say('📺 <b>'+pl.n+'</b> si teletrasporta alla casella 15!'); renderBoard(); return; }
+  if(bonusId==='mappa'){ const dest=parseInt(prompt('🗺️ Mappa — Scegli dove atterrare (1-30):', '15')); if(dest>=1 && dest<=30){ pl.pos=dest; say('🗺️ <b>'+pl.n+'</b> sceglie la casella '+dest+'!'); renderBoard(); } return; }
+  // Gli altri bonus restano attivi e si vedono a sinistra: si applicano al prossimo tiro/domanda
+  const names={scudo:'🍿 Scudo attivo: se sbagli, non perdi nulla e resti dove sei',svela:'🎞️ Svela attivo: prossima Locandina/Fotogramma senza blur',doppio:'⭐ Doppio Dado attivo: prossimo tiro, tiri 2 volte e scegli il migliore',fungo:'🍄 Fungo attivo: prossimo tiro +2',luce:'💡 Luce attiva: prossima domanda, 1 risposta sbagliata sparisce',monete2:'🪙 Doppie Monete attive: ogni risposta giusta vale +4 monete',cuore:'❤️ Seconda Chance attiva: se sbagli, riprovi una volta'};
+  say('✨ <b>'+pl.n+'</b> attiva <b>'+(SHOP_ITEMS.find(x=>x.id===bonusId)?.name||bonusId)+'</b>! '+(names[bonusId]||'Bonus attivo, si vede a sinistra.'));
+}
+function applyBoardMalus(pl, malusId){
+  const others=boardState.players.filter(p=>p!==pl);
+  if(!others.length){ alert('Nessun avversario per questo malus!'); return; }
+  const target=others[0]; // Per semplicità: colpisce il primo avversario (o il primo in classifica)
+  // Trova il primo in classifica tra gli altri
+  const sorted=[...others].sort((a,b)=>b.p-a.p);
+  const victim=sorted[0]||target;
+  const log=document.getElementById('boardLog');
+  const say=(msg)=>{ if(log) log.innerHTML=msg; };
+  if(malusId==='bomba'){ const trapPos=Math.min(29, Math.max(2, pl.pos+3)); boardState.traps[trapPos]=pl.n; say('💣 <b>'+pl.n+'</b> mette una trappola sulla casella '+trapPos+'! Chi ci atterra torna indietro di 3.'); }
+  else if(malusId==='magnete'){ const steal=Math.min(5, victim.coins); victim.coins-=steal; pl.coins+=steal; try{ setCoins(getCoins()+steal); }catch(e){} say('🧲 <b>'+pl.n+'</b> ruba '+steal+' monete a <b>'+victim.n+'</b>!'); }
+  else if(malusId==='ghiaccio'){ victim.skipNext=true; say('❄️ <b>'+victim.n+'</b> è congelato! Salta il prossimo turno.'); }
+  else if(malusId==='buio'){ victim.noPosterNext=true; say('🌑 <b>'+victim.n+'</b> risponderà senza locandina alla prossima domanda!'); }
+  else if(malusId==='rewind'){ victim.pos=Math.max(1, victim.pos-2); say('🔁 <b>'+victim.n+'</b> torna indietro di 2 → casella '+victim.pos); }
+  else if(malusId==='nebbia'){ victim.diceMinus2=true; say('🌫️ <b>'+victim.n+'</b> avrà -2 al prossimo tiro!'); }
+  else if(malusId==='ladro'){ const stealPts=Math.min(100, victim.p); victim.p-=stealPts; pl.p+=stealPts; say('🥷 <b>'+pl.n+'</b> ruba '+stealPts+' punti a <b>'+victim.n+'</b>!'); }
+  else if(malusId==='eco'){ victim.doubleQ=true; say('🔊 <b>'+victim.n+'</b> dovrà rispondere a 2 domande di fila!'); }
+  else if(malusId==='stop'){ others.forEach(o=>o.skipNext=true); say('🛑 Tutti gli altri saltano 1 tiro! <b>'+pl.n+'</b> tira di nuovo.'); }
+  else if(malusId==='swap'){ const tmp=pl.pos; pl.pos=victim.pos; victim.pos=tmp; say('🔄 <b>'+pl.n+'</b> scambia la casella con <b>'+victim.n+'</b>! Ora sei alla '+pl.pos); }
+  renderBoard(); renderBoardActivePanel();
 }
 
 </script>
