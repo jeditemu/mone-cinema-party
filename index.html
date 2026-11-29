@@ -320,7 +320,9 @@ body{overflow-x:hidden}
 #s-crea .wrap,#s-gioca .wrap,#s-board .wrap{width:100%;min-height:auto;display:flex;flex-direction:column;justify-content:center}
 /* Tabellone: resta 760px, ma centrato e senza scroll. Se lo schermo è basso, comprime solo i margini, non il tabellone. */
 .screen.active{display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;padding-bottom:0!important}
-#s-board{padding:0}
+#s-board{padding:0;scroll-margin-top:0}
+#s-board .wrap{justify-content:center!important}
+#boardWrap{scroll-margin:0}
 #s-board .wrap{padding:8px 12px;gap:0}
 #boardLayout{max-width:1020px;margin:0 auto;align-items:center}
 #boardWrap{flex-shrink:0}
@@ -346,6 +348,25 @@ body{overflow-x:hidden}
   #s-crea,#s-gioca,#s-board{min-height:100dvh;justify-content:center}
   #boardLayout{flex-direction:column}
 }
+</style>
+<style id="mone-board-page">
+/* PAGINA SOLO-TABELLONE v8.9: quando entri nel tabellone sei su un'altra pagina. Solo tabellone + suoi menu. Niente header, niente nav, niente scroll. */
+body.board-mode{overflow:hidden!important;height:100dvh!important}
+body.board-mode header, body.board-mode .nav{display:none!important}
+body.board-mode .wrap{max-width:none!important;margin:0!important;padding:0!important}
+body.board-mode #s-board{position:fixed!important;inset:0!important;z-index:2000!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;background:radial-gradient(ellipse at center,#0F1F0F 0%,#0A0A0F 70%)!important;height:100dvh!important;max-height:100dvh!important;width:100%!important;max-width:none!important;overflow:hidden!important;padding:8px 10px!important;margin:0!important;gap:0!important}
+body.board-mode #s-board h2{font-size:19px!important;margin:0 0 2px!important}
+body.board-mode #s-board > p{margin:2px 0 6px!important;font-size:12px!important}
+body.board-mode #s-board #boardTop{margin-bottom:6px!important}
+/* Il tabellone resta 760px. Solo se lo schermo è più basso si stringe quel tanto che basta per non scrollare. */
+body.board-mode #s-board #boardWrap{width:min(760px, calc(100dvh - 240px), calc(100vw - 20px))!important;height:auto!important;aspect-ratio:1!important;flex-shrink:0!important}
+body.board-mode #s-board #boardLayout{flex:0 0 auto!important;max-width:1020px!important;width:100%!important;justify-content:center!important}
+body.board-mode #s-board #boardLog{margin:6px auto!important;padding:8px 12px!important;max-width:720px!important;width:100%!important}
+body.board-mode #s-board #boardPlayers{margin:4px auto!important}
+/* Lobby e Shop restano sopra la pagina tabellone */
+body.board-mode #boardLobbyModal, body.board-mode #shopModal{z-index:3000!important}
+body.board-mode #boardQuestion, body.board-mode #boardTileIntro{z-index:4000!important}
+body.board-mode #boardOverlayBg{z-index:3999!important}
 </style>
 </head>
 <body><div id="moneAnsFlash"></div>
@@ -523,7 +544,7 @@ body{overflow-x:hidden}
 <div style="margin-top:10px;font-size:12px;opacity:.6">Stessi giocatori, nuove domande. Nessun punteggio si porta dietro.</div>
 </section>
 </div>
-<nav class="nav"><button class="active" onclick="show('s-home',this)">🏠 Home</button><button onclick="show('s-crea',this)">⚙️ Crea</button><button onclick="show('s-lobby',this)">🎉 Lobby</button><button onclick="show('s-gioco',this)">🎬 Gioco</button><button onclick="show('s-ris',this)">✅ Esito</button><button onclick="show('s-finale',this)">🏆 Finale</button></nav>
+<nav class="nav"><button class="active" onclick="show('s-home',this)">🏠 Home</button><button onclick="openBoardLobby()" style="background:#FFD93D!important;color:#111!important">🎲 Tabellone</button><button onclick="show('s-crea',this)">⚙️ Crea</button><button onclick="show('s-lobby',this)">🎉 Lobby</button><button onclick="show('s-gioco',this)">🎬 Gioco</button><button onclick="show('s-ris',this)">✅ Esito</button><button onclick="show('s-finale',this)">🏆 Finale</button></nav>
 <script>
 let selectedDecade='80';
 let usedMovieIds = [];
@@ -564,7 +585,7 @@ function setTime(s,el){ tempoScelto=s; if(el){ document.querySelectorAll('#timeG
 function toggleCat(el){ const c=el.dataset.cat; if(activeCats.has(c)){activeCats.delete(c); el.classList.remove('sel');}else{activeCats.add(c); el.classList.add('sel');} if(activeCats.size===0){activeCats.add('locandina'); document.querySelector('[data-cat="locandina"]').classList.add('sel');} }
 function getBaseUrl(){ const path=window.location.pathname.replace(/\/[^\/]*$/, ''); return window.location.origin + (path==='/'?'':path); }
 function rigeneraQR(){ const code='CINE-'+Math.floor(1000+Math.random()*9000); const base=getBaseUrl(); const url=base+'/?code='+code; document.getElementById('lobbyCode').textContent=code; document.getElementById('lobbyUrl').textContent=window.location.host+'/?code='+code; const img=document.getElementById('qrImg'); if(img) img.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data='+encodeURIComponent(url); }
-function show(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo(0,0);}
+function show(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo(0,0);try{if(id==='s-board'){document.body.classList.add('board-mode');}else{document.body.classList.remove('board-mode');}}catch(e){}}
 function setPill(id,el,val){document.querySelectorAll('#'+id+' .pill').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');numQ=val;}
 // ===== CAMINO ACCESO - sfrigola continuo, mai in loop corto =====
 let audioCtx=null, musicOn=false, musicTimer=null, musicVolume=0.40, fireNodes=[];
@@ -2849,10 +2870,20 @@ function shuffleBoardTiles(){
   BOARD_TILES=[start, ...middle, end];
   if(window.boardState) boardState.traps={};
 }
+
+function boardGoToBoard(){
+  try{ document.body.classList.add('board-mode'); }catch(e){}
+  // Chiudi lobby
+  try{ const m=document.getElementById('boardLobbyModal'); if(m) m.style.display='none'; }catch(e){}
+  // Cambia schermata con show() — unica fonte di verità (aggiorna anche la nav in basso)
+  try{ show('s-board'); }catch(e){ try{ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); const b=document.getElementById('s-board'); if(b) b.classList.add('active'); }catch(e2){} }
+  try{ window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0; }catch(e){}
+}
 function openBoardLobby(){
+  try{ show('s-board'); }catch(e){}
+  window.scrollTo(0,0);
   const m=document.getElementById('boardLobbyModal'); if(m) m.style.display='block';
   renderBoardLobbyPlayers();
-  try{ show('s-board'); }catch(e){}
   // Non partire subito: aspetta registrazione
 }
 function renderBoardLobbyPlayers(){
@@ -2878,16 +2909,32 @@ function removeBoardPlayer(i){ if(window.players) players.splice(i,1); renderBoa
 async function boardContinueGame(){ boardKeepCoins=true; openBoardLobby(); }
 function boardNewGameReset(){ boardKeepCoins=false; setCoins(0); openBoardLobby(); }
 async function confirmBoardStart(){
-  if(!window.players || !players.length){ alert('Aggiungi almeno 1 giocatore prima di iniziare!'); return; }
-  const m=document.getElementById('boardLobbyModal'); if(m) m.style.display='none';
-  // NON azzerare la memoria film tra partite: altrimenti alla 5ª partita rivedi gli stessi film. Carica memoria persistente.
+  if(window._boardStarting){ return; }
+  window._boardStarting=true;
+  if(!window.players || !players.length){ window._boardStarting=false; alert('Aggiungi almeno 1 giocatore prima di iniziare!'); return; }
+  // Chiudi lobby e CAMBIA SCHERMATA SUBITO — non aspettare TMDB
+  try{ const m=document.getElementById('boardLobbyModal'); if(m) m.style.display='none'; }catch(e){}
+  boardGoToBoard();
+  // Overlay visibile così vedi che sta lavorando e non tocchi la nav in basso
+  const logEl=document.getElementById('boardLog'); if(logEl) logEl.innerHTML='⏳ Carico i film… un attimo, non toccare niente!';
   try{ boardLoadPersistentUsed(); }catch(e){}
-  // Citazioni/colonne: memoria persistente pure, ma con reset solo se esaurite (gestito nei singoli pick)
-  // Mescola citazioni/colonne a ogni partita così l'ordine non è mai uguale
   try{ boardGameSeed=Date.now()+Math.floor(Math.random()*1000000); }catch(e){}
-  // Carica il pool da solo: non devi aver premuto Genera prima
-  await ensureBoardPool();
+  // WATCHDOG: se qualcosa (callback in ritardo, tap sulla nav) ti ributta a s-crea dopo lo start, ti riporta al tabellone
+  const _wd=setInterval(()=>{
+    try{
+      const b=document.getElementById('s-board');
+      if(b && !b.classList.contains('active') && window._boardStarting){ show('s-board'); window.scrollTo(0,0); }
+    }catch(e){}
+  }, 500);
+  try{
+    const poolP=(async()=>{ try{ await ensureBoardPool(); }catch(e){} })();
+    await Promise.race([poolP, new Promise(r=>setTimeout(r, 3000))]);
+  }catch(e){}
+  clearInterval(_wd);
+  window._boardStarting=false;
   startBoardGame();
+  // Ultima sicurezza: dopo lo start, se non sei sul tabellone, tornaci
+  setTimeout(()=>{ try{ const b=document.getElementById('s-board'); if(b && !b.classList.contains('active')) show('s-board'); window.scrollTo(0,0); }catch(e){} }, 600);
 }
 function startBoardGame(){
   // Usa i giocatori esistenti se ci sono, altrimenti crea 2 giocatori di default per test
@@ -2905,8 +2952,10 @@ function startBoardGame(){
   // MONETE: nuova partita = 0, Continua = mantieni. Il flag viene da boardContinueGame()
   if(!boardKeepCoins){ setCoins(0); } else { setCoins(getCoins()); }
   boardKeepCoins=false; // consuma il flag: la prossima Nuova Partita resetta di nuovo
+  // Vai al tabellone: show() PRIMA del render (così le misure sono giuste), render, scroll su
+  try{ show('s-board'); }catch(e){}
   renderBoard();
-  try{ show('s-board'); }catch(e){ document.getElementById('s-board').style.display='block'; }
+  try{ window.scrollTo(0,0); }catch(e){}
   const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎲 Benvenuto sul tabellone! <b>'+boardState.players[0].n+'</b> comincia. Tira il dado!';
 }
 
