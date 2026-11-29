@@ -365,7 +365,8 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
     </div>
   </div>
   <div id="boardLog" style="max-width:720px;margin:12px auto;background:#111;border:1px solid #333;border-radius:14px;padding:12px;font-size:14px;line-height:1.5;min-height:60px">Benvenuto sul tabellone! Tira il dado per cominciare.</div>
-  <div id="boardQuestion" style="max-width:720px;margin:0 auto;display:none;background:#1A1A1A;border:2px solid #FFD93D;border-radius:16px;padding:14px"></div>
+  <div id="boardOverlayBg" onclick="/* non chiudere toccando fuori, devi rispondere */" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(4px);z-index:9998"></div>
+  <div id="boardQuestion" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:92%;max-width:560px;max-height:88vh;overflow:auto;background:#1A1A1A;border:3px solid #FFD93D;border-radius:20px;padding:16px;z-index:9999;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 40px rgba(255,217,61,.25)"></div>
   <div id="boardPlayers" style="max-width:720px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div>
   <div style="text-align:center;margin-top:12px"><button class="btn" onclick="startBoardGame()" style="background:#fff;color:#111">🔄 Nuova Partita Tabellone</button></div>
   <!-- Shop Modal -->
@@ -2579,7 +2580,7 @@ function checkJoinCode(){ const params=new URLSearchParams(window.location.searc
 carica(); renderPlayers(); saveUsedMovies(); rigeneraQR(); checkJoinCode(); initMusicControls();
 
 // ===== MONE'S TABELLONE v8.0 - Logica Party Game =====
-const BOARD_TILES=[
+let BOARD_TILES=[
  {n:1,type:'start',label:'START',emoji:'🏁',color:'#FFD93D'},
  {n:2,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
  {n:3,type:'fantascienza',label:'Fantascienza',emoji:'🟣',color:'#A855F7'},
@@ -2640,12 +2641,28 @@ let shopFilter='all';
 function getCoins(){ try{ return parseInt(localStorage.getItem('mone_coins')||'0'); }catch(e){ return 0; } }
 function setCoins(v){ try{ localStorage.setItem('mone_coins', String(v)); }catch(e){} const b=document.getElementById('boardCoins'); if(b) b.textContent=v+' 🪙'; const sb=document.getElementById('shopCoinsBadge'); if(sb) sb.textContent=v; const sc=document.getElementById('shopCoins'); if(sc) sc.textContent=v; }
 function addCoins(v){ setCoins(getCoins()+v); }
+function shuffleBoardTiles(){
+  // Mescola caselle 2-29 ogni partita nuova. 1=START e 30=TRAGUARDO restano fissi.
+  const start=BOARD_TILES[0];
+  const end=BOARD_TILES[BOARD_TILES.length-1];
+  let middle=BOARD_TILES.slice(1,-1).map(x=>({...x}));
+  // Fisher-Yates
+  for(let i=middle.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=middle[i]; middle[i]=middle[j]; middle[j]=tmp; }
+  // Rinumera 2..29 dopo il mescolamento
+  middle=middle.map((x,idx)=>({...x, n:idx+2}));
+  BOARD_TILES=[start, ...middle, end];
+  // Mescola anche le trappole piazzate (se ce n'erano, reset)
+  if(window.boardState) boardState.traps={};
+}
 function startBoardGame(){
   // Usa i giocatori esistenti se ci sono, altrimenti crea 2 giocatori di default per test
   let base=[];
   try{ if(window.players && players.length) base=players.map(p=>({n:p.n, p:p.p||0, pos:1, coins:0})); }catch(e){}
   if(!base.length) base=[{n:'Giocatore 1',p:0,pos:1,coins:0},{n:'Giocatore 2',p:0,pos:1,coins:0}];
   boardState={players:base,turn:0,rolling:false,traps:{},selectedBonus:boardState.selectedBonus,selectedMalus:boardState.selectedMalus};
+  shuffleBoardTiles();
+  // Chiudi eventuale overlay domanda della partita precedente
+  try{ const bq=document.getElementById('boardQuestion'); if(bq){ bq.style.display='none'; bq.innerHTML=''; } const bg=document.getElementById('boardOverlayBg'); if(bg) bg.style.display='none'; }catch(e){}
   // Applica bonus/malus selezionati nello shop (si consumano all'inizio)
   if(boardState.selectedBonus) document.getElementById('boardLog').innerHTML+='<br>🎁 Bonus equipaggiato: '+boardState.selectedBonus+' — usalo quando vuoi!';
   if(boardState.selectedMalus) document.getElementById('boardLog').innerHTML+='<br>💣 Malus equipaggiato: '+boardState.selectedMalus;
@@ -2682,24 +2699,62 @@ function renderBoard(){
   const tp=document.getElementById('boardTurnPos'); if(tp) tp.textContent='Casella '+(cur?cur.pos:1)+' / 30';
   const bp=document.getElementById('boardPlayers'); if(bp) bp.innerHTML=boardState.players.map((p,i)=>'<div style="background:'+(i===boardState.turn?'#FFD93D':'#111')+';color:'+(i===boardState.turn?'#111':'#fff')+';border:1px solid #333;border-radius:999px;padding:8px 14px;font-size:14px"><b>'+p.n+'</b> — Casella '+p.pos+' • '+p.p+' pt • '+p.coins+' 🪙</div>').join('');
 }
+function playDiceRoll(){
+  // Suono dado che rotola: colpi secchi di legno/plastica che rallentano, senza file esterni
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    const ctx=new AC();
+    const start=ctx.currentTime;
+    // 10 rimbalzi: intervallo che cresce (dado che rallenta), volume che cala
+    for(let i=0;i<11;i++){
+      const tt=start + (i*i*0.018) + i*0.07;
+      const dur=0.04 + Math.random()*0.02;
+      const osc=ctx.createOscillator(); osc.type='square';
+      osc.frequency.value=1800 + Math.random()*1200 - i*90;
+      const gain=ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, tt);
+      gain.gain.exponentialRampToValueAtTime(0.18 - i*0.012, tt+0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, tt+dur);
+      const filt=ctx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value=2500; filt.Q.value=1.2;
+      osc.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+      osc.start(tt); osc.stop(tt+dur+0.02);
+      // Click di impatto
+      const noiseLen=Math.floor(ctx.sampleRate*0.03);
+      const buf=ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+      const d=buf.getChannelData(0); for(let k=0;k<noiseLen;k++) d[k]=(Math.random()*2-1)*(1-k/noiseLen);
+      const src=ctx.createBufferSource(); src.buffer=buf;
+      const ng=ctx.createGain(); ng.gain.value=0.12 - i*0.008;
+      src.connect(ng); ng.connect(ctx.destination); src.start(tt);
+    }
+    // Tocco finale: dado che si ferma
+    setTimeout(()=>{ try{ const o=ctx.createOscillator(); o.type='sine'; o.frequency.value=320; const g=ctx.createGain(); g.gain.setValueAtTime(0.15, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.12); o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+0.14); }catch(e){} }, 1900);
+  }catch(e){}
+}
 function rollBoardDice(){
   if(boardState.rolling) return;
   const cur=boardState.players[boardState.turn]; if(!cur) return;
   boardState.rolling=true;
   const btn=document.getElementById('boardDiceBtn'); if(btn) btn.disabled=true;
-  // Animazione dado: cambia numero velocemente per 600ms
+  playDiceRoll();
+  // Animazione dado LUNGA: 1.9s, 24 cambi, prima veloce poi rallenta (come un dado vero)
   let ticks=0;
-  const anim=setInterval(()=>{
+  const totalTicks=24;
+  const dr0=document.getElementById('boardDiceResult'); if(dr0) dr0.style.transition='transform .12s'; 
+  const tickOnce=()=>{
     const r=Math.floor(Math.random()*6)+1;
-    const dr=document.getElementById('boardDiceResult'); if(dr) dr.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][r];
+    const dr=document.getElementById('boardDiceResult'); if(dr){ dr.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][r]; dr.style.transform='rotate('+(Math.random()*30-15)+'deg) scale('+(1+Math.random()*0.15)+')'; }
     ticks++;
-    if(ticks>8){
-      clearInterval(anim);
+    if(ticks>=totalTicks){
       const final=Math.floor(Math.random()*6)+1;
-      const dr2=document.getElementById('boardDiceResult'); if(dr2) dr2.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][final];
+      const dr2=document.getElementById('boardDiceResult'); if(dr2){ dr2.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][final]; dr2.style.transform='rotate(0deg) scale(1.25)'; setTimeout(()=>{ if(dr2) dr2.style.transform='rotate(0deg) scale(1)'; }, 180); }
       moveBoardPawn(final);
+    } else {
+      // Rallenta: intervallo da 45ms a 140ms
+      const delay=45 + (ticks/totalTicks)*95;
+      setTimeout(tickOnce, delay);
     }
-  },80);
+  };
+  tickOnce();
 }
 function moveBoardPawn(steps){
   const cur=boardState.players[boardState.turn];
@@ -2709,9 +2764,15 @@ function moveBoardPawn(steps){
   const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎲 <b>'+cur.n+'</b> ha fatto <b>'+steps+'</b>! Avanza alla casella <b>'+target+'</b> — '+BOARD_TILES[target-1].label;
   renderBoard();
   setTimeout(()=>{
-    landOnBoardTile(cur);
     boardState.rolling=false;
-    const btn=document.getElementById('boardDiceBtn'); if(btn) btn.disabled=false;
+    // NON riattivare il dado qui: se atterri su un minigioco, il dado resta bloccato finché non rispondi (boardCloseQuestion lo sblocca).
+    // Se è trappola/bonus/traguardo, landOnBoardTile chiama nextBoardTurn che sblocca via boardClose? No: per quelle, sblocchiamo dopo.
+    const tile2=BOARD_TILES[cur.pos-1];
+    const isMini=['classica','fantascienza','clip','locandina','chisono','colonna','duello'].includes(tile2?tile2.type:'');
+    landOnBoardTile(cur);
+    if(!isMini){
+      const btn=document.getElementById('boardDiceBtn'); if(btn) btn.disabled=false;
+    }
   }, 700);
 }
 function landOnBoardTile(player){
@@ -2731,7 +2792,7 @@ function landOnBoardTile(player){
   if(tile.type==='trappola'){ player.pos=Math.max(1, player.pos-2); msg='💣 Trappola! Torni indietro di 2 → casella '+player.pos; if(log) log.innerHTML=msg; renderBoard(); nextBoardTurn(); return; }
   if(tile.type==='bonus'){ player.coins+=5; addCoins(5); msg='⭐ Stella! +5 monete! Ora hai '+player.coins+' 🪙'; if(log) log.innerHTML=msg; renderBoard(); nextBoardTurn(); return; }
   if(tile.type==='traguardo'){ msg='🏆 TRAGUARDO! <b>'+player.n+'</b> vince la serata! +20 monete!'; addCoins(20); if(log) log.innerHTML=msg; renderBoard(); setTimeout(()=>{ alert('🏆 '+player.n+' vince la serata! +20 monete!'); }, 400); return; }
-  if(tile.type==='duello'){ msg='⚔️ DUELLO! <b>'+player.n+'</b> sfida il prossimo giocatore! (Per ora: domanda classica, chi vince +100pt)'; if(log) log.innerHTML=msg; player.p+=50; renderBoard(); nextBoardTurn(); return; }
+  // Duello: va a boardAskQuestion (domanda duello +200pt), non più +50 finto
   // Caselle minigioco: parte davvero il minigioco di quella casella
   boardAskQuestion(tile, player);
   return;
@@ -2762,10 +2823,17 @@ function boardAskQuestion(tile, player){
   const qBox=document.getElementById('boardQuestion'); if(!qBox) { nextBoardTurn(); return; }
   // Disabilita dado mentre c'è una domanda
   const diceBtn=document.getElementById('boardDiceBtn'); if(diceBtn) diceBtn.disabled=true;
+  // OVERLAY: il gioco si sovrappone al tabellone, niente scroll
   qBox.style.display='block';
+  const bg=document.getElementById('boardOverlayBg'); if(bg) bg.style.display='block';
+  // Scrolla in alto il tabellone sotto, così quando chiudi sei di nuovo sul tabellone
+  try{ document.getElementById('s-board').scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){}
+  // Bottone chiudi in alto a destra (solo se vuoi saltare la domanda, senza punti)
+  qBox.innerHTML='';
   // Helper per mostrare domanda + risposte e chiudere
   const showQ=(title, qText, opts, correctIdx, exp, imgHtml)=>{
-    qBox.innerHTML='<div style="text-align:center"><b style="color:#FFD93D;font-size:14px">'+title+'</b><h3 style="margin:8px 0;color:#fff;font-size:18px;line-height:1.3">'+qText+'</h3>'+(imgHtml||'')+'</div><div style="display:grid;gap:8px;margin-top:10px">'+opts.map((o,i)=>'<button data-i="'+i+'" style="background:#26262E;color:#fff;border:2px solid #333;border-radius:12px;padding:12px;font-size:15px;cursor:pointer;text-align:left">'+['A','B','C','D'][i]+' — '+o+'</button>').join('')+'</div><p style="font-size:12px;color:#aaa;text-align:center;margin:8px 0 0">Tocca una risposta. Giusta: +100pt e +2 🪙. Sbagliata: +0.</p>';
+    qBox.innerHTML='<div style="text-align:right"><button onclick="boardCloseQuestion()" style="background:transparent;color:#aaa;border:1px solid #444;border-radius:999px;padding:6px 10px;cursor:pointer;font-size:12px">✕ Salta (0 pt)</button></div>';
+    qBox.innerHTML+='<div style="text-align:center"><b style="color:#FFD93D;font-size:14px">'+title+'</b><h3 style="margin:8px 0;color:#fff;font-size:18px;line-height:1.3">'+qText+'</h3>'+(imgHtml||'')+'</div><div style="display:grid;gap:8px;margin-top:10px">'+opts.map((o,i)=>'<button data-i="'+i+'" style="background:#26262E;color:#fff;border:2px solid #333;border-radius:12px;padding:12px;font-size:15px;cursor:pointer;text-align:left">'+['A','B','C','D'][i]+' — '+o+'</button>').join('')+'</div><p style="font-size:12px;color:#aaa;text-align:center;margin:8px 0 0">Tocca una risposta. Giusta: +100pt e +2 🪙. Sbagliata: +0.</p>';
     qBox.querySelectorAll('button[data-i]').forEach(btn=>{
       btn.onclick=()=>{
         const chosen=parseInt(btn.getAttribute('data-i'));
@@ -2865,6 +2933,7 @@ function boardAskQuestion(tile, player){
 }
 function boardCloseQuestion(){
   const qBox=document.getElementById('boardQuestion'); if(qBox){ qBox.style.display='none'; qBox.innerHTML=''; }
+  const bg=document.getElementById('boardOverlayBg'); if(bg) bg.style.display='none';
   const diceBtn=document.getElementById('boardDiceBtn'); if(diceBtn) diceBtn.disabled=false;
   // Duello: se c'era bonus, aggiungi +100 extra al giocatore di turno (era già +100, ora diventa +200 totale) — semplificato: se flag, +100
   if(window._boardDuelBonus){ const cur=boardState.players[boardState.turn]; if(cur) cur.p+=100; window._boardDuelBonus=false; renderBoard(); }
