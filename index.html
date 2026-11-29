@@ -51,7 +51,7 @@ header{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap
 /* Oblò locandina - mai rettangolo cheap, mai titolo */
 .poster-peek{width:230px;height:230px;margin:0 auto;border-radius:50%;overflow:hidden;position:relative;border:4px solid #C9A227;box-shadow:0 0 0 6px rgba(201,162,39,.15), 0 10px 40px rgba(0,0,0,.6);animation:peekIn .6s ease, peekFloat 3s ease-in-out infinite 0.6s}
 .poster-peek img{width:100%;height:100%;object-fit:cover;animation:peekZoom 6s ease-in-out infinite alternate}
-/* POSTER FULL v7.3 - locandina intera, non quadratino. Solo per domande che NON devono indovinare dal dettaglio */
+/* POSTER FULL v8.0 Tabellone - locandina intera, non quadratino. Solo per domande che NON devono indovinare dal dettaglio */
 .poster-full{width:210px;height:315px;margin:0 auto;border-radius:14px;overflow:hidden;position:relative;border:3px solid #C9A227;box-shadow:0 10px 40px rgba(0,0,0,.6);background:#111}
 .poster-full img{width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;animation:none!important;transform:none!important}
 .poster-full::after{display:none}
@@ -110,7 +110,7 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);bac
   .order-item{padding:9px 10px!important;font-size:14px!important;min-height:42px}
 }
 
-/* ===== GRAFICA PREMIUM v7.3 • Senza Anime - Fix Salva Film Home
+/* ===== GRAFICA PREMIUM v8.0 Tabellone • Senza Anime - Fix Salva Film Home
 body{background:radial-gradient(1200px 600px at 50% -10%, #1A1405 0%, #0A0A0F 55%, #000 100%) !important;color:#F5F2EB !important;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif !important;-webkit-font-smoothing:antialiased}
 header{background:rgba(8,8,12,.85) !important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(201,162,39,.22) !important;padding:12px 20px !important;box-shadow:0 8px 32px rgba(0,0,0,.5)}
 .logo{font-weight:900 !important;font-size:20px !important;letter-spacing:.18em !important;text-transform:uppercase}
@@ -167,7 +167,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 </style>
 <style>#introOverlay{opacity:1 !important;display:flex !important}#introLogo{max-width:none !important;opacity:1 !important}#introSub{opacity:0;animation:subIn .5s ease 1s forwards !important}</style>
 <style>
-/* SLIDER CAMINO v7.3 - Pallino giallo, niente stecchetta rettangolare */
+/* SLIDER CAMINO v8.0 Tabellone - Pallino giallo, niente stecchetta rettangolare */
 #volSlider{ -webkit-appearance:none !important; appearance:none !important; width:90px !important; flex:none !important; min-width:80px !important; height:26px !important; background:transparent !important; outline:none !important; margin:0 !important; padding:0 !important; box-sizing:border-box !important; cursor:pointer !important; --fill:40%; }
 #volSlider::-webkit-slider-runnable-track{ height:8px !important; border-radius:999px !important; background:linear-gradient(90deg,#FFD93D var(--fill), #3A3A3A var(--fill)) !important; border:none !important; }
 #volSlider::-webkit-slider-thumb{ -webkit-appearance:none !important; appearance:none !important; width:22px !important; height:22px !important; margin-top:-7px !important; border-radius:50% !important; background:radial-gradient(circle at 35% 35%, #FFF59D, #FFD93D 60%, #E6B800) !important; border:2px solid #111 !important; box-shadow:0 0 0 3px rgba(255,217,61,.25), 0 2px 10px rgba(0,0,0,.6) !important; cursor:grab !important; }
@@ -194,7 +194,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 </style>
 
 <style>
-/* MOBILE v7.3 - 1 sola riga nav, niente scroll, tutto in 1 schermata */
+/* MOBILE v8.0 Tabellone - 1 sola riga nav, niente scroll, tutto in 1 schermata */
 @media (max-width:600px){
   .nav{ flex-wrap:nowrap !important; gap:4px !important; padding:6px 6px !important; height:52px !important; }
   .nav button{ flex:1 1 0 !important; padding:7px 2px !important; font-size:11px !important; border-radius:10px !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; min-width:0 !important; }
@@ -288,13 +288,15 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 </script>
 
 <header><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center"><div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#FFD93D,#C9A227);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 18px rgba(201,162,39,.45)">🎬</div><div class="logo"><span>MONE's</span>&nbsp;CINEMA PARTY</div><span class="badge"><span class="live-dot"></span> ●</span><div class="music-ctrl"><button id="musicBtn" onclick="toggleMusic()">🔥 Camino: OFF</button><button class="ambient-btn" data-ambient="camino" onclick="setAmbient('camino')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🔥 Camino</button><button class="ambient-btn" data-ambient="pioggia" onclick="setAmbient('pioggia')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🌧️ Pioggia</button><button class="ambient-btn" data-ambient="foresta" onclick="setAmbient('foresta')" style="background:transparent;color:#fff;border:none;padding:6px 8px;font-size:13px;cursor:pointer;white-space:nowrap">🌲 Foresta</button><span>🔈</span><input id="volSlider" type="range" min="0" max="100" value="40" style="--fill:40%"><span id="volLabel" style="font-size:13px;font-weight:900;min-width:38px">40%</span></div></div></header>
-<div style="text-align:center;font-size:10px;opacity:.5;margin:2px 0">v7.3 • <span style="color:#2ecc71">●</span></div><div class="wrap">
+<div style="text-align:center;font-size:10px;opacity:.5;margin:2px 0">v8.0 Tabellone • <span style="color:#2ecc71">●</span></div><div class="wrap">
 <section id="s-home" class="screen active">
 <div class="hero"><div id="heroPosters"></div><div class="hero-overlay"></div><div class="hero-content"><div style="display:flex;justify-content:center;margin-bottom:14px"><div style="background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.4);padding:10px 18px;border-radius:999px;font-weight:900;letter-spacing:.22em;font-size:12px;color:#FFD93D">★ SERATA CINEMA ★</div></div><div style="font-size:12px;letter-spacing:4px;font-weight:900;color:#C9A227;text-align:center;margin-top:6px">CINEMA PARTY</div><h1><span>MONE's</span><br>CINEMA PARTY</h1><p>Il quiz cinematografico per tutta la sala! TV = tabellone • Telefono = joypad</p><button class="btn btn-yellow" onclick="show('s-crea')">▶️ GIOCA</button><button class="btn btn-pink" onclick="alert('1. Crea partita 2. Scansiona QR 3. Rispondi sul telefono e vinci!')">❓ COME SI GIOCA</button></div></div>
 <h2>🎬 Film del momento <span id="filmCount"></span></h2><p id="filmStatus" style="display:none"></p><div id="movieGrid" class="grid"></div>
 </section>
 <section id="s-crea" class="screen">
 <h2>🎬 Crea Partita</h2>
+  <button onclick="startBoardGame()" style="width:100%;background:linear-gradient(135deg,#FFD93D,#FF2E9A);color:#111;border:none;border-radius:16px;padding:16px;font-weight:900;font-size:18px;cursor:pointer;margin:10px 0;box-shadow:0 8px 30px rgba(255,46,154,.35)">🎲 MODALITÀ TABELLONE — Gioca sul Tabellone! →</button>
+  <p style="font-size:13px;opacity:.8;text-align:center;margin:0 0 10px">30 caselle, pedine, dado, monete e shop. Il vero party game!</p>
 <p style="font-size:14px;opacity:.8">Scegli una serata, premi Genera e gioca. Tutto il resto è già pronto.</p>
 <!-- PRESET RAPIDI - 1 tap -->
 <div style="display:grid;gap:10px;margin:12px 0">
@@ -311,13 +313,43 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 <p>📅 Decade:</p><div id="decadeGroup"><span class="pill sel" data-decade="all" onclick="setDecade('all',this)">🌍 Tutte</span><span class="pill" data-decade="pre80" onclick="setDecade('pre80',this)">🎞️ Classici &lt;80</span><span class="pill" data-decade="80" onclick="setDecade('80',this)">🕺 Anni 80</span><span class="pill" data-decade="90" onclick="setDecade('90',this)">📼 Anni 90</span><span class="pill" data-decade="2000" onclick="setDecade('2000',this)">💿 Anni 2000</span><span class="pill" data-decade="2010" onclick="setDecade('2010',this)">📱 Anni 2010</span><span class="pill" data-decade="2020" onclick="setDecade('2020',this)">🔥 Anni 2020</span><span class="pill" data-decade="mista" onclick="setDecade('mista',this)">🎲 Mista</span></div><p id="decadeDesc" style="background:#14141B;padding:12px;border-radius:12px;font-size:14px">Tutte le epoche.</p>
 <p>Modalità:</p><div id="modeGroup"><span class="pill sel" onclick="setMode('classica',this)">🎬 Classica</span><span class="pill" onclick="setMode('blitz',this)">⚡ Blitz</span><span class="pill" onclick="setMode('sopravvivenza',this)">💀 Sopravvivenza</span><span class="pill" onclick="setMode('squadre',this)">👥 Squadre</span></div>
 </div>
-<br><button onclick="generaDomande()" style="width:100%;padding:16px;font-size:17px;background:#FFD93D;border:none;border-radius:14px;font-weight:900;cursor:pointer">🎲 Genera domande da TMDB • v7.3</button><p id="genStatus" style="text-align:center;margin-top:10px"></p>
+<br><button onclick="generaDomande()" style="width:100%;padding:16px;font-size:17px;background:#FFD93D;border:none;border-radius:14px;font-weight:900;cursor:pointer">🎲 Genera domande da TMDB • v8.0 Tabellone</button><p id="genStatus" style="text-align:center;margin-top:10px"></p>
 <div id="lobbyBox" style="display:none"><h3>🎭 Lobby</h3><div id="players"></div><div style="display:flex;gap:8px;margin-top:10px"><input id="newPlayer" placeholder="Nome giocatore" style="flex:1;padding:12px;border-radius:12px;border:1px solid #333;background:#111;color:#fff"><button onclick="addPlayer()" style="padding:12px 18px;background:#FFD93D;border:none;border-radius:12px;font-weight:900;cursor:pointer">+ Aggiungi</button></div><button onclick="inizia()" style="width:100%;margin-top:12px;padding:16px;background:#00E5C7;border:none;border-radius:14px;font-weight:900;cursor:pointer;font-size:16px">▶️ INIZIA PARTITA</button></div>
 </section>
 <section id="s-lobby" class="screen">
 <div id="joinBanner" style="display:none;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);color:#22C55E;padding:14px;border-radius:14px;margin-bottom:14px;text-align:center;font-weight:700"></div>
 <h2>🎉 Lobby</h2><div style="background:#14141B;border:1px solid rgba(255,255,255,.1);padding:20px;border-radius:20px;text-align:center"><div id="lobbyCode" style="font-size:42px;font-weight:900;letter-spacing:3px">CINE-8421</div><p>Scansiona il QR o vai su<br><b id="lobbyUrl"></b></p><img id="qrImg" style="width:210px;height:210px;background:#fff;padding:12px;border-radius:16px" alt="QR dinamico"><br><button class="btn" style="background:#fff;color:#111;margin-top:12px" onclick="rigeneraQR()">🔄 Rigenera QR</button></div>
 <h3 id="playersCount">Giocatori (0/6)</h3><div id="emptyLobby" style="background:#14141B;border:1px dashed rgba(255,255,255,.2);padding:18px;border-radius:14px;text-align:center;color:#B8B2A6;margin-bottom:10px">Nessun giocatore ancora.<br>Scansiona il QR o aggiungi il tuo nome qui sotto 👇</div><div id="players"></div><input id="newPlayer" placeholder="Nome nuovo giocatore..."><button class="btn btn-teal" onclick="addPlayer()">+ Aggiungi giocatore</button><br><button class="btn btn-yellow" style="width:100%;font-size:22px" onclick="inizia()">▶️ INIZIA PARTITA</button>
+</section>
+
+<!-- ===== MONE'S TABELLONE v8.0 - Modalità Party Game ===== -->
+<section id="s-board" class="screen">
+  <h2 style="text-align:center;margin:0">🎲 MONE'S CINEMA PARTY — Tabellone</h2>
+  <p style="text-align:center;opacity:.8;font-size:14px;margin:6px 0 10px">Tira il dado, muovi la pedina, la casella decide il minigioco. Arriva al traguardo (casella 30) e vinci la serata!</p>
+  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">
+    <button class="btn" onclick="openShop()" style="background:#FFD93D;color:#111">🛒 Shop — <span id="shopCoinsBadge">0</span> 🪙</button>
+    <button class="btn" onclick="show('s-crea')" style="background:#333;color:#fff">← Torna al Quiz</button>
+  </div>
+  <div id="boardTop" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px">
+    <div style="background:#111;border:2px solid #FFD93D;border-radius:14px;padding:10px 16px;text-align:center"><div style="font-size:12px;opacity:.7">Turno di</div><b id="boardTurnName" style="font-size:18px;color:#FFD93D">—</b><div id="boardTurnPos" style="font-size:12px;opacity:.7">Casella 1 / 30</div></div>
+    <button id="boardDiceBtn" onclick="rollBoardDice()" style="background:linear-gradient(135deg,#FFD93D,#FF6B35);border:none;border-radius:16px;padding:14px 22px;font-weight:900;font-size:20px;cursor:pointer;box-shadow:0 8px 30px rgba(255,180,0,.4)">🎲 TIRA IL DADO</button>
+    <div id="boardDiceResult" style="font-size:32px;font-weight:900;min-width:54px;text-align:center">🎲</div>
+    <div style="background:#111;border:1px solid #333;border-radius:14px;padding:10px 14px;text-align:center"><div style="font-size:12px;opacity:.7">Le tue monete</div><b id="boardCoins" style="color:#FFD93D;font-size:18px">0 🪙</b></div>
+  </div>
+  <div id="boardGrid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:720px;margin:0 auto"></div>
+  <div id="boardLog" style="max-width:720px;margin:12px auto;background:#111;border:1px solid #333;border-radius:14px;padding:12px;font-size:14px;line-height:1.5;min-height:60px">Benvenuto sul tabellone! Tira il dado per cominciare.</div>
+  <div id="boardPlayers" style="max-width:720px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div>
+  <div style="text-align:center;margin-top:12px"><button class="btn" onclick="startBoardGame()" style="background:#fff;color:#111">🔄 Nuova Partita Tabellone</button></div>
+  <!-- Shop Modal -->
+  <div id="shopModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;overflow:auto;padding:16px">
+    <div style="max-width:720px;margin:20px auto;background:#111;border:2px solid #FFD93D;border-radius:18px;padding:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;color:#FFD93D">🛒 Shop MONE'S</h3><button onclick="closeShop()" style="background:transparent;color:#fff;border:1px solid #555;border-radius:999px;padding:6px 12px;cursor:pointer">✕ Chiudi</button></div>
+      <p style="font-size:13px;opacity:.8">Hai <b id="shopCoins">0</b> 🪙. Puoi portare in partita <b>max 1 Bonus + 1 Malus</b>. Tocca un oggetto per selezionarlo.</p>
+      <div style="display:flex;gap:8px;margin-bottom:10px"><button onclick="shopFilter='bonus';renderShop()" style="background:#22C55E;color:#fff;border:none;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:900">Bonus</button><button onclick="shopFilter='malus';renderShop()" style="background:#FF3B30;color:#fff;border:none;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:900">Malus</button><button onclick="shopFilter='all';renderShop()" style="background:#333;color:#fff;border:none;border-radius:999px;padding:8px 14px;cursor:pointer">Tutti</button></div>
+      <div id="shopGrid" style="display:grid;gap:10px"></div>
+      <div style="margin-top:12px;background:#1A1A1A;border:1px solid #333;border-radius:12px;padding:10px;font-size:14px">Selezionati: <b id="shopSelected">Nessuno</b></div>
+    </div>
+  </div>
 </section>
 <section id="s-gioco" class="screen">
 <div style="display:flex;justify-content:space-between;align-items:center"><div><b id="qProgress">Domanda 1 / 10</b><br><span id="turnLabel" style="font-size:13px;color:#C9A227;font-weight:900"></span></div><span id="qCat" style="background:#fff;color:#111;padding:6px 12px;border-radius:999px;font-size:13px">🎬 Quiz</span><b id="timer" style="font-size:28px;color:#C9A227">20s</b></div>
@@ -390,7 +422,7 @@ let audioCtx=null, musicOn=false, musicTimer=null, musicVolume=0.40, fireNodes=[
 function setMusicVolume(v){ musicVolume=Math.max(0,Math.min(100,Number(v)))/100; const pct=Math.round(musicVolume*100); const l=document.getElementById('volLabel'); if(l) l.textContent=pct+'%'; const s=document.getElementById('volSlider'); if(s){ if(Number(s.value)!==pct) s.value=pct; s.style.setProperty('--fill', pct+'%'); } try{ if(typeof localStorage!=='undefined') localStorage.setItem('mone_volume', String(pct)); }catch(e){} if(audioCtx && typeof fireNodes!=='undefined' && fireNodes.length){ fireNodes.forEach(n=>{ try{ if(n.gain) n.gain.gain.value = (n.base||0.012)*musicVolume*2; }catch(e){} }); } if(typeof ambientMP3Audio!=='undefined' && ambientMP3Audio){ try{ ambientMP3Audio.volume=musicVolume; }catch(e){} } if(typeof currentAudio!=='undefined' && currentAudio){ try{ currentAudio.volume=musicVolume; }catch(e){} } }
 let ambientType='camino';
 
-// AMBIENTI MP3 v7.3 - Se carichi MP3 su GitHub, li usa. Altrimenti usa il suono generato (camino/pioggia/foresta) come prima.
+// AMBIENTI MP3 v8.0 Tabellone - Se carichi MP3 su GitHub, li usa. Altrimenti usa il suono generato (camino/pioggia/foresta) come prima.
 // COME CARICARE: su GitHub, nel repo, crea cartella 'sounds' e carica 3 file: camino.mp3, pioggia.mp3, foresta.mp3 (o .wav/.ogg)
 // Su Vercel saranno su: https://TUO-SITO.vercel.app/sounds/camino.mp3 ecc. Il gioco li prova in automatico.
 const AMBIENT_MP3={ camino:'sounds/camino.mp3', pioggia:'sounds/pioggia.mp3', foresta:'sounds/foresta.mp3' };
@@ -727,7 +759,7 @@ async function caricaPerDecade(){
   ];
   // + 2 tentativi per anno singolo dentro la decade (pesca profonda)
   for(let i=0;i<2;i++){ const ry=startYear+Math.floor(Math.random()*(endYear-startYear+1)); tries.push(['/discover/movie','primary_release_year='+ry+'&sort_by=popularity.desc&page='+(1+Math.floor(Math.random()*8))]); }
-  // v7.3 FIX: tries in PARALLELO, non in sequenza - da 10s a 2s
+  // v8.0 Tabellone FIX: tries in PARALLELO, non in sequenza - da 10s a 2s
   const decResults=await Promise.allSettled(tries.map(([path,ex])=>tmdb(path,ex)));
   for(const r of decResults){ if(r.status==='fulfilled' && r.value && r.value.results) all.push(...r.value.results); }
   const seen=new Set(); movies=[];
@@ -774,7 +806,7 @@ function renderMovies(){ renderHeroPosters(); document.getElementById('movieGrid
 function shuffle(a){ const arr=[...a]; for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
 function isValidName(n){ return n && typeof n==='string' && n.trim().length>1 && !/NOME|ATTORE|REGISTA|UNKNOWN|TBD|N\/A/i.test(n); }
 function makeQ(cat,q,img,correctAns,wrongs,exp,force2=false){
-  // FIX v7.3: se force2=true (Vero/Falso, 2 risposte secche) -> lascia SOLO 2 opzioni, mai 4. Se no, 4 opzioni.
+  // FIX v8.0 Tabellone: se force2=true (Vero/Falso, 2 risposte secche) -> lascia SOLO 2 opzioni, mai 4. Se no, 4 opzioni.
   let w=[...(wrongs||[])].filter(x=>x && x!==correctAns);
   w=[...new Set(w)];
   if(force2 || w.length===1){
@@ -902,7 +934,7 @@ const VEROFALSO=[
 {q:'Vero o Falso: Harry Potter e il primo film della saga.',a:'VERO',exp:'VERO: Harry Potter e la Pietra Filosofale (2001) e il primo.'}
 ];
 
-// CLIP ROUND v7.3 - Scene It? style - Trailer ufficiale + 5 domande verificate dai fotogrammi
+// CLIP ROUND v8.0 Tabellone - Scene It? style - Trailer ufficiale + 5 domande verificate dai fotogrammi
 const CLIP_ROUNDS=[
  {id:'pulp', title:'Pulp Fiction', trailerId:'tGpTpVyI_OQ', start:0, dur:30, desc:'Vincent e Jules in completo nero, diner.',
   qs:[{q:'Che film hai appena visto?',a:'Pulp Fiction',w:['Le Iene','Kill Bill','Jackie Brown'],pts:100,exp:'Era Pulp Fiction.'},{q:'I due uomini in completo nero sono?',a:'Vincent e Jules',w:['Butch e Marcellus','Ringo e Yolanda','Captain Koons e Butch'],pts:500,exp:'Vincent e Jules.'},{q:'In che decennio è uscito Pulp Fiction?',a:'Anni 90',w:['Anni 70','Anni 80','Anni 2000'],pts:500,exp:'Pulp Fiction è degli Anni 90.'},{q:'Di che genere è soprattutto Pulp Fiction?',a:'Crime / Gangster',w:['Animazione','Fantascienza','Commedia'],pts:500,exp:'Pulp Fiction è Crime / Gangster.'}]},
@@ -1099,7 +1131,7 @@ function answerClipQuestion(i, chosen){
   </div>`;
 }
 
-// AUDIO ROUND v7.3 - 100 domande: 70 colonne sonore (preview iTunes 30s, legale) + 30 dialoghi (voce TTS, legale)
+// AUDIO ROUND v8.0 Tabellone - 100 domande: 70 colonne sonore (preview iTunes 30s, legale) + 30 dialoghi (voce TTS, legale)
 const AUDIO_ROUND=[
  // 70 COLONNE SONORE - audioTerm = ricerca su iTunes per preview
  {type:'soundtrack', search:'John Williams Star Wars Main Theme', q:'Di che film è questa colonna sonora?', a:'Star Wars', w:['Jurassic Park','Indiana Jones','Harry Potter'], film:'Star Wars', exp:'Star Wars Main Theme di John Williams.'},
@@ -1624,7 +1656,7 @@ const TECH_CINEMA=[
 {q:'Cosa fa il direttore della fotografia?',a:'Decide luci, inquadrature e look del film',w:['Sceglie i costumi','Scrive la sceneggiatura','Fa il montaggio'],film:'Blade Runner 2049',exp:'Il DoP decide luci e inquadrature, è il look del film.'}
 ];
 
-// --- LOBBY + AVATAR PIXEL ART 8-BIT v7.3 - 18 personaggi, più grandi (64px) e riconoscibili ---
+// --- LOBBY + AVATAR PIXEL ART 8-BIT v8.0 Tabellone - 18 personaggi, più grandi (64px) e riconoscibili ---
 const AVATARS=[
  {name:'Il Padrino', colors:{K:'#111111',W:'#FFFFFF',R:'#C0392B',N:'#5C3A1A',T:'#FFD8B0',S:'#888888'}, map:['.....KKKKKK.....','....KKKKKKKK....','...KKKKKKKKKK...','....KKKKKKKK....','.....KKKKKK.....','....TTTTTTTT....','...TTKTTKTTTT...','...TTTTTTTTTT...','....TTTTTTTT....','....TWWWWTTT....','...KKWWWWKKK....','..KKKWWWWKKKK...','..KKKWWWWKKKK...','..KKKKKKKKKKK...','..KKKRRRKKKK....','................']},
  {name:'Il Jedi', colors:{K:'#111111',W:'#FFFFFF',N:'#6B4226',B:'#00BFFF',T:'#FFD8B0',S:'#888888'}, map:['.....NNNNNN.....','....NNNNNNNN....','...NNNNNNNNNN...','...NNTTTTTTNN...','...NTTKTTKTTN...','...NTTTTTTTTN...','....NTTTTTTN....','....NNNNNNNN....','....NNNNNNNN....','....NBBNNNNN....','....NBBNNNNN....','...NNNNNNNNNN...','..NNNNNNNNNNNN..','..NNNNNNNNNNNN..','................','................']},
@@ -1687,7 +1719,7 @@ async function inizia(){
   qi=0; mostraDomanda(); show('s-gioco');
 }
 
-// FALLBACK OFFLINE v7.3 - Se TMDB non risponde, il gioco NON si blocca: usa 30 film famosi già pronti
+// FALLBACK OFFLINE v8.0 Tabellone - Se TMDB non risponde, il gioco NON si blocca: usa 30 film famosi già pronti
 const OFFLINE_MOVIES=[
  {id:9001,title:'Il Padrino',year:'1972',vote:9.2,poster:'',overview:'Un boss mafioso cede il potere al figlio.',genres:['Crime','Dramma'],director:'Francis Ford Coppola',cast:['Marlon Brando','Al Pacino']},
  {id:9002,title:'Pulp Fiction',year:'1994',vote:8.9,poster:'',overview:'Storie intrecciate di killer, boxe e rapine.',genres:['Crime','Dramma'],director:'Quentin Tarantino',cast:['John Travolta','Samuel L. Jackson']},
@@ -1728,7 +1760,7 @@ function useOfflineMovies(){
 
 async function generaDomande(){
   const genEl=document.getElementById('genStatus'); if(genEl) genEl.innerHTML='<span class="gen-loading"><span class="green-dot"></span> Genero domande...</span>';
-  // v7.3 FIX REGRESSIONE 7.4: se la home ha già film buoni, NON ricaricare da zero.
+  // v8.0 Tabellone FIX REGRESSIONE 7.4: se la home ha già film buoni, NON ricaricare da zero.
   // La home ha già chiamato TMDB e ha i film - riusali. Ricarica SOLO se mancano film.
   try{
     const caricaJob=(async()=>{
@@ -1824,7 +1856,7 @@ async function generaDomande(){
   // GENERA CON GARANZIA: continua finché non hai numQ domande, non fermarti a 1-2
   // Funzione che prova a creare una domanda per un film + categoria, ritorna null se non si può
 
-  // HELPER v7.3: trova locandina del film VERO della domanda. Se non la trova, restituisce '' (icona), MAI una locandina a caso.
+  // HELPER v8.0 Tabellone: trova locandina del film VERO della domanda. Se non la trova, restituisce '' (icona), MAI una locandina a caso.
   function findPosterForFilm(filmName){
     if(!filmName) return '';
     const norm = s=> (s||'').toLowerCase().replace(/[^a-z0-9àèéìòù ]/g,' ').replace(/\s+/g,' ').trim();
@@ -1978,7 +2010,7 @@ async function generaDomande(){
     const dq=tryMakeQ(m,cat,altri,movies);
     if(dq){ domande.push(dq); usedTitles.add(m.title); }
   }
-  // FIX POSTER COERENZA v7.3 - la locandina DEVE essere del film della domanda, mai di un altro film.
+  // FIX POSTER COERENZA v8.0 Tabellone - la locandina DEVE essere del film della domanda, mai di un altro film.
   // Se la domanda cita un film tra virgolette, usa SOLO la sua locandina. Se non la trovi, nascondi la locandina (icona), mai mostrare una a caso.
   domande.forEach(dq=>{
     try{
@@ -2103,7 +2135,7 @@ async function generaDomande(){
     }
   }catch(e){ console.log('Errore inserimento clip', e); }
 
-  // FIX v7.3: dopo Genera, MOSTRA la lobby (era display:none) così vedi Aggiungi + INIZIA
+  // FIX v8.0 Tabellone: dopo Genera, MOSTRA la lobby (era display:none) così vedi Aggiungi + INIZIA
   try{
     const lb=document.getElementById('lobbyBox'); if(lb) lb.style.display='block';
     if(genEl) genEl.innerHTML='✅ <b>'+domande.length+' domande pronte!</b> Ora aggiungi i giocatori qui sotto e premi <b>▶️ INIZIA PARTITA</b>';
@@ -2517,6 +2549,183 @@ function prossima(){ try{ qi++; if(qi>=domande.length){ if(duelMode){ // Duello 
   } else if(!duelDone && players.length>=2 && domande.length>1){ startDuel(); } else { mostraFinale(); } } else {mostraDomanda(); show('s-gioco');} }catch(e){ console.log('Errore prossima, vado a finale',e); try{ mostraFinale(); }catch(_){ try{ show('s-ris'); }catch(__){} } } }
 function checkJoinCode(){ const params=new URLSearchParams(window.location.search); const code=params.get('code'); if(code){ const lc=document.getElementById('lobbyCode'); if(lc) lc.textContent=code; const lu=document.getElementById('lobbyUrl'); if(lu) lu.textContent=window.location.host+'/?code='+code; const banner=document.getElementById('joinBanner'); if(banner){ banner.style.display='block'; banner.textContent='✅ Sei entrato nella partita '+code+' — inserisci il tuo nome qui sotto!'; } show('s-lobby'); const img=document.getElementById('qrImg'); if(img){ const url=window.location.origin+window.location.pathname+'?code='+code; img.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data='+encodeURIComponent(url); } return; } }
 carica(); renderPlayers(); saveUsedMovies(); rigeneraQR(); checkJoinCode(); initMusicControls();
+
+// ===== MONE'S TABELLONE v8.0 - Logica Party Game =====
+const BOARD_TILES=[
+ {n:1,type:'start',label:'START',emoji:'🏁',color:'#FFD93D'},
+ {n:2,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
+ {n:3,type:'fantascienza',label:'Fantascienza',emoji:'🟣',color:'#A855F7'},
+ {n:4,type:'clip',label:'Clip 30s',emoji:'🎬',color:'#FFD93D'},
+ {n:5,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
+ {n:6,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
+ {n:7,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
+ {n:8,type:'chisono',label:'Chi Sono?',emoji:'🎭',color:'#EC4899'},
+ {n:9,type:'colonna',label:'Colonna Sonora',emoji:'🎵',color:'#F97316'},
+ {n:10,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
+ {n:11,type:'fantascienza',label:'Fantascienza',emoji:'🟣',color:'#A855F7'},
+ {n:12,type:'duello',label:'DUELLO',emoji:'⚔️',color:'#EF4444'},
+ {n:13,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
+ {n:14,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
+ {n:15,type:'clip',label:'Clip 30s',emoji:'🎬',color:'#FFD93D'},
+ {n:16,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
+ {n:17,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
+ {n:18,type:'chisono',label:'Chi Sono?',emoji:'🎭',color:'#EC4899'},
+ {n:19,type:'colonna',label:'Colonna Sonora',emoji:'🎵',color:'#F97316'},
+ {n:20,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
+ {n:21,type:'fantascienza',label:'Fantascienza',emoji:'🟣',color:'#A855F7'},
+ {n:22,type:'clip',label:'Clip 30s',emoji:'🎬',color:'#FFD93D'},
+ {n:23,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
+ {n:24,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
+ {n:25,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
+ {n:26,type:'duello',label:'DUELLO',emoji:'⚔️',color:'#EF4444'},
+ {n:27,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
+ {n:28,type:'chisono',label:'Chi Sono?',emoji:'🎭',color:'#EC4899'},
+ {n:29,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
+ {n:30,type:'traguardo',label:'TRAGUARDO 🏆',emoji:'🏆',color:'#FFD93D'},
+];
+const SHOP_ITEMS=[
+ // 10 BONUS
+ {id:'scudo',kind:'bonus',name:'🍿 Popcorn — Scudo',desc:'Se sbagli una domanda, non perdi la streak.',cost:15,emoji:'🍿'},
+ {id:'rivedi',kind:'bonus',name:'🎬 Ciak — Rivedi Clip',desc:'In una clip, rivedi i 30s una volta in più.',cost:40,emoji:'🎬'},
+ {id:'doppio',kind:'bonus',name:'⭐ Stella — Doppio Dado',desc:'Tiri 2 volte, scegli il migliore.',cost:30,emoji:'⭐'},
+ {id:'fungo',kind:'bonus',name:'🍄 Fungo — Dado +2',desc:'Il prossimo tiro va +2.',cost:20,emoji:'🍄'},
+ {id:'luce',kind:'bonus',name:'💡 Luce in Sala — Indizio',desc:'In una domanda, toglie 1 risposta sbagliata.',cost:25,emoji:'💡'},
+ {id:'salto',kind:'bonus',name:'🚀 Razzo — Salta Avanti',desc:'Avanti di 3 caselle, subito.',cost:35,emoji:'🚀'},
+ {id:'monete2',kind:'bonus',name:'🪙 Doppie Monete',desc:'Per questa partita, monete x2.',cost:30,emoji:'🪙'},
+ {id:'cuore',kind:'bonus',name:'❤️ Cuore — Seconda Chance',desc:'Riprova una domanda sbagliata.',cost:25,emoji:'❤️'},
+ {id:'mappa',kind:'bonus',name:'🗺️ Mappa — Scegli Casella',desc:'Scegli tu dove atterrare al prossimo tiro.',cost:45,emoji:'🗺️'},
+ {id:'tele',kind:'bonus',name:'📺 Teletrasporto',desc:'Vai subito alla casella 15.',cost:50,emoji:'📺'},
+ // 10 MALUS
+ {id:'bomba',kind:'malus',name:'💣 Bomba — Trappola',desc:'Metti trappola su una casella. Chi ci atterra torna indietro di 3.',cost:20,emoji:'💣'},
+ {id:'magnete',kind:'malus',name:'🧲 Magnete — Ruba Monete',desc:'Rubi 5 monete a chi è primo.',cost:25,emoji:'🧲'},
+ {id:'ghiaccio',kind:'malus',name:'❄️ Ghiaccio — Blocca',desc:'Un avversario salta il prossimo turno.',cost:30,emoji:'❄️'},
+ {id:'buio',kind:'malus',name:'🌑 Buio in Sala',desc:'Un avversario risponde senza locandina.',cost:20,emoji:'🌑'},
+ {id:'rewind',kind:'malus',name:'🔁 Rewind — Indietro',desc:'Mandi un avversario indietro di 2 caselle.',cost:25,emoji:'🔁'},
+ {id:'nebbia',kind:'malus',name:'🌫️ Nebbia — Dado -2',desc:'Il prossimo tiro di un avversario va -2.',cost:20,emoji:'🌫️'},
+ {id:'ladro',kind:'malus',name:'🥷 Ladro — Ruba Punti',desc:'Rubi 100 punti a un avversario.',cost:35,emoji:'🥷'},
+ {id:'eco',kind:'malus',name:'🔊 Eco — Doppia Domanda',desc:'Un avversario deve rispondere a 2 domande di fila.',cost:30,emoji:'🔊'},
+ {id:'stop',kind:'malus',name:'🛑 Stop — Ferma Tutti',desc:'Tutti gli altri saltano 1 tiro, tu tiri di nuovo.',cost:45,emoji:'🛑'},
+ {id:'swap',kind:'malus',name:'🔄 Swap — Scambia Posti',desc:'Scambi la tua casella con quella del primo.',cost:50,emoji:'🔄'},
+];
+let boardState={players:[],turn:0,rolling:false,traps:{},selectedBonus:null,selectedMalus:null};
+let shopFilter='all';
+function getCoins(){ try{ return parseInt(localStorage.getItem('mone_coins')||'0'); }catch(e){ return 0; } }
+function setCoins(v){ try{ localStorage.setItem('mone_coins', String(v)); }catch(e){} const b=document.getElementById('boardCoins'); if(b) b.textContent=v+' 🪙'; const sb=document.getElementById('shopCoinsBadge'); if(sb) sb.textContent=v; const sc=document.getElementById('shopCoins'); if(sc) sc.textContent=v; }
+function addCoins(v){ setCoins(getCoins()+v); }
+function startBoardGame(){
+  // Usa i giocatori esistenti se ci sono, altrimenti crea 2 giocatori di default per test
+  let base=[];
+  try{ if(window.players && players.length) base=players.map(p=>({n:p.n, p:p.p||0, pos:1, coins:0})); }catch(e){}
+  if(!base.length) base=[{n:'Giocatore 1',p:0,pos:1,coins:0},{n:'Giocatore 2',p:0,pos:1,coins:0}];
+  boardState={players:base,turn:0,rolling:false,traps:{},selectedBonus:boardState.selectedBonus,selectedMalus:boardState.selectedMalus};
+  // Applica bonus/malus selezionati nello shop (si consumano all'inizio)
+  if(boardState.selectedBonus) document.getElementById('boardLog').innerHTML+='<br>🎁 Bonus equipaggiato: '+boardState.selectedBonus+' — usalo quando vuoi!';
+  if(boardState.selectedMalus) document.getElementById('boardLog').innerHTML+='<br>💣 Malus equipaggiato: '+boardState.selectedMalus;
+  setCoins(getCoins());
+  renderBoard();
+  try{ show('s-board'); }catch(e){ document.getElementById('s-board').style.display='block'; }
+  const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎲 Benvenuto sul tabellone! <b>'+boardState.players[0].n+'</b> comincia. Tira il dado!';
+}
+function renderBoard(){
+  const grid=document.getElementById('boardGrid'); if(!grid) return;
+  grid.innerHTML=BOARD_TILES.map(tile=>{
+    const here=boardState.players.filter(p=>p.pos===tile.n);
+    const pawns=here.map(p=>'<span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:'+(p.n.includes('1')?'#FF3B30':p.n.includes('2')?'#22C55E':p.n.includes('3')?'#FFD93D':'#3B82F6')+';border:2px solid #fff;font-size:12px;line-height:18px;text-align:center">●</span>').join('');
+    const isTrap=boardState.traps[tile.n];
+    return '<div style="background:'+tile.color+';border-radius:12px;padding:8px 4px;text-align:center;min-height:64px;border:2px solid '+(tile.type==='traguardo'?'#fff':'rgba(255,255,255,.2)')+';color:'+(tile.color==='#FFD93D'||tile.color==='#22C55E'?'#111':'#fff')+'"><div style="font-size:20px">'+tile.emoji+'</div><div style="font-size:10px;font-weight:900;line-height:1.1">'+tile.n+'. '+tile.label+'</div>'+(pawns?'<div style="margin-top:4px;display:flex;gap:2px;justify-content:center">'+pawns+'</div>':'')+(isTrap?'<div style="font-size:10px">💣 TRAPPOLA</div>':'')+'</div>';
+  }).join('');
+  const cur=boardState.players[boardState.turn]||boardState.players[0];
+  const tn=document.getElementById('boardTurnName'); if(tn) tn.textContent=cur?cur.n:'—';
+  const tp=document.getElementById('boardTurnPos'); if(tp) tp.textContent='Casella '+(cur?cur.pos:1)+' / 30';
+  const bp=document.getElementById('boardPlayers'); if(bp) bp.innerHTML=boardState.players.map((p,i)=>'<div style="background:'+(i===boardState.turn?'#FFD93D':'#111')+';color:'+(i===boardState.turn?'#111':'#fff')+';border:1px solid #333;border-radius:999px;padding:8px 14px;font-size:14px"><b>'+p.n+'</b> — Casella '+p.pos+' • '+p.p+' pt • '+p.coins+' 🪙</div>').join('');
+}
+function rollBoardDice(){
+  if(boardState.rolling) return;
+  const cur=boardState.players[boardState.turn]; if(!cur) return;
+  boardState.rolling=true;
+  const btn=document.getElementById('boardDiceBtn'); if(btn) btn.disabled=true;
+  // Animazione dado: cambia numero velocemente per 600ms
+  let ticks=0;
+  const anim=setInterval(()=>{
+    const r=Math.floor(Math.random()*6)+1;
+    const dr=document.getElementById('boardDiceResult'); if(dr) dr.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][r];
+    ticks++;
+    if(ticks>8){
+      clearInterval(anim);
+      const final=Math.floor(Math.random()*6)+1;
+      const dr2=document.getElementById('boardDiceResult'); if(dr2) dr2.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][final];
+      moveBoardPawn(final);
+    }
+  },80);
+}
+function moveBoardPawn(steps){
+  const cur=boardState.players[boardState.turn];
+  let target=cur.pos+steps;
+  if(target>30) target=30;
+  cur.pos=target;
+  const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎲 <b>'+cur.n+'</b> ha fatto <b>'+steps+'</b>! Avanza alla casella <b>'+target+'</b> — '+BOARD_TILES[target-1].label;
+  renderBoard();
+  setTimeout(()=>{
+    landOnBoardTile(cur);
+    boardState.rolling=false;
+    const btn=document.getElementById('boardDiceBtn'); if(btn) btn.disabled=false;
+  }, 700);
+}
+function landOnBoardTile(player){
+  const tile=BOARD_TILES[player.pos-1];
+  const log=document.getElementById('boardLog');
+  let msg='';
+  // Trappola piazzata da un altro giocatore
+  if(boardState.traps[player.pos] && boardState.traps[player.pos]!==player.n){
+    player.pos=Math.max(1, player.pos-3);
+    msg='💣 TRAPPOLA! <b>'+player.n+'</b> torna indietro di 3 → casella '+player.pos;
+    delete boardState.traps[player.pos+3];
+    if(log) log.innerHTML=msg;
+    renderBoard();
+    nextBoardTurn();
+    return;
+  }
+  if(tile.type==='trappola'){ player.pos=Math.max(1, player.pos-2); msg='💣 Trappola! Torni indietro di 2 → casella '+player.pos; if(log) log.innerHTML=msg; renderBoard(); nextBoardTurn(); return; }
+  if(tile.type==='bonus'){ player.coins+=5; addCoins(5); msg='⭐ Stella! +5 monete! Ora hai '+player.coins+' 🪙'; if(log) log.innerHTML=msg; renderBoard(); nextBoardTurn(); return; }
+  if(tile.type==='traguardo'){ msg='🏆 TRAGUARDO! <b>'+player.n+'</b> vince la serata! +20 monete!'; addCoins(20); if(log) log.innerHTML=msg; renderBoard(); setTimeout(()=>{ alert('🏆 '+player.n+' vince la serata! +20 monete!'); }, 400); return; }
+  if(tile.type==='duello'){ msg='⚔️ DUELLO! <b>'+player.n+'</b> sfida il prossimo giocatore! (Per ora: domanda classica, chi vince +100pt)'; if(log) log.innerHTML=msg; player.p+=50; renderBoard(); nextBoardTurn(); return; }
+  // Per le altre caselle: genera una domanda normale (riuso il sistema quiz) e dai monete se giusta
+  // Per la v8.0: la casella ti dice il minigioco, e per testare ti dà +1 moneta e +100pt e passa il turno
+  // La prossima versione collegherà ogni casella alla sua domanda vera (clip, locandina, ecc.)
+  const labels={classica:'Domanda Classica',fantascienza:'Fantascienza',clip:'Clip 30s',locandina:'Indovina dalla Locandina',chisono:'Chi Sono?',colonna:'Colonna Sonora'};
+  msg='🎬 Casella <b>'+tile.label+'</b> — Minigioco: <b>'+(labels[tile.type]||tile.label)+'</b><br>Per la v8.0 (bozza): +1 moneta e +100pt per testare il movimento. Nella prossima versione qui partirà il minigioco vero (clip, locandina, ecc.).';
+  player.coins+=1; player.p+=100; addCoins(1);
+  if(log) log.innerHTML=msg;
+  renderBoard();
+  nextBoardTurn();
+}
+function nextBoardTurn(){
+  boardState.turn=(boardState.turn+1)%boardState.players.length;
+  renderBoard();
+}
+function openShop(){ const m=document.getElementById('shopModal'); if(m) m.style.display='block'; renderShop(); }
+function closeShop(){ const m=document.getElementById('shopModal'); if(m) m.style.display='none'; }
+function renderShop(){
+  const grid=document.getElementById('shopGrid'); if(!grid) return;
+  const coins=getCoins();
+  const items=SHOP_ITEMS.filter(it=>shopFilter==='all'||it.kind===shopFilter);
+  grid.innerHTML=items.map(it=>{
+    const selected = (it.kind==='bonus' && boardState.selectedBonus===it.id) || (it.kind==='malus' && boardState.selectedMalus===it.id);
+    const afford = coins>=it.cost;
+    return '<div onclick="selectShopItem(\''+it.id+'\')" style="background:'+(selected?'#FFD93D':'#1A1A1A')+';color:'+(selected?'#111':'#fff')+';border:2px solid '+(selected?'#FFD93D':'#333')+';border-radius:14px;padding:12px;cursor:pointer"><div style="display:flex;justify-content:space-between"><b>'+it.name+'</b><b>'+it.cost+' 🪙</b></div><div style="font-size:13px;opacity:.8;margin-top:4px">'+it.desc+'</div><div style="font-size:12px;margin-top:6px;font-weight:900">'+(selected?'✅ Selezionato — max 1 '+it.kind+' a partita':afford?'Tocca per selezionare':'Non hai abbastanza monete')+'</div></div>';
+  }).join('');
+  const sel=document.getElementById('shopSelected'); if(sel) sel.textContent='Bonus: '+(boardState.selectedBonus||'—')+' • Malus: '+(boardState.selectedMalus||'—');
+}
+function selectShopItem(id){
+  const it=SHOP_ITEMS.find(x=>x.id===id); if(!it) return;
+  const coins=getCoins();
+  if(coins<it.cost){ alert('Non hai abbastanza monete! Hai '+coins+' 🪙, servono '+it.cost); return; }
+  if(it.kind==='bonus') boardState.selectedBonus=it.id;
+  else boardState.selectedMalus=it.id;
+  // Scalo monete solo quando si inizia la partita col tabellone, non qui, così puoi cambiare idea. Per ora mostro selezione.
+  renderShop();
+}
+
 </script>
 <div id="clipBox" style="display:none;max-width:640px;margin:16px auto;padding:0 12px"></div>
 </body></html>
