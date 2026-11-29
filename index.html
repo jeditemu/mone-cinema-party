@@ -1988,7 +1988,7 @@ const OFFLINE_MOVIES=[
  {id:9029,title:'Rocky',year:'1976',vote:8.1,poster:'',overview:'Un pugile sfavorito sfida il campione.',genres:['Dramma','Sport'],director:'John G. Avildsen',cast:['Sylvester Stallone']},
  {id:9030,title:'Top Gun',year:'1986',vote:7.9,poster:'',overview:'Piloti di caccia d’élite.',genres:['Azione','Dramma'],director:'Tony Scott',cast:['Tom Cruise']},
 ];
-function useOfflineMovies(){
+function useOfflineMovies(){   try{ const s=localStorage.getItem('mone_tmdb_pool'); if(s){ const saved=JSON.parse(s)||[]; const byTitle=new Map(saved.filter(mm=>mm&&mm.title&&mm.poster).map(mm=>[String(mm.title).toLowerCase(), mm.poster])); for(const mm of movies){ const pp=byTitle.get(String(mm.title).toLowerCase()); if(pp) mm.poster=pp; } } }catch(e){}
   movies=[...OFFLINE_MOVIES].sort(()=>Math.random()-0.5);
   const fc=document.getElementById('filmCount'); if(fc) fc.textContent='('+movies.length+' • offline - TMDB non risponde, ma si gioca lo stesso)';
   try{ renderMovies(); }catch(e){}
@@ -3282,37 +3282,12 @@ function boardPosterHTML(title, poster, color, emoji, w, h, blur, imgId){
   var safeTitle=String(title||'').replace(/"/g,'').replace(/</g,'');
   var idAttr=imgId?(' id="'+imgId+'"'):'';
   var blurCss=blur?('filter:blur('+blur+'px);transition:filter .5s;'):'';
-  var imgTag=poster?('<img'+idAttr+' data-title="'+safeTitle+'" onerror="boardPosterFallback(this)" src="'+poster+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:11px;'+blurCss+'">'):'';
+  var imgTag='';
+  if(poster){ imgTag='<img'+idAttr+' data-title="'+safeTitle+'" onerror="boardPosterFallback(this)" src="'+poster+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:11px;'+blurCss+'">'; }
+  else if(imgId){ imgTag='<img'+idAttr+' data-title="'+safeTitle+'" onerror="boardPosterFallback(this)" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:11px;display:none;'+blurCss+'">'; }
   return '<div style="position:relative;width:'+w+'px;height:'+h+'px;margin:0 auto;border-radius:14px;border:3px solid '+color+';overflow:hidden;background:linear-gradient(135deg,'+color+',#111);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.5)"><div style="font-size:56px;line-height:1">'+emoji+'</div><div style="color:#fff;font-weight:900;font-size:13px;line-height:1.2;text-align:center;padding:6px 8px">'+safeTitle+'</div>'+imgTag+'</div>';
 }
-function boardFetchPosterInto(imgId, title){
-  (async ()=>{ try{ if(typeof tmdb!=='function') return; const j=await tmdb('/search/movie','&query='+encodeURIComponent(title)+'&language=it-IT'); const res=(j&&j.results)||[]; const hit=res.find(r=>r.poster_path); if(hit){ const fresh='https://image.tmdb.org/t/p/w500'+hit.poster_path; const el=document.getElementById(imgId); if(el){ el.src=fresh; el.style.display='block'; } try{ if(window.movies){ const mm=movies.find(m=>m.title===title); if(mm) mm.poster=fresh; } }catch(e){} } }catch(e){} })();
-}
-function boardPosterFallback(img){
-  try{
-    if(img.dataset.tmdbTried){ img.onerror=null; try{ img.style.display='none'; }catch(e){} return; }
-    const title=(img.getAttribute('data-title')||'').trim();
-    // Passo 1: w500 -> w342 (a volte w500 dà 404, w342 no)
-    if(img.src.includes('/w500/') && !img.dataset.tried342){
-      img.dataset.tried342='1';
-      img.src=img.src.replace('/w500/','/w342/');
-      return;
-    }
-    if(img.src.includes('/w1280/') && !img.dataset.tried500){
-      img.dataset.tried500='1';
-      img.src=img.src.replace('/w1280/','/w500/');
-      return;
-    }
-    // Passo 2: cerca poster fresco da TMDB (dual endpoint). Se non lo trova, NASCONDI img e lascia placeholder, mai vuoto/rotto.
-    if(title){
-      img.dataset.tmdbTried='1';
-      img.onerror=null;
-      (async ()=>{ try{ const j=await tmdb('/search/movie','&query='+encodeURIComponent(title)+'&language=it-IT'); const res=(j && j.results)||[]; const hit=res.find(m=>m.poster_path) || res[0]; if(hit && hit.poster_path){ const fresh='https://image.tmdb.org/t/p/w500'+hit.poster_path; if(fresh!==img.src){ img.onerror=()=>boardPosterFallback(img); img.src=fresh; try{ if(window.movies) { const mm=movies.find(m=>m.title===title); if(mm) mm.poster=fresh; } }catch(e){} return; } } }catch(e){} try{ img.style.display='none'; }catch(e2){} })();
-      return;
-    }
-    img.onerror=null; try{ img.style.display='none'; }catch(e){}
-  }catch(e){ try{ img.style.display='none'; }catch(e2){} }
-}
+function boardFetchPosterInto(imgId, title){   (async ()=>{ try{ const setFresh=(fresh)=>{ const el=document.getElementById(imgId); if(el){ el.onerror=()=>boardPosterFallback(el); el.src=fresh; el.style.display='block'; } try{ if(window.movies){ const mm=movies.find(m=>m.title===title); if(mm) mm.poster=fresh; } }catch(e){} }; try{ if(typeof findPosterForFilm==='function'){ const local=findPosterForFilm(title); if(local){ setFresh(local); return; } } }catch(e){} if(typeof tmdb!=='function') return; const j=await tmdb('/search/movie','&query='+encodeURIComponent(title)+'&language=it-IT'); const res=(j&&j.results)||[]; const hit=res.find(r=>r.poster_path && r.title && r.title.toLowerCase()===String(title).toLowerCase()) || res.find(r=>r.poster_path); if(hit){ setFresh('https://image.tmdb.org/t/p/w500'+hit.poster_path); } }catch(e){} })(); }
 
 let boardDeck=[]; // MAZZO vero: mescolato una volta, pescato senza reinserimento. Un film uscito NON riesce finché il mazzo non finisce.
 function boardBuildDeck(){
