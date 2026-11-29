@@ -309,7 +309,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 </style><style>
 #boardGrid{will-change:transform}
 #boardTilesLayer>div{will-change:transform}
-@media(max-width:560px){#boardGrid{transform:perspective(900px) rotateX(14deg) rotateZ(-1.5deg)!important} #boardTilesLayer>div{width:48px!important;height:36px!important} #boardTilesLayer>div>div:first-child{font-size:16px!important}}
+@media(max-width:560px){#boardGrid{transform:perspective(900px) rotateX(14deg) rotateZ(-1.5deg)!important} #boardTilesLayer>div{width:44px!important;height:34px!important} #boardTilesLayer>div>div:first-child{font-size:16px!important}}
 </style></head>
 <body><div id="moneAnsFlash"></div>
 <div id="introOverlay" onclick="skipIntro()">
@@ -370,13 +370,13 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 <!-- ===== MONE'S TABELLONE v8.0 - Modalità Party Game ===== -->
 <section id="s-board" class="screen">
   <h2 style="text-align:center;margin:0">🎲 MONE'S CINEMA PARTY — Tabellone</h2>
-  <p style="text-align:center;opacity:.8;font-size:14px;margin:6px 0 10px">Tira il dado, muovi la pedina, la casella decide il minigioco. Arriva al traguardo (casella 30) e vinci la serata!</p>
+  <p style="text-align:center;opacity:.8;font-size:14px;margin:6px 0 10px">Tira il dado, muovi la pedina, la casella decide il minigioco. Arriva al traguardo (casella 33) e vinci la serata!</p>
   <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">
     <button class="btn" onclick="openShop()" style="background:#FFD93D;color:#111">🛒 Shop — <span id="shopCoinsBadge">0</span> 🪙</button>
     <button class="btn" onclick="show('s-crea')" style="background:#333;color:#fff">← Torna al Quiz</button>
   </div>
   <div id="boardTop" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px">
-    <div style="background:#111;border:2px solid #FFD93D;border-radius:14px;padding:10px 16px;text-align:center"><div style="font-size:12px;opacity:.7">Turno di</div><b id="boardTurnName" style="font-size:18px;color:#FFD93D">—</b><div id="boardTurnPos" style="font-size:12px;opacity:.7">Casella 1 / 30</div></div>
+    <div style="background:#111;border:2px solid #FFD93D;border-radius:14px;padding:10px 16px;text-align:center"><div style="font-size:12px;opacity:.7">Turno di</div><b id="boardTurnName" style="font-size:18px;color:#FFD93D">—</b><div id="boardTurnPos" style="font-size:12px;opacity:.7">Casella 1 / 33</div></div>
 
     <div style="background:#111;border:1px solid #333;border-radius:14px;padding:10px 14px;text-align:center"><div style="font-size:12px;opacity:.7">Le tue monete</div><b id="boardCoins" style="color:#FFD93D;font-size:18px;display:inline-flex;align-items:center;gap:4px">0 <span id="boardCoinIcon"></span></b></div>
   </div>
@@ -419,6 +419,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
       <span style="background:#06B6D4;color:#fff;padding:4px 8px;border-radius:999px">🎞️ Fotogramma</span>
       <span style="background:#EC4899;color:#fff;padding:4px 8px;border-radius:999px">🎭 Chi Sono?</span>
       <span style="background:#F97316;color:#fff;padding:4px 8px;border-radius:999px">🎵 Colonna</span>
+      <span style="background:#8B5CF6;color:#fff;padding:4px 8px;border-radius:999px">🍥 Anime</span>
       <span style="background:#111;color:#fff;border:1px solid #555;padding:4px 8px;border-radius:999px">💣 Trappola</span>
       <span style="background:#FFD93D;color:#111;padding:4px 8px;border-radius:999px">⭐ Stella</span>
       <span style="background:#EF4444;color:#fff;padding:4px 8px;border-radius:999px">⚔️ Duello</span>
@@ -2677,14 +2678,14 @@ let BOARD_TILES=[
  {n:12,type:'duello',label:'DUELLO',emoji:'⚔️',color:'#EF4444'},
  {n:13,type:'intruso',label:"L'Intruso",emoji:'🚫',color:'#EF4444'},
  {n:14,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
- {n:15,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
+ {n:15,type:'anime',label:'Anime',emoji:'🍥',color:'#8B5CF6'},
  {n:16,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
  {n:17,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
  {n:18,type:'chisono',label:'Chi Sono?',emoji:'🎭',color:'#EC4899'},
  {n:19,type:'colonna',label:'Colonna Sonora',emoji:'🎵',color:'#F97316'},
  {n:20,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
  {n:21,type:'primadopo',label:'Prima o Dopo',emoji:'⏱️',color:'#00E5C7'},
- {n:22,type:'colonna',label:'Colonna Sonora',emoji:'🎵',color:'#F97316'},
+ {n:22,type:'anime',label:'Anime',emoji:'🍥',color:'#8B5CF6'},
  {n:23,type:'fotogramma',label:'Fotogramma',emoji:'🎞️',color:'#06B6D4'},
  {n:24,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
  {n:25,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
@@ -2692,7 +2693,10 @@ let BOARD_TILES=[
  {n:27,type:'completa',label:'Completa Citazione',emoji:'💬',color:'#F59E0B'},
  {n:28,type:'chisono',label:'Chi Sono?',emoji:'🎭',color:'#EC4899'},
  {n:29,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
- {n:30,type:'traguardo',label:'TRAGUARDO 🏆',emoji:'🏆',color:'#FFD93D'},
+ {n:30,type:'anime',label:'Anime',emoji:'🍥',color:'#8B5CF6'},
+ {n:31,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
+ {n:32,type:'anime',label:'Anime',emoji:'🍥',color:'#8B5CF6'},
+ {n:33,type:'traguardo',label:'TRAGUARDO 🏆',emoji:'🏆',color:'#FFD93D'},
 ];
 const SHOP_ITEMS=[
  // 10 BONUS
@@ -2720,7 +2724,7 @@ const SHOP_ITEMS=[
 ];
 let boardKeepCoins=false;
 let boardState={players:[],turn:0,rolling:false,traps:{},selectedBonus:null,selectedMalus:null};
-let boardUsedFilmIds=new Set(); let boardUsedQKeys=new Set(); let boardUsedColonna=new Set(); let boardUsedCitazioni=new Set();
+let boardUsedFilmIds=new Set(); let boardUsedQKeys=new Set(); let boardUsedColonna=new Set(); let boardUsedCitazioni=new Set(); let boardUsedAnime=new Set();
 async function ensureBoardPool(){
   try{
     const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎬 Carico film nuovi per questa partita… così non ripeti mai le domande.';
@@ -2921,7 +2925,7 @@ function renderBoardPawns(){
 }
 function renderBoard(){
   const layer=document.getElementById('boardTilesLayer'); if(!layer) return;
-  // Posiziona 30 caselle in cerchio: angolo -90° (in alto) -> giro orario
+  // Posiziona 33 caselle in cerchio: angolo -90° (in alto) -> giro orario
   const N=BOARD_TILES.length;
   let html='';
   // Luci intorno
@@ -2933,18 +2937,19 @@ function renderBoard(){
   }
   BOARD_TILES.forEach((tile,idx)=>{
     const ang=(idx/N)*Math.PI*2 - Math.PI/2; // -90° = in alto
-    const rx=46, ry=46; // raggio 46%: 69px a casella, casella 64px = 5px di aria, mai sovrapposte
+    const rx=46, ry=46; // raggio 46% + caselle ruotate tangenti: 63px tra centri, casella 58px = 5px aria, mai sovrapposte
     const x=50+rx*Math.cos(ang), y=50+ry*Math.sin(ang);
     const here=[]; const pawns=''; // Pedine ora nel layer separato boardPawnsLayer (avatar 3D, non palline)
     const isTrap=boardState.traps[tile.n];
     const isCurrent = boardState.players[boardState.turn] && boardState.players[boardState.turn].pos===tile.n;
-    html+='<div style="position:absolute;left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%);width:64px;height:46px;border-radius:10px;background:linear-gradient(180deg,'+tile.color+' 0%,'+tile.color+' 78%,rgba(0,0,0,.18) 100%);border:3px solid '+(isCurrent?'#FFE27A':'#fff')+';box-shadow:0 6px 0 rgba(0,0,0,.28),0 12px 22px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.12),'+(isCurrent?'0 0 0 4px rgba(255,217,61,.6),0 0 26px rgba(255,217,61,.8)':'')+';display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:'+(tile.color==='#FFD93D'||tile.color==='#22C55E'?'#111':'#fff')+';z-index:3;cursor:default"><div style="font-size:22px;line-height:1">'+tile.emoji+'</div><div style="font-size:9px;font-weight:900;line-height:1.1;margin-top:2px">'+tile.n+'. '+tile.label+'</div>'+(pawns?'<div style="display:flex;gap:1px;margin-top:2px">'+pawns+'</div>':'')+(isTrap?'<div style="font-size:8px">💣</div>':'')+'</div>';
+    const rotDeg=(ang*180/Math.PI)+90; // tangente al cerchio: la casella segue la curva, non resta dritta
+    html+='<div style="position:absolute;left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%) rotate('+rotDeg+'deg);width:58px;height:44px;border-radius:10px;background:linear-gradient(180deg,'+tile.color+' 0%,'+tile.color+' 78%,rgba(0,0,0,.18) 100%);border:3px solid '+(isCurrent?'#FFE27A':'#fff')+';box-shadow:0 6px 0 rgba(0,0,0,.28),0 12px 22px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.12),'+(isCurrent?'0 0 0 4px rgba(255,217,61,.6),0 0 26px rgba(255,217,61,.8)':'')+';display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:'+(tile.color==='#FFD93D'||tile.color==='#22C55E'?'#111':'#fff')+';z-index:3;cursor:default"><div style="font-size:16px;line-height:1">'+tile.emoji+'</div><div style="font-size:7px;font-weight:900;line-height:1.1;margin-top:2px">'+tile.n+'. '+tile.label+'</div>'+(pawns?'<div style="display:flex;gap:1px;margin-top:2px">'+pawns+'</div>':'')+(isTrap?'<div style="font-size:8px">💣</div>':'')+'</div>';
   });
   layer.innerHTML=html;
   renderBoardPawns();
   const cur=boardState.players[boardState.turn]||boardState.players[0];
   const tn=document.getElementById('boardTurnName'); if(tn) tn.textContent=cur?cur.n:'—'; const dt=document.getElementById('boardDiceTurn'); if(dt) dt.textContent=cur?cur.n:'—'; const cs=document.getElementById('boardCoinsSide'); if(cs) cs.textContent=cur?cur.coins:0; const ci=document.getElementById('boardCoinIconSide'); if(ci) ci.innerHTML=coinPixelHTML(16); const ci2=document.getElementById('boardCoinIcon'); renderBoardActivePanel(); if(ci2) ci2.innerHTML=coinPixelHTML(16);
-  const tp=document.getElementById('boardTurnPos'); if(tp) tp.textContent='Casella '+(cur?cur.pos:1)+' / 30';
+  const tp=document.getElementById('boardTurnPos'); if(tp) tp.textContent='Casella '+(cur?cur.pos:1)+' / '+BOARD_TILES.length;
   const bp=document.getElementById('boardPlayers'); if(bp) bp.innerHTML=boardState.players.map((p,i)=>'<div style="display:flex;align-items:center;gap:8px;background:'+(i===boardState.turn?'#FFD93D':'#111')+';color:'+(i===boardState.turn?'#111':'#fff')+';border:1px solid #333;border-radius:999px;padding:6px 14px 6px 6px;font-size:14px">'+(typeof avatarPixelHTML==='function'&&p.avatar?avatarPixelHTML(p.avatar,32):'')+'<span><b>'+p.n+'</b>'+(p.avatar&&p.avatar.name?'<span style="color:#FFD93D;font-size:11px"> • '+p.avatar.name+'</span>':'')+' — Casella '+p.pos+' • '+p.p+' pt • '+p.coins+' '+coinPixelHTML(14)+'</span></div>').join('');
 }
 function playDiceRoll(){
@@ -3018,20 +3023,20 @@ function rollBoardDice(){
 async function moveBoardPawn(steps){
   const cur=boardState.players[boardState.turn];
   let target=cur.pos+steps;
-  if(target>30) target=30;
+  if(target>BOARD_TILES.length) target=BOARD_TILES.length;
   const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎲 <b>'+cur.n+'</b> ha fatto <b>'+steps+'</b>! Salta di casella in casella…';
   // Salto casella per casella: tac, tac, tac — non teletrasporto
   boardState.jumpingPlayer=cur.n;
   const startPos=cur.pos;
   for(let s=1;s<=steps;s++){
-    const next=Math.min(30, startPos+s);
+    const next=Math.min(BOARD_TILES.length, startPos+s);
     if(next===cur.pos) break;
     cur.pos=next;
     playPawnTac();
     renderBoard();
     // Aspetta che il salto finisca (380ms) prima del prossimo tac
     await new Promise(r=>setTimeout(r, 400));
-    if(cur.pos>=30) break;
+    if(cur.pos>=BOARD_TILES.length) break;
   }
   boardState.jumpingPlayer=null;
   renderBoard();
@@ -3155,7 +3160,7 @@ function boardWrongTitles(correct, n){
 }
 function boardTileIntro(tile, player, cb){
   const el=document.getElementById('boardTileIntro'); if(!el){ if(cb) cb(); return; }
-  const labels={classica:'DOMANDA',primadopo:'PRIMA O DOPO',intruso:'INTRUSO',completa:'COMPLETA LA CITAZIONE',locandina:'LOCANDINA',fotogramma:'FOTOGRAMMA',chisono:'CHI SONO?',colonna:'COLONNA SONORA',duello:'DUELLO',trappola:'TRAPPOLA',bonus:'STELLA',traguardo:'TRAGUARDO',start:'START'};
+  const labels={classica:'DOMANDA',anime:'ANIME',primadopo:'PRIMA O DOPO',intruso:'INTRUSO',completa:'COMPLETA LA CITAZIONE',locandina:'LOCANDINA',fotogramma:'FOTOGRAMMA',chisono:'CHI SONO?',colonna:'COLONNA SONORA',duello:'DUELLO',trappola:'TRAPPOLA',bonus:'STELLA',traguardo:'TRAGUARDO',start:'START'};
   const label=labels[tile.type]||tile.label;
   el.style.display='flex';
   el.innerHTML='<div style="animation:boardTileIntroZoom 1.25s ease forwards"><div style="font-size:72px;line-height:1;filter:drop-shadow(0 0 24px rgba(255,217,61,.6))">'+tile.emoji+'</div><div style="font-family:Georgia,serif;font-weight:900;font-size:clamp(28px,7vw,52px);color:#FFD93D;letter-spacing:2px;text-shadow:0 4px 30px rgba(255,217,61,.5);margin-top:10px;position:relative;overflow:hidden">'+label+'<span style="position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);left:-80%;animation:boardGoldSweep 1s ease .2s forwards"></span></div><div style="color:#fff;font-size:16px;margin-top:8px"><b>'+player.n+'</b> è sulla casella '+tile.n+'</div><div style="color:#aaa;font-size:13px;margin-top:4px">Preparati…</div></div>';
@@ -3425,6 +3430,68 @@ function boardAskQuestion(tile, player){
     showQ('💬 Completa la Citazione', qq.q, opts, opts.indexOf(qq.a), qq.exp);
     return;
   }
+  // === ANIME — domande randomiche, no-repeat ===
+  if(tile.type==='anime'){
+    const ANIME_Q=[
+      {q:'Chi è il protagonista di Naruto?',a:'Naruto Uzumaki',w:['Sasuke Uchiha','Kakashi Hatake','Sakura Haruno'],exp:'Naruto Uzumaki, il ninja della Foglia.'},
+      {q:'Chi è il capitano dei Mugiwara in One Piece?',a:'Monkey D. Rufy',w:['Roronoa Zoro','Sanji','Nami'],exp:'Monkey D. Rufy, il futuro Re dei Pirati.'},
+      {q:'Chi è il protagonista di Dragon Ball?',a:'Goku',w:['Vegeta','Gohan','Piccolo'],exp:'Goku, il Saiyan cresciuto sulla Terra.'},
+      {q:'Chi trova il Death Note?',a:'Light Yagami',w:['L','Ryuk','Misa Amane'],exp:'Light Yagami trova il quaderno di Ryuk.'},
+      {q:'Chi è il protagonista de L Attacco dei Giganti?',a:'Eren Yeager',w:['Mikasa Ackerman','Armin Arlert','Levi Ackerman'],exp:'Eren Yeager, il ragazzo che vuole libertà.'},
+      {q:'Chi è il protagonista di Demon Slayer?',a:'Tanjiro Kamado',w:['Zenitsu Agatsuma','Inosuke Hashibira','Nezuko Kamado'],exp:'Tanjiro Kamado, cacciatore di demoni.'},
+      {q:'Chi è il protagonista di Jujutsu Kaisen?',a:'Yuji Itadori',w:['Megumi Fushiguro','Nobara Kugisaki','Satoru Gojo'],exp:'Yuji Itadori ingoia il dito di Sukuna.'},
+      {q:'Chi è il protagonista di My Hero Academia?',a:'Izuku Midoriya',w:['Katsuki Bakugo','Shoto Todoroki','Ochaco Uraraka'],exp:'Izuku Midoriya, alias Deku.'},
+      {q:'Chi sono i fratelli protagonisti di Fullmetal Alchemist?',a:'Edward e Alphonse Elric',w:['Roy e Riza','Maes e Gracia','Scar e Kimblee'],exp:'Edward e Alphonse Elric cercano la Pietra Filosofale.'},
+      {q:'Quale studio ha fatto La Città Incantata?',a:'Studio Ghibli',w:['Toei Animation','Madhouse','MAPPA'],exp:'Studio Ghibli, di Hayao Miyazaki.'},
+      {q:'Chi ha diretto La Città Incantata?',a:'Hayao Miyazaki',w:['Isao Takahata','Satoshi Kon','Makoto Shinkai'],exp:'Hayao Miyazaki, maestro Ghibli.'},
+      {q:'Chi è la protagonista di Sailor Moon?',a:'Usagi Tsukino',w:['Rei Hino','Ami Mizuno','Minako Aino'],exp:'Usagi Tsukino diventa Sailor Moon.'},
+      {q:'Chi è il protagonista di Pokémon?',a:'Ash Ketchum',w:['Brock','Misty','Gary Oak'],exp:'Ash Ketchum vuole diventare Maestro Pokémon.'},
+      {q:'Quale Pokémon è il compagno di Ash?',a:'Pikachu',w:['Charizard','Bulbasaur','Squirtle'],exp:'Pikachu, il Pokémon elettrico.'},
+      {q:'Chi è il protagonista di One Punch Man?',a:'Saitama',w:['Genos','King','Garou'],exp:'Saitama sconfigge tutti con un pugno.'},
+      {q:'Chi è il protagonista di Hunter x Hunter?',a:'Gon Freecss',w:['Killua Zoldyck','Kurapika','Leorio'],exp:'Gon Freecss vuole diventare Hunter come suo padre.'},
+      {q:'Chi è il miglior amico di Gon?',a:'Killua Zoldyck',w:['Kurapika','Leorio','Hisoka'],exp:'Killua Zoldyck, ex assassino.'},
+      {q:'Chi è il protagonista di Bleach?',a:'Ichigo Kurosaki',w:['Rukia Kuchiki','Renji Abarai','Byakuya Kuchiki'],exp:'Ichigo Kurosaki diventa Shinigami.'},
+      {q:'Chi è il protagonista di Cowboy Bebop?',a:'Spike Spiegel',w:['Jet Black','Faye Valentine','Edward'],exp:'Spike Spiegel, cacciatore di taglie.'},
+      {q:'Chi ha creato Neon Genesis Evangelion?',a:'Hideaki Anno',w:['Hayao Miyazaki','Satoshi Kon','Yoshiyuki Tomino'],exp:'Hideaki Anno, creatore di Evangelion.'},
+      {q:'Chi pilota lo Eva-01?',a:'Shinji Ikari',w:['Rei Ayanami','Asuka Langley','Misato Katsuragi'],exp:'Shinji Ikari pilota lo Eva-01.'},
+      {q:'Chi è il protagonista di Death Note che indaga su Kira?',a:'L',w:['Near','Mello','Soichiro Yagami'],exp:'L, il detective geniale.'},
+      {q:'In quale villaggio vive Naruto?',a:'Villaggio della Foglia',w:['Villaggio della Sabbia','Villaggio della Nebbia','Villaggio della Roccia'],exp:'Konoha, Villaggio della Foglia.'},
+      {q:'Quale è il sogno di Rufy?',a:'Diventare Re dei Pirati',w:['Diventare Ammiraglio','Trovare il One Piece da solo','Diventare il più forte'],exp:'Rufy vuole diventare Re dei Pirati.'},
+      {q:'Chi è il fratello di Rufy?',a:'Ace',w:['Sabo','Law','Shanks'],exp:'Portgas D. Ace, fratello di Rufy.'},
+      {q:'Chi è il maestro di Goku?',a:'Maestro Muten',w:['Korin','Kame Sennin','Whis'],exp:'Maestro Muten, il Genio delle Tartarughe.'},
+      {q:'Quale trasformazione usa Goku?',a:'Super Saiyan',w:['Super Namecciano','Super Androide','Super Umano'],exp:'Super Saiyan, capelli biondi.'},
+      {q:'Chi è il rivale di Goku?',a:'Vegeta',w:['Freezer','Cell','Majin Bu'],exp:'Vegeta, principe dei Saiyan.'},
+      {q:'Chi è la protagonista di Violet Evergarden?',a:'Violet Evergarden',w:['Gilbert Bougainvillea','Cattleya Baudelaire','Benedict Blue'],exp:'Violet Evergarden, ex soldatessa.'},
+      {q:'Chi ha diretto Your Name?',a:'Makoto Shinkai',w:['Hayao Miyazaki','Satoshi Kon','Mamoru Hosoda'],exp:'Makoto Shinkai, regista di Your Name.'},
+      {q:'Chi sono i protagonisti di Your Name?',a:'Taki e Mitsuha',w:['Hodaka e Hina','Susume e Souta','Takao e Yukino'],exp:'Taki Tachibana e Mitsuha Miyamizu si scambiano il corpo.'},
+      {q:'Chi è il protagonista di Spy x Family?',a:'Loid Forger',w:['Yor Forger','Anya Forger','Franky Franklin'],exp:'Loid Forger, spia con famiglia finta.'},
+      {q:'Chi è la figlia in Spy x Family?',a:'Anya Forger',w:['Yor Forger','Becky Blackbell','Fiona Frost'],exp:'Anya Forger legge nel pensiero.'},
+      {q:'Chi è il protagonista di Chainsaw Man?',a:'Denji',w:['Aki Hayakawa','Power','Makima'],exp:'Denji diventa Chainsaw Man.'},
+      {q:'Chi è il demone cane di Denji?',a:'Pochita',w:['Power','Aki','Kobeni'],exp:'Pochita, il demone motosega.'},
+      {q:'Chi è il protagonista di Solo Leveling?',a:'Sung Jinwoo',w:['Yoo Jinho','Cha Hae-In','Go Gunhee'],exp:'Sung Jinwoo, il cacciatore più debole che diventa il più forte.'},
+      {q:'Chi è il protagonista di Frieren?',a:'Frieren',w:['Fern','Stark','Himmel'],exp:'Frieren, elfa maga che vive secoli.'},
+      {q:'Chi è il protagonista di Vinland Saga?',a:'Thorfinn',w:['Askeladd','Canuto','Thors'],exp:'Thorfinn, vichingo in cerca di vendetta e poi di pace.'},
+      {q:'Chi è il protagonista di Berserk?',a:'Guts',w:['Griffith','Casca','Puck'],exp:'Guts, lo Spadaccino Nero.'},
+      {q:'Chi è il protagonista di Vagabond?',a:'Miyamoto Musashi',w:['Sasaki Kojiro','Honiden Matahachi','Yagyu Sekishusai'],exp:'Miyamoto Musashi, il più forte spadaccino.'},
+      {q:'Quale anime ha come protagonista Eren Yeager?',a:"L Attacco dei Giganti",w:['Demon Slayer','Jujutsu Kaisen','Vinland Saga'],exp:'Eren Yeager è de L Attacco dei Giganti.'},
+      {q:'Quale anime ha come protagonista Tanjiro?',a:'Demon Slayer',w:['Jujutsu Kaisen','My Hero Academia','Naruto'],exp:'Tanjiro è di Demon Slayer.'},
+      {q:'In quale anime c è la Volpe a Nove Code?',a:'Naruto',w:['One Piece','Bleach','Dragon Ball'],exp:'Kurama, la Volpe a Nove Code, è in Naruto.'},
+      {q:'Chi è il capitano della Ciurma di Cappello di Paglia?',a:'Rufy',w:['Zoro','Sanji','Usopp'],exp:'Rufy è il capitano.'},
+      {q:'Chi ha scritto One Piece?',a:'Eiichiro Oda',w:['Akira Toriyama','Masashi Kishimoto','Tite Kubo'],exp:'Eiichiro Oda, autore di One Piece.'},
+      {q:'Chi ha scritto Dragon Ball?',a:'Akira Toriyama',w:['Eiichiro Oda','Masashi Kishimoto','Kohei Horikoshi'],exp:'Akira Toriyama, autore di Dragon Ball.'},
+      {q:'Chi ha scritto Naruto?',a:'Masashi Kishimoto',w:['Akira Toriyama','Eiichiro Oda','Yoshihiro Togashi'],exp:'Masashi Kishimoto, autore di Naruto.'},
+      {q:'Chi ha scritto Death Note?',a:'Tsugumi Ohba',w:['Takeshi Obata','Yusei Matsui','Yuki Tabata'],exp:'Tsugumi Ohba, con Takeshi Obata ai disegni.'},
+      {q:'Quale anime parla di un ragazzo che diventa un titano?',a:"L Attacco dei Giganti",w:['Demon Slayer','Jujutsu Kaisen','One Punch Man'],exp:'Eren diventa un titano.'},
+      {q:'In quale anime c è il Quidditch dei maghi? No, in quale anime c è la Caccia ai Demoni con le spade?',a:'Demon Slayer',w:['Jujutsu Kaisen','Bleach','Naruto'],exp:'Demon Slayer, cacciatori con spade Nichirin.'},
+    ];
+    let _availA=ANIME_Q.map((_,i)=>i).filter(i=>!boardUsedAnime.has(i));
+    if(!_availA.length){ boardUsedAnime.clear(); _availA=ANIME_Q.map((_,i)=>i); }
+    const _ai=_availA[Math.floor(Math.random()*_availA.length)]; boardUsedAnime.add(_ai);
+    const _aq=ANIME_Q[_ai];
+    const _opts=[_aq.a, ..._aq.w]; for(let k=_opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=_opts[k]; _opts[k]=_opts[j]; _opts[j]=tmp; }
+    showQ('🍥 Anime', _aq.q, _opts, _opts.indexOf(_aq.a), _aq.exp);
+    return;
+  }
   // === DUELLO ===
   if(tile.type==='duello'){
     const film=boardPickMovieNoRepeat();
@@ -3515,9 +3582,9 @@ function renderBoardActivePanel(){
 function applyBoardBonus(pl, bonusId){
   const log=document.getElementById('boardLog');
   const say=(msg)=>{ if(log) log.innerHTML=msg; };
-  if(bonusId==='salto'){ pl.pos=Math.min(30, pl.pos+3); say('🚀 <b>'+pl.n+'</b> usa Razzo! Avanti di 3 → casella '+pl.pos); renderBoard(); return; }
+  if(bonusId==='salto'){ pl.pos=Math.min(BOARD_TILES.length, pl.pos+3); say('🚀 <b>'+pl.n+'</b> usa Razzo! Avanti di 3 → casella '+pl.pos); renderBoard(); return; }
   if(bonusId==='tele'){ pl.pos=15; say('📺 <b>'+pl.n+'</b> si teletrasporta alla casella 15!'); renderBoard(); return; }
-  if(bonusId==='mappa'){ const dest=parseInt(prompt('🗺️ Mappa — Scegli dove atterrare (1-30):', '15')); if(dest>=1 && dest<=30){ pl.pos=dest; say('🗺️ <b>'+pl.n+'</b> sceglie la casella '+dest+'!'); renderBoard(); } return; }
+  if(bonusId==='mappa'){ const dest=parseInt(prompt('🗺️ Mappa — Scegli dove atterrare (1-33):', '15')); if(dest>=1 && dest<=BOARD_TILES.length){ pl.pos=dest; say('🗺️ <b>'+pl.n+'</b> sceglie la casella '+dest+'!'); renderBoard(); } return; }
   // Gli altri bonus restano attivi e si vedono a sinistra: si applicano al prossimo tiro/domanda
   const names={scudo:'🍿 Scudo attivo: se sbagli, non perdi nulla e resti dove sei',svela:'🎞️ Svela attivo: prossima Locandina/Fotogramma senza blur',doppio:'⭐ Doppio Dado attivo: prossimo tiro, tiri 2 volte e scegli il migliore',fungo:'🍄 Fungo attivo: prossimo tiro +2',luce:'💡 Luce attiva: prossima domanda, 1 risposta sbagliata sparisce',monete2:'🪙 Doppie Monete attive: ogni risposta giusta vale +4 monete',cuore:'❤️ Seconda Chance attiva: se sbagli, riprovi una volta'};
   say('✨ <b>'+pl.n+'</b> attiva <b>'+(SHOP_ITEMS.find(x=>x.id===bonusId)?.name||bonusId)+'</b>! '+(names[bonusId]||'Bonus attivo, si vede a sinistra.'));
