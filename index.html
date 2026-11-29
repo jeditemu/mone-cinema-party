@@ -758,7 +758,7 @@ function playIntroTaDum(){ // 🎬 INTRO "MONE'S ta-dum" originale: boom profond
 }
 function initMusicControls(){ const s=document.getElementById('volSlider'); if(s){ s.style.setProperty('--fill', s.value+'%'); s.addEventListener('input',function(){ setMusicVolume(this.value); }); s.addEventListener('change',function(){ setMusicVolume(this.value); }); } }
 // ===== TMDB =====
-async function tmdb(path, extra){ let lang='it-IT'; let ex=extra||''; if(ex.includes('language=')){ const mm=ex.match(/language=([^&]+)/); if(mm) lang=mm[1]; ex=ex.replace(/language=[^&]+&?/,''); } const full = path + '?language='+lang + (ex?'&'+ex:''); const url='/api/tmdb?endpoint='+encodeURIComponent(full); const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(), 15000); try{ const r=await fetch(url,{signal:ctrl.signal}); clearTimeout(to); const text=await r.text(); let data; try{ data=JSON.parse(text); }catch(e){ throw new Error('API non-JSON'); } if(!r.ok) throw new Error('API '+r.status); return data; }catch(e){ clearTimeout(to); throw e; } }
+async function tmdb(path, extra){ let lang='it-IT'; let ex=extra||''; if(ex.includes('language=')){ const mm=ex.match(/language=([^&]+)/); if(mm) lang=mm[1]; ex=ex.replace(/language=[^&]+&?/,''); } const full = path + '?language='+lang + (ex?'&'+ex:''); const urls=['/api/tmdb?endpoint='+encodeURIComponent(full), '/api/tmdb.js?endpoint='+encodeURIComponent(full)]; let lastErr=null; for(const url of urls){ const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(), 15000); try{ const r=await fetch(url,{signal:ctrl.signal}); clearTimeout(to); const text=await r.text(); let data; try{ data=JSON.parse(text); }catch(e){ lastErr=new Error('API non-JSON'); continue; } if(!r.ok){ lastErr=new Error('API '+r.status); continue; } return data; }catch(e){ clearTimeout(to); lastErr=e; } } throw lastErr||new Error('TMDB non risponde'); }
 
 // FILTRO SOLO ALFABETI OCCIDENTALI: solo latino. Niente cirillico, greco, arabo, ebraico, cinese, giapponese, coreano, hindi, bengalese, tamil, thailandese, ecc.
 // Niente film indiani: lingue hi/bn/ta/te/ml/mr/kn/gu/pa/or/as/ur/ne/si/sa + qualsiasi lingua non occidentale.
@@ -2731,7 +2731,8 @@ async function ensureBoardPool(){
     // Come il quiz normale: ogni partita espande il pool con pagine MAI viste, non riusa sempre gli stessi 30 film.
     if(typeof espandiPoolGrande==='function'){ await espandiPoolGrande((msg)=>{ try{ const ge=document.getElementById('boardLog'); if(ge) ge.innerHTML=msg; }catch(e){} }); }
     else if(typeof generaDomande==='function'){ await generaDomande(); }
-    if(!window.movies || movies.length<10){ if(typeof useOfflineMovies==='function') useOfflineMovies(); }
+    // Non sovrascrivere il pool TMDB con offline se hai già film: prima movies<10 cancellava il pool TMDB e ti lasciava con 30 offline -> 5 fallback
+    if(!window.movies || movies.length===0){ if(typeof useOfflineMovies==='function') useOfflineMovies(); }
     // Costruisci il MAZZO: mescolato una volta, pescato senza reinserimento (come il gioco base)
     try{ boardBuildDeck(); }catch(e){}
   }catch(e){ console.log('ensureBoardPool',e); }
@@ -3128,7 +3129,10 @@ function boardPosterFallback(img){
 let boardDeck=[]; // MAZZO vero: mescolato una volta, pescato senza reinserimento. Un film uscito NON riesce finché il mazzo non finisce.
 function boardBuildDeck(){
   // Pool pulito: solo film con poster vero, mai i 5 fallback
-  const pool=(window.movies||[]).filter(m=>m && m.title && m.poster && String(m.poster).startsWith('http') && !String(m.poster).includes('null') && !String(m.poster).includes('d5iIlFn5s0ImszYzBPbDykOaAR0'));
+  // FIX POOL 5 FILM: prima scartava i 30 offline perché hanno poster='' -> mazzo 0 -> fallback 5 film. Ora accetta title+year, poster opzionale.
+  const pool=(window.movies||[]).filter(m=>m && m.title && m.year && (!m.poster || (String(m.poster).startsWith('http') && !String(m.poster).includes('null') && !String(m.poster).includes('d5iIlFn5s0ImszYzBPbDykOaAR0')) || (m.id&&m.id>=9000)));
+  // Diagnostica visibile: così vedi subito se il mazzo è TMDB (centinaia) o offline (30) o 5-fallback (bug)
+  try{ const _lg=document.getElementById('boardLog'); if(_lg && pool.length<40) _lg.innerHTML+='<br>⚠️ Mazzo piccolo: '+pool.length+' film (TMDB giù? Se vedi sempre gli stessi 5, è questo). <button onclick="location.reload()" style="background:#FFD93D;border:none;padding:4px 10px;border-radius:8px;font-weight:900;cursor:pointer">🔄 Ricarica</button>'; }catch(e){}
   // Escludi i film già usati nelle partite precedenti (memoria persistente) — così non rivedi gli stessi film alla 2ª partita
   let fresh=pool.filter(m=>!(m.id && boardUsedFilmIds.has(m.id)) && !boardUsedQKeys.has('title:'+m.title));
   // Se i freschi sono troppo pochi (<40), usa tutto il pool ma mescola — meglio variare che bloccarsi
@@ -3142,8 +3146,9 @@ function boardDrawFromDeck(filterFn){
   // Se mazzo vuoto o quasi, ricostruisci (con memoria persistente aggiornata)
   if(!boardDeck.length) boardBuildDeck();
   if(!boardDeck.length){
-    // Pool TMDB vuoto: fallback 5 film famosi, ma almeno ruotali
-    const fb=[{title:'Il Padrino',year:'1972',poster:'https://image.tmdb.org/t/p/w500/3bhkrj58VgiilAP6RrLxB7R1c8z.jpg',genres:[],director:'Francis Ford Coppola',cast:['Marlon Brando']},{title:'Pulp Fiction',year:'1994',poster:'https://image.tmdb.org/t/p/w500/fIE3lAGcZDV1G6XM5KmuWnNsPp1.jpg',genres:[],director:'Quentin Tarantino',cast:['John Travolta']},{title:'Inception',year:'2010',poster:'https://image.tmdb.org/t/p/w500/ljsZTbVsrQSqZgWeep2B1QiDKuh.jpg',genres:['Fantascienza'],director:'Christopher Nolan',cast:['Leonardo DiCaprio']},{title:'Interstellar',year:'2014',poster:'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',genres:['Fantascienza'],director:'Christopher Nolan',cast:['Matthew McConaughey']},{title:'Titanic',year:'1997',poster:'https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg',genres:[],director:'James Cameron',cast:['Leonardo DiCaprio']}];
+    // Pool vuoto: fallback = TUTTI i 30 offline, mescolati, MAI più solo 5 film. E li metto nel mazzo così non si ripetono subito.
+    try{ if(typeof OFFLINE_MOVIES!=='undefined' && OFFLINE_MOVIES.length){ const fb=[...OFFLINE_MOVIES]; for(let i=fb.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=fb[i]; fb[i]=fb[j]; fb[j]=tmp; } boardDeck=fb.slice(1); return fb[0]; } }catch(e){}
+    const fb=[{title:'Il Padrino',year:'1972',poster:'',genres:[],director:'Francis Ford Coppola',cast:['Marlon Brando']},{title:'Pulp Fiction',year:'1994',poster:'',genres:[],director:'Quentin Tarantino',cast:['John Travolta']},{title:'Inception',year:'2010',poster:'',genres:[],director:'Christopher Nolan',cast:['Leonardo DiCaprio']},{title:'Interstellar',year:'2014',poster:'',genres:[],director:'Christopher Nolan',cast:['Matthew McConaughey']},{title:'Titanic',year:'1997',poster:'',genres:[],director:'James Cameron',cast:['Leonardo DiCaprio']}];
     return fb[Math.floor(Math.random()*fb.length)];
   }
   // Cerca nel mazzo il primo film che passa il filtro, TOGLILO dal mazzo e restituiscilo
@@ -3328,6 +3333,8 @@ function boardAskQuestion(tile, player){
     const correctIdx=opts.indexOf(film.title);
     const imgHtml='<div style="text-align:center"><img id="boardPosterImg" data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:190px;height:285px;object-fit:cover;border-radius:12px;border:3px solid #FFD93D;filter:blur(14px);transition:filter .5s"><div><button id="boardPosterSome" style="margin:6px 4px;background:#333;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer">Mostra un po’ (4 rimasti)</button><button id="boardPosterAll" style="margin:6px 4px;background:#FFD93D;color:#111;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:900">Mostra tutta</button></div></div>';
     showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, correctIdx, film.title+' è uscito nel '+film.year+'.', imgHtml);
+    // Se poster vuoto (offline), caricalo da TMDB ora — mai immagine rotta
+    (async ()=>{ try{ if(!film.poster && typeof tmdb==='function'){ const j=await tmdb('/search/movie','&query='+encodeURIComponent(film.title)+'&language=it-IT'); const res=(j&&j.results)||[]; const hit=res.find(r=>r.poster_path); if(hit){ film.poster='https://image.tmdb.org/t/p/w500'+hit.poster_path; const im=document.getElementById('boardPosterImg'); if(im) im.src=film.poster; } } }catch(e){} })();
     return;
   }
   // === PRIMA O DOPO — meccanica, non genere. 2 film, quale è uscito prima? ===
