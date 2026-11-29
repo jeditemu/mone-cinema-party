@@ -344,7 +344,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
         <div style="font-family:Georgia,serif;font-weight:900;font-size:clamp(22px,5.5vw,42px);line-height:.95;color:#FFD93D;text-shadow:0 2px 20px rgba(255,217,61,.5)">MONE'S<br><span style="font-size:.62em;letter-spacing:2px">CINEMA PARTY</span></div>
         <div style="font-size:22px;margin:6px 0">🎬 🍿 🎭</div>
         <div style="font-size:11px;color:#aaa;line-height:1.4">Tira il dado • Muovi la pedina<br>La casella decide il minigioco</div>
-        <div style="margin-top:8px;background:#FFD93D;color:#111;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900">30 CASELLE • 9 MINIGIOCHI</div>
+        <div style="margin-top:8px;background:#FFD93D;color:#111;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900">30 CASELLE • 11 MINIGIOCHI</div>
       </div>
       <!-- Luci intorno al bordo -->
       <div id="boardLights" style="position:absolute;inset:0;pointer-events:none;z-index:0"></div>
@@ -354,7 +354,9 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
     <!-- Legenda sotto, come nell'immagine -->
     <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px;font-size:11px">
       <span style="background:#3B82F6;color:#fff;padding:4px 8px;border-radius:999px">🔵 Domanda</span>
-      <span style="background:#A855F7;color:#fff;padding:4px 8px;border-radius:999px">🟣 Fantascienza</span>
+      <span style="background:#00E5C7;color:#111;padding:4px 8px;border-radius:999px">⏱️ Prima o Dopo</span>
+      <span style="background:#EF4444;color:#fff;padding:4px 8px;border-radius:999px">🚫 Intruso</span>
+      <span style="background:#F59E0B;color:#111;padding:4px 8px;border-radius:999px">💬 Completa Citazione</span>
       
       <span style="background:#22C55E;color:#fff;padding:4px 8px;border-radius:999px">🖼️ Locandina</span>
       <span style="background:#06B6D4;color:#fff;padding:4px 8px;border-radius:999px">🎞️ Fotogramma</span>
@@ -2584,7 +2586,7 @@ carica(); renderPlayers(); saveUsedMovies(); rigeneraQR(); checkJoinCode(); init
 let BOARD_TILES=[
  {n:1,type:'start',label:'START',emoji:'🏁',color:'#FFD93D'},
  {n:2,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
- {n:3,type:'fantascienza',label:'Fantascienza',emoji:'🟣',color:'#A855F7'},
+ {n:3,type:'primadopo',label:'Prima o Dopo',emoji:'⏱️',color:'#00E5C7'},
  {n:4,type:'fotogramma',label:'Fotogramma',emoji:'🎞️',color:'#06B6D4'},
  {n:5,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
  {n:6,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
@@ -2592,9 +2594,9 @@ let BOARD_TILES=[
  {n:8,type:'chisono',label:'Chi Sono?',emoji:'🎭',color:'#EC4899'},
  {n:9,type:'colonna',label:'Colonna Sonora',emoji:'🎵',color:'#F97316'},
  {n:10,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
- {n:11,type:'fantascienza',label:'Fantascienza',emoji:'🟣',color:'#A855F7'},
+ {n:11,type:'primadopo',label:'Prima o Dopo',emoji:'⏱️',color:'#00E5C7'},
  {n:12,type:'duello',label:'DUELLO',emoji:'⚔️',color:'#EF4444'},
- {n:13,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
+ {n:13,type:'intruso',label:"L'Intruso",emoji:'🚫',color:'#EF4444'},
  {n:14,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
  {n:15,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
  {n:16,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
@@ -2602,13 +2604,13 @@ let BOARD_TILES=[
  {n:18,type:'chisono',label:'Chi Sono?',emoji:'🎭',color:'#EC4899'},
  {n:19,type:'colonna',label:'Colonna Sonora',emoji:'🎵',color:'#F97316'},
  {n:20,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
- {n:21,type:'fantascienza',label:'Fantascienza',emoji:'🟣',color:'#A855F7'},
+ {n:21,type:'primadopo',label:'Prima o Dopo',emoji:'⏱️',color:'#00E5C7'},
  {n:22,type:'colonna',label:'Colonna Sonora',emoji:'🎵',color:'#F97316'},
  {n:23,type:'fotogramma',label:'Fotogramma',emoji:'🎞️',color:'#06B6D4'},
  {n:24,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
  {n:25,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
  {n:26,type:'duello',label:'DUELLO',emoji:'⚔️',color:'#EF4444'},
- {n:27,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
+ {n:27,type:'completa',label:'Completa Citazione',emoji:'💬',color:'#F59E0B'},
  {n:28,type:'chisono',label:'Chi Sono?',emoji:'🎭',color:'#EC4899'},
  {n:29,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
  {n:30,type:'traguardo',label:'TRAGUARDO 🏆',emoji:'🏆',color:'#FFD93D'},
@@ -2769,7 +2771,7 @@ function moveBoardPawn(steps){
     // NON riattivare il dado qui: se atterri su un minigioco, il dado resta bloccato finché non rispondi (boardCloseQuestion lo sblocca).
     // Se è trappola/bonus/traguardo, landOnBoardTile chiama nextBoardTurn che sblocca via boardClose? No: per quelle, sblocchiamo dopo.
     const tile2=BOARD_TILES[cur.pos-1];
-    const isMini=['classica','fantascienza','locandina','fotogramma','chisono','colonna','duello'].includes(tile2?tile2.type:'');
+    const isMini=['classica','primadopo','locandina','fotogramma','chisono','colonna','duello','intruso','completa'].includes(tile2?tile2.type:'');
     landOnBoardTile(cur);
     if(!isMini){
       const btn=document.getElementById('boardDiceBtn'); if(btn) btn.disabled=false;
@@ -2905,16 +2907,18 @@ function boardAskQuestion(tile, player){
     showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, correctIdx, film.title+' è uscito nel '+film.year+'.', imgHtml);
     return;
   }
-  // === FANTASCIENZA ===
-  if(tile.type==='fantascienza'){
-    const sciFi=[{title:'Inception',year:'2010'},{title:'Interstellar',year:'2014'},{title:'Matrix',year:'1999'},{title:'Avatar',year:'2009'},{title:'Dune',year:'2021'},{title:'Star Wars',year:'1977'},{title:'Blade Runner',year:'1982'},{title:'Alien',year:'1979'}];
-    const film=sciFi[Math.floor(Math.random()*sciFi.length)];
-    // Prova a prendere un film di fantascienza vero dal pool, altrimenti usa fallback
-    const poolFilm=boardPickMovie(m=> (m.genres||[]).join(' ').toLowerCase().includes('fantascienza') || (m.genres||[]).join(' ').toLowerCase().includes('science') || (m.genres||[]).join(' ').toLowerCase().includes('sci-fi'));
-    const use = poolFilm && poolFilm.title && (poolFilm.genres||[]).length ? poolFilm : film;
-    const wrongYears=['1995','2005','2018','1985','2001','1999','2010','2021'].filter(y=>y!==String(use.year)).slice(0,3);
-    const opts=[String(use.year), ...wrongYears]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    showQ('🟣 Fantascienza — Solo Sci-Fi','In che anno è uscito "'+use.title+'" (fantascienza)?', opts, opts.indexOf(String(use.year)), use.title+' è uscito nel '+use.year+'.');
+  // === PRIMA O DOPO — meccanica, non genere. 2 film, quale è uscito prima? ===
+  if(tile.type==='primadopo'){
+    const filmA=boardPickMovie();
+    let filmB=boardPickMovie();
+    let tries=0;
+    while(filmB.title===filmA.title || String(filmB.year)===String(filmA.year) && tries<10){ filmB=boardPickMovie(); tries++; }
+    const prima=parseInt(filmA.year)<parseInt(filmB.year)?filmA:filmB;
+    const dopo=prima===filmA?filmB:filmA;
+    const opts=[filmA.title, filmB.title]; // Ordine casuale: non sempre prima il più vecchio
+    for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
+    const correctIdx=opts.indexOf(prima.title);
+    showQ('⏱️ Prima o Dopo','Quale è uscito PRIMA?\n"'+filmA.title+'" O "'+filmB.title+'"', opts, correctIdx, prima.title+' ('+prima.year+') è uscito prima di '+dopo.title+' ('+dopo.year+').', '<div style="text-align:center;display:flex;gap:8px;justify-content:center"><img src="'+filmA.poster+'" style="width:90px;height:135px;object-fit:cover;border-radius:10px;border:2px solid #00E5C7"><img src="'+filmB.poster+'" style="width:90px;height:135px;object-fit:cover;border-radius:10px;border:2px solid #00E5C7"></div>');
     return;
   }
   // === CHI SONO? ===
@@ -2932,6 +2936,33 @@ function boardAskQuestion(tile, player){
     const tr=tracks[Math.floor(Math.random()*tracks.length)];
     const opts=[tr.a, ...tr.w]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     showQ('🎵 Colonna Sonora', tr.q, opts, opts.indexOf(tr.a), tr.exp);
+    return;
+  }
+  // === INTRUSO ===
+  if(tile.type==='intruso'){
+    const film=boardPickMovie(m=> (m.cast||[]).length>=3);
+    const cast=film.cast||['Leonardo DiCaprio','Kate Winslet','Billy Zane'];
+    const giusti=cast.slice(0,3);
+    const poolCast=['Tom Cruise','Brad Pitt','Angelina Jolie','Keanu Reeves','Scarlett Johansson','Robert Downey Jr.','Emma Stone','Denzel Washington','Julia Roberts','Will Smith'];
+    let intruso=poolCast[Math.floor(Math.random()*poolCast.length)];
+    let tries=0; while(giusti.includes(intruso) && tries<10){ intruso=poolCast[Math.floor(Math.random()*poolCast.length)]; tries++; }
+    const opts=[intruso, ...giusti]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
+    showQ('🚫 Intruso','Quale di questi NON ha recitato in "'+film.title+'"?', opts, opts.indexOf(intruso), 'Intruso: '+intruso+' - non ha recitato in '+film.title+'. Gli altri 3 si.', film.poster?'<div style="text-align:center"><img src="'+film.poster+'" style="width:110px;height:165px;object-fit:cover;border-radius:12px;border:2px solid #EF4444"></div>':'');
+    return;
+  }
+  // === COMPLETA CITAZIONE ===
+  if(tile.type==='completa'){
+    const quotes=[
+      {q:'Completa: "Gli faro un offerta che non potra..."',a:'rifiutare',w:['accettare','dimenticare','capire'],exp:'Il Padrino - Gli faro un offerta che non potra rifiutare.'},
+      {q:'Completa: "May the Force be with..."',a:'you',w:['us','me','them'],exp:'Star Wars - May the Force be with you.'},
+      {q:'Completa: "Hasta la vista,..."',a:'baby',w:['amico','tesoro','ragazzo'],exp:'Terminator 2 - Hasta la vista, baby.'},
+      {q:'Completa: "E.T. telefono..."',a:'casa',w:['mamma','papa','amico'],exp:'E.T. - E.T. telefono casa.'},
+      {q:'Completa: "Houston, abbiamo un..."',a:'problema',w:['guasto','errore','incidente'],exp:'Apollo 13 - Houston, abbiamo un problema.'},
+      {q:'Completa: "La vita e come una scatola di..."',a:'cioccolatini',w:['caramelle','biscotti','dolci'],exp:'Forrest Gump - La vita e come una scatola di cioccolatini.'},
+    ];
+    const qq=quotes[Math.floor(Math.random()*quotes.length)];
+    const opts=[qq.a, ...qq.w]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
+    showQ('💬 Completa la Citazione', qq.q, opts, opts.indexOf(qq.a), qq.exp);
     return;
   }
   // === DUELLO ===
