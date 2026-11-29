@@ -431,7 +431,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
   <div id="boardOverlayBg" onclick="/* non chiudere toccando fuori, devi rispondere */" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(4px);z-index:9998"></div>
   <div id="boardQuestion" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:92%;max-width:560px;max-height:88vh;overflow:auto;background:#1A1A1A;border:3px solid #FFD93D;border-radius:20px;padding:16px;z-index:9999;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 40px rgba(255,217,61,.25)"></div>
   <div id="boardPlayers" style="max-width:720px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div>
-  <div style="text-align:center;margin-top:12px"><button class="btn" onclick="openBoardLobby()" style="background:#fff;color:#111">🔄 Nuova Partita Tabellone</button></div>
+  <div style="text-align:center;margin-top:12px"><button class="btn" onclick="boardNewGameReset()" style="background:#fff;color:#111">🔄 Nuova Partita — Monete a 0</button><button class="btn" onclick="boardContinueGame()" style="background:#FFD93D;color:#111">▶️ Continua con un'altra partita — Mantieni monete</button></div>
   <!-- Lobby Tabellone: registrazione giocatori come quiz normali -->
   <div id="boardLobbyModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;overflow:auto;padding:16px">
     <div style="max-width:520px;margin:30px auto;background:#111;border:2px solid #FFD93D;border-radius:18px;padding:18px">
@@ -1012,7 +1012,7 @@ const COMPLETA=[
 {q:'Completa: "E.T. telefono..."',a:'casa',w:['mamma','amico','spazio'],exp:'E.T.: "E.T. telefono casa."'},
 {q:'Completa: "Non puoi maneggiare la..."',a:'verità',w:['paura','forza','realtà'],exp:'Codice d\'onore: "Non puoi maneggiare la verità!"'},
 {q:'Completa: "Io sono il tuo..."',a:'padre',w:['fratello','maestro','amico'],exp:'Star Wars: "Io sono tuo padre."'},
-{q:'Completa: "Toto, ho l\'impressione che non siamo più in..."',a:'Kansas',w:['America','città','Africa'],exp:'Il Mago di Oz: "Toto, ho l\'impressione che non siamo più in Kansas."'},
+{q:'Completa: "Toto, ho la sensazione che non siamo piu in..."',a:'Kansas',w:['Texas','Ohio','Nebraska'],exp:'Il Mago di Oz - Non siamo piu in Kansas.'},
 {q:'Completa: "Corri, Forrest,..."',a:'corri',w:['vola','scappa','fermati'],exp:'Forrest Gump: "Corri, Forrest, corri!"'},
 {q:'Completa: "Elementare,..."',a:'Watson',w:['Holmes','amico','dottore'],exp:'Sherlock Holmes: "Elementare, Watson."'},
 {q:'Completa: "La vita è come una..."',a:'scatola di cioccolatini',w:['montagna russa','corsa infinita','bolla di sapone'],exp:'Forrest Gump: "La vita è come una scatola di cioccolatini."'},
@@ -1807,7 +1807,7 @@ function renderPlayers(){
   const fp3p=document.getElementById('fp3p'); if(fp3p) fp3p.textContent=(sorted[2]?sorted[2].p:0)+' pt';
   const mb=document.getElementById('miniBoard'); if(mb) mb.innerHTML=players.map(p=>'<div class="player" style="display:flex;align-items:center;gap:8px">'+avatarPixelHTML(p.avatar,36)+'<b>'+p.n+'</b><b>'+p.p+' pt</b></div>').join('');
 }
-function nuovaPartita(){ duelMode=false; duelDone=false; duelWinner=null; allPlayClaimedIdx=null; currentPlayerIdx=0; players=[]; domande=[]; qi=0; if(typeof _citazioniUsate!=='undefined') /* clear DISATTIVATO: non resettare mai tra partite */ renderPlayers(); show('s-crea'); }
+function nuovaPartita(){ try{ setCoins(0); }catch(e){} duelMode=false; duelDone=false; duelWinner=null; allPlayClaimedIdx=null; currentPlayerIdx=0; players=[]; domande=[]; qi=0; if(typeof _citazioniUsate!=='undefined') /* clear DISATTIVATO: non resettare mai tra partite */ renderPlayers(); show('s-crea'); }
 async function inizia(){
   currentPlayerIdx=0;
   if(!players.length){ alert('Aggiungi almeno 1 giocatore prima di iniziare!'); show('s-lobby'); return; }
@@ -2710,15 +2710,27 @@ const SHOP_ITEMS=[
  {id:'stop',kind:'malus',name:'🛑 Stop — Ferma Tutti',desc:'Tutti gli altri saltano 1 tiro, tu tiri di nuovo.',cost:45,emoji:'🛑'},
  {id:'swap',kind:'malus',name:'🔄 Swap — Scambia Posti',desc:'Scambi la tua casella con quella del primo.',cost:50,emoji:'🔄'},
 ];
+let boardKeepCoins=false;
 let boardState={players:[],turn:0,rolling:false,traps:{},selectedBonus:null,selectedMalus:null};
 let boardUsedFilmIds=new Set(); let boardUsedQKeys=new Set(); let boardUsedColonna=new Set(); let boardUsedCitazioni=new Set();
 async function ensureBoardPool(){
   try{
-    if(window.movies && movies.length>=50) return;
-    const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎬 Carico il pool TMDB da solo… un attimo, così non ripeti mai le domande.';
-    if(typeof generaDomande==='function'){ await generaDomande(); }
+    const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎬 Carico film nuovi per questa partita… così non ripeti mai le domande.';
+    // Come il quiz normale: ogni partita espande il pool con pagine MAI viste, non riusa sempre gli stessi 30 film.
+    if(typeof espandiPoolGrande==='function'){ await espandiPoolGrande((msg)=>{ try{ const ge=document.getElementById('boardLog'); if(ge) ge.innerHTML=msg; }catch(e){} }); }
+    else if(typeof generaDomande==='function'){ await generaDomande(); }
     if(!window.movies || movies.length<10){ if(typeof useOfflineMovies==='function') useOfflineMovies(); }
+    // Mescola il pool a ogni partita: l'ordine non deve mai essere lo stesso
+    try{ for(let i=movies.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=movies[i]; movies[i]=movies[j]; movies[j]=tmp; } }catch(e){}
   }catch(e){ console.log('ensureBoardPool',e); }
+}
+// Memoria tra partite: i film usati restano usati anche alla 5ª partita, non solo dentro una partita. Salvata in localStorage.
+function boardLoadPersistentUsed(){
+  try{ const s=localStorage.getItem('mone_board_used'); if(s){ const arr=JSON.parse(s); arr.forEach(k=>{ if(String(k).startsWith('id:')) boardUsedFilmIds.add(parseInt(String(k).slice(3))); else boardUsedQKeys.add(k); }); } }catch(e){}
+  try{ const s2=localStorage.getItem('mone_board_used_q'); if(s2){ JSON.parse(s2).forEach(k=>boardUsedQKeys.add(k)); } }catch(e){}
+}
+function boardSavePersistentUsed(){
+  try{ const ids=[...boardUsedFilmIds].map(id=>'id:'+id); localStorage.setItem('mone_board_used', JSON.stringify(ids.slice(-800))); localStorage.setItem('mone_board_used_q', JSON.stringify([...boardUsedQKeys].slice(-800))); }catch(e){}
 }
 let boardLastFotogrammaTitle='';
 function boardPickMovieNoRepeat(filterFn){
@@ -2734,6 +2746,7 @@ function boardPickMovieNoRepeat(filterFn){
   }
   if(f && f.id) boardUsedFilmIds.add(f.id);
   if(f && f.title) boardUsedQKeys.add('title:'+f.title);
+  try{ boardSavePersistentUsed(); }catch(e){}
   // Anti-ripetizione immediata per Fotogramma: mai 2 volte di fila lo stesso film
   if(f && f.title===boardLastFotogrammaTitle){
     let f2=boardPickMovie(filterFn); let t2=0;
@@ -2822,10 +2835,16 @@ function addBoardPlayer(){
   try{ renderPlayers(); }catch(e){}
 }
 function removeBoardPlayer(i){ if(window.players) players.splice(i,1); renderBoardLobbyPlayers(); try{ renderPlayers(); }catch(e){} }
+async function boardContinueGame(){ boardKeepCoins=true; openBoardLobby(); }
+function boardNewGameReset(){ boardKeepCoins=false; setCoins(0); openBoardLobby(); }
 async function confirmBoardStart(){
   if(!window.players || !players.length){ alert('Aggiungi almeno 1 giocatore prima di iniziare!'); return; }
   const m=document.getElementById('boardLobbyModal'); if(m) m.style.display='none';
-  boardUsedFilmIds.clear(); boardUsedQKeys.clear(); boardUsedColonna.clear(); boardUsedCitazioni.clear();
+  // NON azzerare la memoria film tra partite: altrimenti alla 5ª partita rivedi gli stessi film. Carica memoria persistente.
+  try{ boardLoadPersistentUsed(); }catch(e){}
+  // Citazioni/colonne: memoria persistente pure, ma con reset solo se esaurite (gestito nei singoli pick)
+  // Mescola citazioni/colonne a ogni partita così l'ordine non è mai uguale
+  try{ boardGameSeed=Date.now()+Math.floor(Math.random()*1000000); }catch(e){}
   // Carica il pool da solo: non devi aver premuto Genera prima
   await ensureBoardPool();
   startBoardGame();
@@ -2833,7 +2852,7 @@ async function confirmBoardStart(){
 function startBoardGame(){
   // Usa i giocatori esistenti se ci sono, altrimenti crea 2 giocatori di default per test
   let base=[];
-  try{ if(window.players && players.length) base=players.map(p=>({n:p.n, p:p.p||0, pos:1, coins: 30, avatar:p.avatar||null, bonus:null, malus:null, skipNext:false, diceMinus2:false, noPosterNext:false, doubleQ:false})); }catch(e){}
+  try{ if(window.players && players.length) base=players.map(p=>({n:p.n, p:0, pos:1, coins: 0, avatar:p.avatar||null, bonus:null, malus:null, skipNext:false, diceMinus2:false, noPosterNext:false, doubleQ:false})); }catch(e){}
   if(!base.length) base=[{n:'Giocatore 1',p:0,pos:1,coins:0},{n:'Giocatore 2',p:0,pos:1,coins:0}];
   boardState={players:base,turn:0,rolling:false,traps:{},selectedBonus:boardState.selectedBonus,selectedMalus:boardState.selectedMalus};
   shuffleBoardTiles();
@@ -2842,7 +2861,9 @@ function startBoardGame(){
   // Applica bonus/malus selezionati nello shop (si consumano all'inizio)
   if(boardState.selectedBonus) document.getElementById('boardLog').innerHTML+='<br>🎁 Bonus equipaggiato: '+boardState.selectedBonus+' — usalo quando vuoi!';
   if(boardState.selectedMalus) document.getElementById('boardLog').innerHTML+='<br>💣 Malus equipaggiato: '+boardState.selectedMalus;
-  setCoins(getCoins());
+  // MONETE: nuova partita = 0, Continua = mantieni. Il flag viene da boardContinueGame()
+  if(!boardKeepCoins){ setCoins(0); } else { setCoins(getCoins()); }
+  boardKeepCoins=false; // consuma il flag: la prossima Nuova Partita resetta di nuovo
   renderBoard();
   try{ show('s-board'); }catch(e){ document.getElementById('s-board').style.display='block'; }
   const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎲 Benvenuto sul tabellone! <b>'+boardState.players[0].n+'</b> comincia. Tira il dado!';
@@ -3133,6 +3154,22 @@ function boardTileIntro(tile, player, cb){
   try{ playDing(); }catch(e){}
   setTimeout(()=>{ el.style.display='none'; el.innerHTML=''; if(cb) cb(); }, 1250);
 }
+
+function boardRevealStep(imgId, btnId){
+  const im=document.getElementById(imgId); if(!im) return;
+  const btn=document.getElementById(btnId); if(!btn) return;
+  let step=parseInt(im.dataset.revealStep||'0');
+  const blurs=[10,7,4,2,0];
+  // Se è la prima volta, parte da blur iniziale (10 o 14), poi 4 clic: 7 -> 4 -> 2 -> 0.5
+  const steps=[7,4,2,0.5];
+  if(step>=4){ if(btn) { btn.disabled=true; btn.textContent='✅ Hai usato i 4 sguardi — ora Mostra tutto'; btn.style.opacity='.6'; } return; }
+  const next=steps[step];
+  im.style.filter='blur('+next+'px)';
+  step++;
+  im.dataset.revealStep=String(step);
+  if(btn) btn.textContent='Mostra un po’ ('+(4-step)+' rimasti)';
+  if(step>=4){ btn.disabled=true; btn.textContent='✅ Hai usato i 4 sguardi — ora Mostra tutto'; btn.style.opacity='.6'; }
+}
 function boardAskQuestion(tile, player){
   const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎲 <b>'+player.n+'</b> è sulla casella <b>'+tile.n+' — '+tile.label+'</b>. Minigioco in corso…';
   const qBox=document.getElementById('boardQuestion'); if(!qBox) { nextBoardTurn(); return; }
@@ -3156,9 +3193,9 @@ function boardAskQuestion(tile, player){
     }
     // Fix bottoni Mostra un po / Mostra tutto (ID, non onclick con virgolette rotte) + locandine più grandi
     (function(){
-      const ps=document.getElementById('boardPosterSome'); if(ps) ps.onclick=()=>{ const im=document.getElementById('boardPosterImg'); if(im) im.style.filter='blur(7px)'; };
+      const ps=document.getElementById('boardPosterSome'); if(ps) ps.onclick=()=>boardRevealStep('boardPosterImg','boardPosterSome');
       const pa=document.getElementById('boardPosterAll'); if(pa) pa.onclick=()=>{ const im=document.getElementById('boardPosterImg'); if(im) im.style.filter='blur(0)'; };
-      const fs=document.getElementById('boardFrameSome'); if(fs) fs.onclick=()=>{ const im=document.getElementById('boardFrameImg'); if(im) im.style.filter='blur(5px)'; };
+      const fs=document.getElementById('boardFrameSome'); if(fs) fs.onclick=()=>boardRevealStep('boardFrameImg','boardFrameSome');
       const fa=document.getElementById('boardFrameAll'); if(fa) fa.onclick=()=>{ const im=document.getElementById('boardFrameImg'); if(im) im.style.filter='blur(0)'; };
     })();
     // 💡 Luce: toglie 1 risposta sbagliata (bonus attivo, si consuma)
@@ -3207,8 +3244,8 @@ function boardAskQuestion(tile, player){
     qBox.innerHTML='<div style="text-align:right"><button onclick="boardCloseQuestion()" style="background:transparent;color:#aaa;border:1px solid #444;border-radius:999px;padding:6px 10px;cursor:pointer;font-size:12px">✕ Salta (0 pt)</button></div><div style="text-align:center"><b style="color:#06B6D4;font-size:14px">🎞️ Fotogramma — Che film è?</b><h3 style="margin:8px 0;color:#fff;font-size:18px;line-height:1.3">Guarda il fotogramma e indovina il film</h3><div id="boardFrameWrap" style="text-align:center"><div style="color:#aaa;font-size:13px;padding:20px">🎞️ Carico il fotogramma…</div></div><div id="boardFrameQ" style="margin-top:10px"></div></div>';
     const qDiv=document.getElementById('boardFrameQ');
     const renderFrameQ=(imgUrl, isFrame)=>{
-      const wrap=document.getElementById('boardFrameWrap'); if(wrap) wrap.innerHTML='<img id="boardFrameImg" data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+imgUrl+'" style="width:100%;max-width:480px;height:270px;object-fit:cover;border-radius:12px;border:3px solid #06B6D4;filter:blur(10px);transition:filter .5s"><div><button id="boardFrameSome" style="margin:6px 4px;background:#333;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer">Mostra un po’</button><button id="boardFrameAll" style="margin:6px 4px;background:#06B6D4;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:900">Mostra tutto</button></div><div style="font-size:11px;color:#aaa;margin-top:2px">'+(isFrame?'Fotogramma vero da TMDB • Sfocato all\'inizio':'Locandina di riserva (TMDB non ha frame per questo film)')+'</div>';
-      const btnSome=document.getElementById('boardFrameSome'); if(btnSome) btnSome.onclick=()=>{ const im=document.getElementById('boardFrameImg'); if(im) im.style.filter='blur(5px)'; };
+      const wrap=document.getElementById('boardFrameWrap'); if(wrap) wrap.innerHTML='<img id="boardFrameImg" data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+imgUrl+'" style="width:100%;max-width:480px;height:270px;object-fit:cover;border-radius:12px;border:3px solid #06B6D4;filter:blur(10px);transition:filter .5s"><div><button id="boardFrameSome" style="margin:6px 4px;background:#333;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer">Mostra un po’ (4 rimasti)</button><button id="boardFrameAll" style="margin:6px 4px;background:#06B6D4;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:900">Mostra tutto</button></div><div style="font-size:11px;color:#aaa;margin-top:2px">'+(isFrame?'Fotogramma vero da TMDB • Sfocato all\'inizio':'Locandina di riserva (TMDB non ha frame per questo film)')+'</div>';
+      const btnSome=document.getElementById('boardFrameSome'); if(btnSome) btnSome.onclick=()=>boardRevealStep('boardFrameImg','boardFrameSome');
       const btnAll=document.getElementById('boardFrameAll'); if(btnAll) btnAll.onclick=()=>{ const im=document.getElementById('boardFrameImg'); if(im) im.style.filter='blur(0)'; };
       if(qDiv){   qDiv.innerHTML='<div style="display:grid;gap:8px">'+opts.map((o,i)=>'<button data-i="'+i+'" style="background:#26262E;color:#fff;border:2px solid #333;border-radius:12px;padding:12px;font-size:15px;cursor:pointer;text-align:left">'+['A','B','C','D'][i]+' — '+o+'</button>').join('')+'</div><p style="font-size:12px;color:#aaa;text-align:center;margin:8px 0 0">Tocca una risposta. Giusta: +100pt e +2 🪙.</p>';
         qDiv.querySelectorAll('button[data-i]').forEach(btn=>{
@@ -3247,7 +3284,7 @@ function boardAskQuestion(tile, player){
     const wrongs=boardWrongTitles(film.title,3);
     const opts=[film.title, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     const correctIdx=opts.indexOf(film.title);
-    const imgHtml='<div style="text-align:center"><img id="boardPosterImg" data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:190px;height:285px;object-fit:cover;border-radius:12px;border:3px solid #FFD93D;filter:blur(14px);transition:filter .5s"><div><button id="boardPosterSome" style="margin:6px 4px;background:#333;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer">Mostra un po’</button><button id="boardPosterAll" style="margin:6px 4px;background:#FFD93D;color:#111;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:900">Mostra tutta</button></div></div>';
+    const imgHtml='<div style="text-align:center"><img id="boardPosterImg" data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:190px;height:285px;object-fit:cover;border-radius:12px;border:3px solid #FFD93D;filter:blur(14px);transition:filter .5s"><div><button id="boardPosterSome" style="margin:6px 4px;background:#333;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer">Mostra un po’ (4 rimasti)</button><button id="boardPosterAll" style="margin:6px 4px;background:#FFD93D;color:#111;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:900">Mostra tutta</button></div></div>';
     showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, correctIdx, film.title+' è uscito nel '+film.year+'.', imgHtml);
     return;
   }
@@ -3269,7 +3306,7 @@ function boardAskQuestion(tile, player){
   if(tile.type==='chisono'){
     const film=boardPickMovieNoRepeat(m=>m.director || (m.cast||[]).length);
     const director=film.director|| (film.cast&&film.cast[0] ? film.cast[0] : 'Christopher Nolan');
-    const wrongs=['Quentin Tarantino','Steven Spielberg','Martin Scorsese','James Cameron','Christopher Nolan','Ridley Scott','Tim Burton'].filter(d=>d!==director).slice(0,3);
+    const _allDirs=['Quentin Tarantino','Steven Spielberg','Martin Scorsese','James Cameron','Christopher Nolan','Ridley Scott','Tim Burton','David Fincher','Denis Villeneuve','Greta Gerwig','Bong Joon-ho','Pedro Almodóvar','Wes Anderson','Sofia Coppola','Guillermo del Toro','Alejandro Iñárritu','Kathryn Bigelow','Spike Lee']; const _sh=[..._allDirs].filter(d=>d!==director).sort(()=>Math.random()-0.5); const wrongs=_sh.slice(0,3);
     const opts=[director, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     showQ('🎭 Chi Sono?','Chi ha diretto "'+film.title+'"?', opts, opts.indexOf(director), film.title+' è diretto da '+director+'.', film.poster?'<div style="text-align:center"><img data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:180px;height:270px;object-fit:cover;border-radius:14px;border:3px solid #EC4899;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>':'');
     return;
@@ -3301,7 +3338,7 @@ function boardAskQuestion(tile, player){
     // No repeat: pesca una colonna mai usata in questa partita, se finite resetta
     let availIdx=tracks.map((_,i)=>i).filter(i=>!boardUsedColonna.has(i));
     if(!availIdx.length){ boardUsedColonna.clear(); availIdx=tracks.map((_,i)=>i); }
-    const trIdx=availIdx[Math.floor(Math.random()*availIdx.length)]; boardUsedColonna.add(trIdx);
+    const trIdx=availIdx[Math.floor(Math.random()*availIdx.length)]; boardUsedColonna.add(trIdx); try{ localStorage.setItem('mone_board_colonna', JSON.stringify([...boardUsedColonna])); }catch(e){}
     const tr=tracks[trIdx];
     const opts=[tr.a, ...tr.w]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     showQ('🎵 Colonna Sonora', tr.q, opts, opts.indexOf(tr.a), tr.exp);
@@ -3312,7 +3349,7 @@ function boardAskQuestion(tile, player){
     const film=boardPickMovieNoRepeat(m=> (m.cast||[]).length>=3);
     const cast=film.cast||['Leonardo DiCaprio','Kate Winslet','Billy Zane'];
     const giusti=cast.slice(0,3);
-    const poolCast=['Tom Cruise','Brad Pitt','Angelina Jolie','Keanu Reeves','Scarlett Johansson','Robert Downey Jr.','Emma Stone','Denzel Washington','Julia Roberts','Will Smith'];
+    const poolCast=['Tom Cruise','Brad Pitt','Angelina Jolie','Keanu Reeves','Scarlett Johansson','Robert Downey Jr.','Emma Stone','Denzel Washington','Julia Roberts','Will Smith','Meryl Streep','Leonardo DiCaprio','Natalie Portman','Christian Bale','Anne Hathaway','Joaquin Phoenix','Viola Davis','Timothée Chalamet','Zendaya','Ryan Gosling','Margot Robbie','Adam Driver','Cate Blanchett','Javier Bardem','Penélope Cruz','Colin Farrell','Florence Pugh','Austin Butler'];
     let intruso=poolCast[Math.floor(Math.random()*poolCast.length)];
     let tries=0; while(giusti.includes(intruso) && tries<10){ intruso=poolCast[Math.floor(Math.random()*poolCast.length)]; tries++; }
     const opts=[intruso, ...giusti]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
@@ -3328,8 +3365,19 @@ function boardAskQuestion(tile, player){
       {q:'Completa: "E.T. telefono..."',a:'casa',w:['mamma','papa','amico'],exp:'E.T. - E.T. telefono casa.'},
       {q:'Completa: "Houston, abbiamo un..."',a:'problema',w:['guasto','errore','incidente'],exp:'Apollo 13 - Houston, abbiamo un problema.'},
       {q:'Completa: "La vita e come una scatola di..."',a:'cioccolatini',w:['caramelle','biscotti','dolci'],exp:'Forrest Gump - La vita e come una scatola di cioccolatini.'},
+      {q:'Completa: "Toto, ho l\'impressione che non siamo più in..."',a:'Kansas',w:['Texas','Ohio','Nebraska'],exp:'Il Mago di Oz - Non siamo più in Kansas.'},
+      {q:'Completa: "Sono il re del..."',a:'mondo',w:['mare','cielo','nulla'],exp:'Titanic - Sono il re del mondo!'},
+      {q:'Completa: "Non puoi gestire la..."',a:'verità',w:['realtà','bugia','giustizia'],exp:'Codice d\'onore - Non puoi gestire la verità!'},
+      {q:'Completa: "Dì ciao al mio piccolo..."',a:'amico',w:['fratello','compagno','tesoro'],exp:'Scarface - Dì ciao al mio piccolo amico.'},
+      {q:'Completa: "Elementare, caro..."',a:'Watson',w:['Holmes','amico','dottore'],exp:'Sherlock Holmes - Elementare, caro Watson.'},
+      {q:'Completa: "La forza sia con..."',a:'te',w:['noi','me','voi'],exp:'Star Wars - La forza sia con te.'},
+      {q:'Completa: "Non c\'è posto come..."',a:'casa',w:['famiglia','qui','altrove'],exp:'Il Mago di Oz - Non c\'è posto come casa.'},
+      {q:'Completa: "Voglio la verità, non posso gestire..."',a:'niente',w:['tutto','questo','altro'],exp:'Codice d\'onore - variazione celebre.'},
+      {q:'Completa: "Mi chiamo Bond, James..."',a:'Bond',w:['Smith','Jones','Brown'],exp:'James Bond - Mi chiamo Bond, James Bond.'},
+      {q:'Completa: "Corri, Forrest,..."',a:'corri',w:['vai','scappa','fermati'],exp:'Forrest Gump - Corri, Forrest, corri!'},
+      {q:'Completa: "Hakuna..."',a:'Matata',w:['Patata','Banana','Papaya'],exp:'Il Re Leone - Hakuna Matata.'},
     ];
-    const qq=quotes[Math.floor(Math.random()*quotes.length)];
+    let _availQ=quotes.map((_,i)=>i).filter(i=>!boardUsedCitazioni.has(i)); if(!_availQ.length){ boardUsedCitazioni.clear(); _availQ=quotes.map((_,i)=>i); } const _qi=_availQ[Math.floor(Math.random()*_availQ.length)]; boardUsedCitazioni.add(_qi); try{ boardSavePersistentUsed(); }catch(e){} const qq=quotes[_qi];
     const opts=[qq.a, ...qq.w]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     showQ('💬 Completa la Citazione', qq.q, opts, opts.indexOf(qq.a), qq.exp);
     return;
@@ -3337,7 +3385,7 @@ function boardAskQuestion(tile, player){
   // === DUELLO ===
   if(tile.type==='duello'){
     const film=boardPickMovieNoRepeat();
-    const wrongYears=['1995','2005','2018','1985','2001'].filter(y=>y!==String(film.year)).slice(0,3);
+    const wrongYears=[]; let _wy2=0; while(wrongYears.length<3 && _wy2<30){ const yy=parseInt(film.year)+(Math.floor(Math.random()*15)-7); if(yy!==parseInt(film.year) && yy>=1970 && yy<=2026 && !wrongYears.includes(String(yy))) wrongYears.push(String(yy)); _wy2++; }
     const opts=[String(film.year), ...wrongYears]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     showQ('⚔️ DUELLO — Chi vince prende +200pt!','Duello! In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'. Se indovini, +200pt invece di +100!');
     // Duello: se giusta, dai +100 extra (totale 200) — lo gestiamo in boardCloseQuestion con flag
@@ -3346,7 +3394,7 @@ function boardAskQuestion(tile, player){
   }
   // === CLASSICA (default) ===
   const film=boardPickMovieNoRepeat();
-  const wrongYears=['1995','2005','2018','1985','2001','1999','2010','2021'].filter(y=>y!==String(film.year)).slice(0,3);
+  const wrongYears=[]; let _wy=0; while(wrongYears.length<3 && _wy<30){ const yy=parseInt(film.year)+(Math.floor(Math.random()*15)-7); if(yy!==parseInt(film.year) && yy>=1970 && yy<=2026 && !wrongYears.includes(String(yy))) wrongYears.push(String(yy)); _wy++; } while(wrongYears.length<3){ const yy=String(1970+Math.floor(Math.random()*56)); if(yy!==String(film.year) && !wrongYears.includes(yy)) wrongYears.push(yy); }
   const opts=[String(film.year), ...wrongYears]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
   showQ('🔵 Domanda Classica','In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'.', film.poster?'<div style="text-align:center"><img data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:180px;height:270px;object-fit:cover;border-radius:14px;border:3px solid #3B82F6;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>':'');
 }
