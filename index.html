@@ -344,7 +344,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
         <div style="font-family:Georgia,serif;font-weight:900;font-size:clamp(22px,5.5vw,42px);line-height:.95;color:#FFD93D;text-shadow:0 2px 20px rgba(255,217,61,.5)">MONE'S<br><span style="font-size:.62em;letter-spacing:2px">CINEMA PARTY</span></div>
         <div style="font-size:22px;margin:6px 0">🎬 🍿 🎭</div>
         <div style="font-size:11px;color:#aaa;line-height:1.4">Tira il dado • Muovi la pedina<br>La casella decide il minigioco</div>
-        <div style="margin-top:8px;background:#FFD93D;color:#111;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900">30 CASELLE • 9 MINIGIOCHI</div>
+        <div style="margin-top:8px;background:#FFD93D;color:#111;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900">30 CASELLE • 10 MINIGIOCHI</div>
       </div>
       <!-- Luci intorno al bordo -->
       <div id="boardLights" style="position:absolute;inset:0;pointer-events:none;z-index:0"></div>
@@ -357,6 +357,7 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
       <span style="background:#A855F7;color:#fff;padding:4px 8px;border-radius:999px">🟣 Fantascienza</span>
       <span style="background:#FFD93D;color:#111;padding:4px 8px;border-radius:999px">🎬 Clip 30s</span>
       <span style="background:#22C55E;color:#fff;padding:4px 8px;border-radius:999px">🖼️ Locandina</span>
+      <span style="background:#06B6D4;color:#fff;padding:4px 8px;border-radius:999px">🎞️ Fotogramma</span>
       <span style="background:#EC4899;color:#fff;padding:4px 8px;border-radius:999px">🎭 Chi Sono?</span>
       <span style="background:#F97316;color:#fff;padding:4px 8px;border-radius:999px">🎵 Colonna</span>
       <span style="background:#111;color:#fff;border:1px solid #555;padding:4px 8px;border-radius:999px">💣 Trappola</span>
@@ -2587,7 +2588,7 @@ let BOARD_TILES=[
  {n:4,type:'clip',label:'Clip 30s',emoji:'🎬',color:'#FFD93D'},
  {n:5,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
  {n:6,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
- {n:7,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
+ {n:7,type:'fotogramma',label:'Fotogramma',emoji:'🎞️',color:'#06B6D4'},
  {n:8,type:'chisono',label:'Chi Sono?',emoji:'🎭',color:'#EC4899'},
  {n:9,type:'colonna',label:'Colonna Sonora',emoji:'🎵',color:'#F97316'},
  {n:10,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
@@ -2603,7 +2604,7 @@ let BOARD_TILES=[
  {n:20,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
  {n:21,type:'fantascienza',label:'Fantascienza',emoji:'🟣',color:'#A855F7'},
  {n:22,type:'clip',label:'Clip 30s',emoji:'🎬',color:'#FFD93D'},
- {n:23,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
+ {n:23,type:'fotogramma',label:'Fotogramma',emoji:'🎞️',color:'#06B6D4'},
  {n:24,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
  {n:25,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
  {n:26,type:'duello',label:'DUELLO',emoji:'⚔️',color:'#EF4444'},
@@ -2768,7 +2769,7 @@ function moveBoardPawn(steps){
     // NON riattivare il dado qui: se atterri su un minigioco, il dado resta bloccato finché non rispondi (boardCloseQuestion lo sblocca).
     // Se è trappola/bonus/traguardo, landOnBoardTile chiama nextBoardTurn che sblocca via boardClose? No: per quelle, sblocchiamo dopo.
     const tile2=BOARD_TILES[cur.pos-1];
-    const isMini=['classica','fantascienza','clip','locandina','chisono','colonna','duello'].includes(tile2?tile2.type:'');
+    const isMini=['classica','fantascienza','clip','locandina','fotogramma','chisono','colonna','duello'].includes(tile2?tile2.type:'');
     landOnBoardTile(cur);
     if(!isMini){
       const btn=document.getElementById('boardDiceBtn'); if(btn) btn.disabled=false;
@@ -2874,6 +2875,49 @@ function boardAskQuestion(tile, player){
     };
     if(cover) cover.onclick=()=>{ const fr=document.getElementById('boardClipFrame'); if(fr) fr.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+c.trailerId+'?start='+(c.start||0)+'&end='+((c.start||0)+(c.dur||30))+'&autoplay=1&mute=0&controls=0&rel=0&modestbranding=1&playsinline=1&vq=hd2160&hd=1" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>'; cover.style.display='none'; setTimeout(showClipQ, 8000); const skip=document.createElement('button'); skip.textContent='Ho visto la clip → Rispondi'; skip.style.cssText='margin-top:8px;background:#FFD93D;color:#111;border:none;border-radius:999px;padding:10px 18px;font-weight:900;cursor:pointer'; skip.onclick=showClipQ; cover.parentNode.parentNode.appendChild(skip); };
     const fb=document.getElementById('boardClipFallback'); if(fb) fb.onclick=showClipQ;
+    return;
+  }
+  // === FOTOGRAMMA — frame vero del film da TMDB ===
+  if(tile.type==='fotogramma'){
+    const film=boardPickMovie();
+    const wrongs=boardWrongTitles(film.title,3);
+    const opts=[film.title, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
+    const correctIdx=opts.indexOf(film.title);
+    // Mostra subito la domanda con "Carico il fotogramma..." poi carica frame vero da TMDB
+    qBox.innerHTML='<div style="text-align:right"><button onclick="boardCloseQuestion()" style="background:transparent;color:#aaa;border:1px solid #444;border-radius:999px;padding:6px 10px;cursor:pointer;font-size:12px">✕ Salta (0 pt)</button></div><div style="text-align:center"><b style="color:#06B6D4;font-size:14px">🎞️ Fotogramma — Che film è?</b><h3 style="margin:8px 0;color:#fff;font-size:18px;line-height:1.3">Guarda il fotogramma e indovina il film</h3><div id="boardFrameWrap" style="text-align:center"><div style="color:#aaa;font-size:13px;padding:20px">🎞️ Carico il fotogramma…</div></div><div id="boardFrameQ" style="margin-top:10px"></div></div>';
+    const qDiv=document.getElementById('boardFrameQ');
+    const renderFrameQ=(imgUrl, isFrame)=>{
+      const wrap=document.getElementById('boardFrameWrap'); if(wrap) wrap.innerHTML='<img id="boardFrameImg" src="'+imgUrl+'" style="width:100%;max-width:480px;height:270px;object-fit:cover;border-radius:12px;border:3px solid #06B6D4;filter:blur(10px);transition:filter .5s"><div><button onclick="document.getElementById(\"boardFrameImg\").style.filter=\"blur(5px)\"" style="margin:6px 4px;background:#333;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer">Mostra un po’</button><button onclick="document.getElementById(\"boardFrameImg\").style.filter=\"blur(0)\"" style="margin:6px 4px;background:#06B6D4;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:900">Mostra tutto</button></div><div style="font-size:11px;color:#aaa;margin-top:2px">'+(isFrame?'Fotogramma vero da TMDB • Sfocato all\'inizio':'Locandina di riserva (TMDB non ha frame per questo film)')+'</div>';
+      if(qDiv){
+        qDiv.innerHTML='<div style="display:grid;gap:8px">'+opts.map((o,i)=>'<button data-i="'+i+'" style="background:#26262E;color:#fff;border:2px solid #333;border-radius:12px;padding:12px;font-size:15px;cursor:pointer;text-align:left">'+['A','B','C','D'][i]+' — '+o+'</button>').join('')+'</div><p style="font-size:12px;color:#aaa;text-align:center;margin:8px 0 0">Tocca una risposta. Giusta: +100pt e +2 🪙.</p>';
+        qDiv.querySelectorAll('button[data-i]').forEach(btn=>{
+          btn.onclick=()=>{
+            const chosen=parseInt(btn.getAttribute('data-i')); const ok=chosen===correctIdx;
+            qDiv.querySelectorAll('button[data-i]').forEach((b,bi)=>{ b.disabled=true; if(bi===correctIdx){ b.style.background='linear-gradient(135deg,#06B6D4,#0891B2)'; b.style.color='#fff'; b.style.borderColor='#67E8F9'; } else if(bi===chosen){ b.style.background='#FF3B30'; b.style.color='#fff'; } else b.style.opacity='.5'; });
+            if(ok){ player.p+=100; player.coins+=2; addCoins(2); try{ playDing(); }catch(e){} qDiv.innerHTML+='<div style="text-align:center;margin-top:10px;color:#06B6D4;font-weight:900">✅ GIUSTO! +100pt e +2 🪙</div><p style="text-align:center;color:#aaa;font-size:13px">'+film.title+' — uscito nel '+film.year+'</p><button onclick="boardCloseQuestion()" style="background:#06B6D4;color:#fff;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
+            else { try{ playWrong(); }catch(e){} qDiv.innerHTML+='<div style="text-align:center;margin-top:10px;color:#FF3B30;font-weight:900">❌ SBAGLIATO. Era: '+opts[correctIdx]+'</div><p style="text-align:center;color:#aaa;font-size:13px">'+film.title+' — uscito nel '+film.year+'</p><button onclick="boardCloseQuestion()" style="background:#06B6D4;color:#fff;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
+            renderBoard();
+          };
+        });
+      }
+    };
+    // Prova a prendere un frame vero: TMDB /movie/{id}/images -> backdrops
+    (async ()=>{
+      try{
+        if(film.id && typeof tmdb==='function'){
+          const imgs=await tmdb('/movie/'+film.id+'/images','');
+          const backs=(imgs && imgs.backdrops)?imgs.backdrops.filter(b=>b.file_path && (b.vote_count||0)>=0):[];
+          // Prendi un backdrop non troppo famoso (evita il poster), a caso tra i primi 6
+          if(backs.length){
+            const pick=backs[Math.floor(Math.random()*Math.min(backs.length,6))];
+            renderFrameQ('https://image.tmdb.org/t/p/w1280'+pick.file_path, true);
+            return;
+          }
+        }
+      }catch(e){}
+      // Fallback: se TMDB non ha frame, usa la locandina come riserva (sempre meglio che niente)
+      renderFrameQ(film.poster, false);
+    })();
     return;
   }
   // === LOCANDINA ===
