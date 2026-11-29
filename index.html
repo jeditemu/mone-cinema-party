@@ -309,8 +309,45 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 </style><style>
 #boardGrid{will-change:transform}
 #boardTilesLayer>div{will-change:transform}
-@media(max-width:560px){#boardGrid{transform:perspective(900px) rotateX(14deg) rotateZ(-1.5deg)!important} #boardTilesLayer>div{width:42px!important;height:32px!important;box-sizing:border-box!important;border-width:2px!important;border-radius:8px!important;overflow:hidden!important} #boardTilesLayer>div>div:first-child{font-size:16px!important}}
-</style></head>
+@media(max-width:560px){#boardGrid{transform:perspective(900px) rotateX(14deg) rotateZ(-1.5deg)!important} #boardTilesLayer>div{width:40px!important;height:30px!important;box-sizing:border-box!important;border-width:2px!important;border-radius:8px!important;overflow:hidden!important} #boardTilesLayer>div>div:first-child{font-size:16px!important}}
+</style><style id="mone-fit">
+/* MONE FIT v8.6: tutto centrato in una sola porzione, niente scroll in gioco. Tabellone NON ridimensionato, solo centrato. */
+html,body{height:100%}
+body{overflow-x:hidden}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 20px}
+/* Ogni schermata di gioco occupa la viewport e centra il contenuto verticalmente */
+#s-crea,#s-gioca,#s-board,#s-fine{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+#s-crea .wrap,#s-gioca .wrap,#s-board .wrap{width:100%;min-height:auto;display:flex;flex-direction:column;justify-content:center}
+/* Tabellone: resta 760px, ma centrato e senza scroll. Se lo schermo è basso, comprime solo i margini, non il tabellone. */
+.screen.active{display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;padding-bottom:0!important}
+#s-board{padding:0}
+#s-board .wrap{padding:8px 12px;gap:0}
+#boardLayout{max-width:1020px;margin:0 auto;align-items:center}
+#boardWrap{flex-shrink:0}
+/* Log e bottoni sotto il tabellone: compatti, non spingono giù */
+#boardLog{margin:8px auto!important;padding:8px 12px!important;min-height:0!important}
+#boardPlayers{margin:4px auto!important}
+/* Su schermi bassi (laptop 720p, browser non fullscreen): riduci solo header e spazi, mai il tabellone */
+@media (max-height:820px){
+  header{padding:8px 14px!important}
+  #s-board .wrap{padding:4px 10px}
+  #boardTop{margin-bottom:6px!important}
+  #boardLog{margin:4px auto!important;font-size:13px!important}
+}
+/* Su schermi molto bassi, scala leggermente SOLO il tabellone per farlo entrare (ultima spiaggia, 5-10%) */
+@media (max-height:700px){
+  #boardWrap{transform:scale(.92);transform-origin:top center;margin-bottom:-28px}
+}
+@media (max-height:600px){
+  #boardWrap{transform:scale(.84);transform-origin:top center;margin-bottom:-58px}
+}
+/* Mobile: permetti scroll solo se davvero non entra, ma centra quando entra */
+@media (max-width:760px){
+  #s-crea,#s-gioca,#s-board{min-height:100dvh;justify-content:center}
+  #boardLayout{flex-direction:column}
+}
+</style>
+</head>
 <body><div id="moneAnsFlash"></div>
 <div id="introOverlay" onclick="skipIntro()">
   <div id="introInner"><div id="introLogo">MONE’S</div><div id="introSub">CINEMA PARTY</div><div id="introLine"></div></div>
@@ -370,13 +407,13 @@ input:focus{border-color:#C9A227 !important;outline:none;box-shadow:0 0 0 3px rg
 <!-- ===== MONE'S TABELLONE v8.0 - Modalità Party Game ===== -->
 <section id="s-board" class="screen">
   <h2 style="text-align:center;margin:0">🎲 MONE'S CINEMA PARTY — Tabellone</h2>
-  <p style="text-align:center;opacity:.8;font-size:14px;margin:6px 0 10px">Tira il dado, muovi la pedina, la casella decide il minigioco. Arriva al traguardo (casella 33) e vinci la serata!</p>
+  <p style="text-align:center;opacity:.8;font-size:14px;margin:6px 0 10px">Tira il dado, muovi la pedina, la casella decide il minigioco. Arriva al traguardo (casella 35) e vinci la serata!</p>
   <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">
     <button class="btn" onclick="openShop()" style="background:#FFD93D;color:#111">🛒 Shop — <span id="shopCoinsBadge">0</span> 🪙</button>
     <button class="btn" onclick="show('s-crea')" style="background:#333;color:#fff">← Torna al Quiz</button>
   </div>
   <div id="boardTop" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px">
-    <div style="background:#111;border:2px solid #FFD93D;border-radius:14px;padding:10px 16px;text-align:center"><div style="font-size:12px;opacity:.7">Turno di</div><b id="boardTurnName" style="font-size:18px;color:#FFD93D">—</b><div id="boardTurnPos" style="font-size:12px;opacity:.7">Casella 1 / 33</div></div>
+    <div style="background:#111;border:2px solid #FFD93D;border-radius:14px;padding:10px 16px;text-align:center"><div style="font-size:12px;opacity:.7">Turno di</div><b id="boardTurnName" style="font-size:18px;color:#FFD93D">—</b><div id="boardTurnPos" style="font-size:12px;opacity:.7">Casella 1 / 35</div></div>
 
     <div style="background:#111;border:1px solid #333;border-radius:14px;padding:10px 14px;text-align:center"><div style="font-size:12px;opacity:.7">Le tue monete</div><b id="boardCoins" style="color:#FFD93D;font-size:18px;display:inline-flex;align-items:center;gap:4px">0 <span id="boardCoinIcon"></span></b></div>
   </div>
@@ -2670,7 +2707,7 @@ let BOARD_TILES=[
  {n:4,type:'fotogramma',label:'Fotogramma',emoji:'🎞️',color:'#06B6D4'},
  {n:5,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
  {n:6,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
- {n:7,type:'fotogramma',label:'Fotogramma',emoji:'🎞️',color:'#06B6D4'},
+ {n:7,type:'portale',label:'Portale',emoji:'🌀',color:'#00BFFF'},
  {n:8,type:'chisono',label:'Chi Sono?',emoji:'🎭',color:'#EC4899'},
  {n:9,type:'colonna',label:'Colonna Sonora',emoji:'🎵',color:'#F97316'},
  {n:10,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
@@ -2681,22 +2718,24 @@ let BOARD_TILES=[
  {n:15,type:'anime',label:'Anime',emoji:'🍥',color:'#8B5CF6'},
  {n:16,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
  {n:17,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
- {n:18,type:'chisono',label:'Chi Sono?',emoji:'🎭',color:'#EC4899'},
+ {n:18,type:'imprevisto',label:'Imprevisto',emoji:'🎲',color:'#FF8C00'},
  {n:19,type:'colonna',label:'Colonna Sonora',emoji:'🎵',color:'#F97316'},
  {n:20,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
  {n:21,type:'primadopo',label:'Prima o Dopo',emoji:'⏱️',color:'#00E5C7'},
  {n:22,type:'anime',label:'Anime',emoji:'🍥',color:'#8B5CF6'},
  {n:23,type:'fotogramma',label:'Fotogramma',emoji:'🎞️',color:'#06B6D4'},
  {n:24,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
- {n:25,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
+ {n:25,type:'ladro',label:'Ladro',emoji:'🦹',color:'#7C3AED'},
  {n:26,type:'duello',label:'DUELLO',emoji:'⚔️',color:'#EF4444'},
  {n:27,type:'completa',label:'Completa Citazione',emoji:'💬',color:'#F59E0B'},
  {n:28,type:'chisono',label:'Chi Sono?',emoji:'🎭',color:'#EC4899'},
  {n:29,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
  {n:30,type:'anime',label:'Anime',emoji:'🍥',color:'#8B5CF6'},
- {n:31,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
- {n:32,type:'anime',label:'Anime',emoji:'🍥',color:'#8B5CF6'},
- {n:33,type:'traguardo',label:'TRAGUARDO 🏆',emoji:'🏆',color:'#FFD93D'},
+ {n:31,type:'portale',label:'Portale',emoji:'🌀',color:'#00BFFF'},
+ {n:32,type:'imprevisto',label:'Imprevisto',emoji:'🎲',color:'#FF8C00'},
+ {n:33,type:'scambio',label:'Scambio Posto',emoji:'🔄',color:'#FF1493'},
+ {n:34,type:'anime',label:'Anime',emoji:'🍥',color:'#8B5CF6'},
+ {n:35,type:'traguardo',label:'TRAGUARDO 🏆',emoji:'🏆',color:'#FFD93D'},
 ];
 const SHOP_ITEMS=[
  // 10 BONUS
@@ -2915,7 +2954,7 @@ function renderBoardPawns(){
 }
 function renderBoard(){
   const layer=document.getElementById('boardTilesLayer'); if(!layer) return;
-  // Posiziona 33 caselle in cerchio: angolo -90° (in alto) -> giro orario
+  // Posiziona 35 caselle in cerchio: angolo -90° (in alto) -> giro orario
   const N=BOARD_TILES.length;
   let html='';
   // Luci intorno
@@ -2933,7 +2972,7 @@ function renderBoard(){
     const isTrap=boardState.traps[tile.n];
     const isCurrent = boardState.players[boardState.turn] && boardState.players[boardState.turn].pos===tile.n;
     const rotDeg=(ang*180/Math.PI)+90; // tangente al cerchio: la casella segue la curva, non resta dritta
-    html+='<div style="position:absolute;left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%) rotate('+rotDeg+'deg);width:56px;height:42px;box-sizing:border-box;border-radius:9px;overflow:hidden;background:linear-gradient(180deg,'+tile.color+' 0%,'+tile.color+' 82%,rgba(0,0,0,.16) 100%);border:2px solid '+(isCurrent?'#FFE27A':'rgba(255,255,255,.95)')+';box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.25),'+(isCurrent?'inset 0 0 0 1px rgba(255,217,61,.9),0 0 14px rgba(255,217,61,.7)':'')+';display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:'+(tile.color==='#FFD93D'||tile.color==='#22C55E'?'#111':'#fff')+';z-index:3;cursor:default"><div style="font-size:16px;line-height:1">'+tile.emoji+'</div><div style="font-size:7px;font-weight:900;line-height:1.1;margin-top:2px">'+tile.n+'. '+tile.label+'</div>'+(pawns?'<div style="display:flex;gap:1px;margin-top:2px">'+pawns+'</div>':'')+(isTrap?'<div style="font-size:8px">💣</div>':'')+'</div>';
+    html+='<div style="position:absolute;left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%) rotate('+rotDeg+'deg);width:54px;height:40px;box-sizing:border-box;border-radius:9px;overflow:hidden;background:linear-gradient(180deg,'+tile.color+' 0%,'+tile.color+' 82%,rgba(0,0,0,.16) 100%);border:2px solid '+(isCurrent?'#FFE27A':'rgba(255,255,255,.95)')+';box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.25),'+(isCurrent?'inset 0 0 0 1px rgba(255,217,61,.9),0 0 14px rgba(255,217,61,.7)':'')+';display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:'+(tile.color==='#FFD93D'||tile.color==='#22C55E'?'#111':'#fff')+';z-index:3;cursor:default"><div style="font-size:15px;line-height:1">'+tile.emoji+'</div><div style="font-size:7px;font-weight:900;line-height:1.1;margin-top:2px">'+tile.n+'. '+tile.label+'</div>'+(pawns?'<div style="display:flex;gap:1px;margin-top:2px">'+pawns+'</div>':'')+(isTrap?'<div style="font-size:8px">💣</div>':'')+'</div>';
   });
   layer.innerHTML=html;
   renderBoardPawns();
@@ -3060,6 +3099,7 @@ function landOnBoardTile(player){
   const log=document.getElementById('boardLog');
   let msg='';
   // Trappola piazzata da un altro giocatore
+  if(player.shield){ player.shield=false; if(log) log.innerHTML='🛡️ SCUDO! <b>'+player.n+'</b> è protetto, la trappola non lo colpisce!'; renderBoard(); boardShowCenterAlert('🛡️ SCUDO!','Trappola bloccata!','Lo scudo ti ha salvato, continui il turno.', '#22C55E', ()=>{ nextBoardTurn(); }); return; }
   if(boardState.traps[player.pos] && boardState.traps[player.pos]!==player.n){
     player.pos=Math.max(1, player.pos-3);
     msg='💣 TRAPPOLA! <b>'+player.n+'</b> torna indietro di 3 → casella '+player.pos;
@@ -3067,6 +3107,51 @@ function landOnBoardTile(player){
     if(log) log.innerHTML=msg;
     renderBoard();
     boardShowCenterAlert('💣 TRAPPOLA DI '+player.n.toUpperCase()+'!','Torna indietro di 3 caselle','Un avversario aveva messo una bomba qui! La tua pedina torna indietro di 3. Occhio alle 💣!', '#FF3B30', ()=>{ nextBoardTurn(); });
+    return;
+  }
+  // === 6 CASELLE IMPREVISTO NUOVE ===
+  if(tile.type==='portale'){
+    const from=player.pos; let dest=1+Math.floor(Math.random()*(BOARD_TILES.length-1));
+    if(dest===from) dest=(dest+5)%BOARD_TILES.length+1;
+    player.pos=dest;
+    if(log) log.innerHTML='🌀 PORTALE! <b>'+player.n+'</b> da '+from+' → '+dest;
+    renderBoard();
+    boardShowCenterAlert('🌀 PORTALE!','Da '+from+' a '+dest,'Il portale ti ha sparato in una casella a caso! Puoi finire quasi al traguardo o tornare indietro.', '#00BFFF', ()=>{ if(dest>=BOARD_TILES.length){ landOnBoardTile(player); } else { nextBoardTurn(); } });
+    return;
+  }
+  if(tile.type==='ladro'){
+    // Ruba 4 monete al più ricco (se sei tu il più ricco, niente)
+    let richest=null, maxCoins=-1;
+    boardState.players.forEach(pl=>{ if(pl!==player && pl.coins>maxCoins){ maxCoins=pl.coins; richest=pl; } });
+    if(richest && richest.coins>0){ const rub=Math.min(4, richest.coins); richest.coins-=rub; player.coins+=rub; addCoins(rub); if(log) log.innerHTML='🦹 LADRO! <b>'+player.n+'</b> ruba '+rub+' 🪙 a '+richest.n; renderBoard(); boardShowCenterAlert('🦹 LADRO!','Rubi '+rub+' 🪙 a '+richest.n,'Hai svuotato le tasche del giocatore più ricco!', '#7C3AED', ()=>{ nextBoardTurn(); }); }
+    else { if(log) log.innerHTML='🦹 LADRO! Nessuno da derubare — sei tu il più ricco!'; renderBoard(); boardShowCenterAlert('🦹 LADRO!','Nessuno da derubare','Sei tu il più ricco, il ladro torna a mani vuote!', '#7C3AED', ()=>{ nextBoardTurn(); }); }
+    return;
+  }
+  if(tile.type==='scambio'){
+    // Scambia posto con l'ultimo in classifica (punti). Se sei ultimo, scambi col primo.
+    const sorted=[...boardState.players].sort((a,b)=>a.p-b.p);
+    let other=sorted[0]===player ? sorted[sorted.length-1] : sorted[0];
+    if(other===player) other=boardState.players.find(pl=>pl!==player);
+    if(other){ const tmp=player.pos; player.pos=other.pos; other.pos=tmp; if(log) log.innerHTML='🔄 SCAMBIO! <b>'+player.n+'</b> scambia con '+other.n+' → casella '+player.pos; renderBoard(); boardShowCenterAlert('🔄 SCAMBIO POSTO!','Scambi con '+other.n+' → casella '+player.pos,'Eri a '+tmp+', ora sei a '+player.pos+'. Lui è a '+other.pos+'.', '#FF1493', ()=>{ nextBoardTurn(); }); }
+    else { nextBoardTurn(); }
+    return;
+  }
+  if(tile.type==='imprevisto'){
+    // Pesca carta imprevisto da mazzo di 8 effetti
+    const cards=[
+      {t:'🎲 Tira di nuovo!', d:'Tira subito un altro dado!', act:()=>{ renderBoard(); setTimeout(()=>{ rollBoardDice(); }, 600); }},
+      {t:'⏭️ Avanti di 2', d:'Avanti di 2 caselle, gratis!', act:()=>{ player.pos=Math.min(BOARD_TILES.length, player.pos+2); renderBoard(); }},
+      {t:'⏮️ Indietro di 2', d:'Indietro di 2 caselle. Ouch.', act:()=>{ player.pos=Math.max(1, player.pos-2); renderBoard(); }},
+      {t:'🪙 +5 Monete', d:'+5 monete, senza fare niente!', act:()=>{ player.coins+=5; addCoins(5); renderBoard(); }},
+      {t:'❄️ Congela un avversario', d:'Il prossimo giocatore salta il turno!', act:()=>{ const idx=(boardState.turn+1)%boardState.players.length; boardState.players[idx].skipNext=true; renderBoard(); }},
+      {t:'🛡️ Scudo', d:'Sei protetto dalla prossima Trappola / Ladro!', act:()=>{ player.shield=true; renderBoard(); }},
+      {t:'🎁 Stella', d:'+5 punti, come la Stella!', act:()=>{ player.p+=5; renderBoard(); }},
+      {t:'💣 Bomba su un avversario', d:'Manda indietro di 2 il giocatore davanti a te!', act:()=>{ const ahead=[...boardState.players].filter(pl=>pl!==player).sort((a,b)=>b.pos-a.pos)[0]; if(ahead) ahead.pos=Math.max(1, ahead.pos-2); renderBoard(); }},
+    ];
+    const c=cards[Math.floor(Math.random()*cards.length)];
+    c.act();
+    if(log) log.innerHTML='🎲 IMPREVISTO! <b>'+player.n+'</b>: '+c.t;
+    boardShowCenterAlert('🎲 IMPREVISTO!', c.t, c.d, '#FF8C00', ()=>{ nextBoardTurn(); });
     return;
   }
   if(tile.type==='trappola'){ const from=player.pos; player.pos=Math.max(1, player.pos-2); msg='💣 Trappola! Torni indietro di 2 → casella '+player.pos; if(log) log.innerHTML=msg; renderBoard(); boardShowCenterAlert('💣 TRAPPOLA!','Torna indietro di 2 caselle','Eri alla casella '+from+', la trappola ti manda alla casella '+player.pos+'. La pedina torna indietro saltando. Attento alle caselle 💣!', '#FF3B30', ()=>{ nextBoardTurn(); }); return; }
@@ -3077,9 +3162,20 @@ function landOnBoardTile(player){
   boardTileIntro(tile, player, ()=>{ boardAskQuestion(tile, player); });
   return;
 }
+// Helper: poster con placeholder SEMPRE visibile dietro. Se immagine manca/404/vuota, resta riquadro con emoji + titolo, mai vuoto.
+function boardPosterHTML(title, poster, color, emoji, w, h, blur, imgId){
+  var safeTitle=String(title||'').replace(/"/g,'').replace(/</g,'');
+  var idAttr=imgId?(' id="'+imgId+'"'):'';
+  var blurCss=blur?('filter:blur('+blur+'px);transition:filter .5s;'):'';
+  var imgTag=poster?('<img'+idAttr+' data-title="'+safeTitle+'" onerror="boardPosterFallback(this)" src="'+poster+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:11px;'+blurCss+'">'):'';
+  return '<div style="position:relative;width:'+w+'px;height:'+h+'px;margin:0 auto;border-radius:14px;border:3px solid '+color+';overflow:hidden;background:linear-gradient(135deg,'+color+',#111);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.5)"><div style="font-size:56px;line-height:1">'+emoji+'</div><div style="color:#fff;font-weight:900;font-size:13px;line-height:1.2;text-align:center;padding:6px 8px">'+safeTitle+'</div>'+imgTag+'</div>';
+}
+function boardFetchPosterInto(imgId, title){
+  (async ()=>{ try{ if(typeof tmdb!=='function') return; const j=await tmdb('/search/movie','&query='+encodeURIComponent(title)+'&language=it-IT'); const res=(j&&j.results)||[]; const hit=res.find(r=>r.poster_path); if(hit){ const fresh='https://image.tmdb.org/t/p/w500'+hit.poster_path; const el=document.getElementById(imgId); if(el){ el.src=fresh; el.style.display='block'; } try{ if(window.movies){ const mm=movies.find(m=>m.title===title); if(mm) mm.poster=fresh; } }catch(e){} } }catch(e){} })();
+}
 function boardPosterFallback(img){
   try{
-    if(img.dataset.tmdbTried){ img.onerror=null; img.src='data:image/svg+xml;utf8,[STRIPPED]'; return; }
+    if(img.dataset.tmdbTried){ img.onerror=null; try{ img.style.display='none'; }catch(e){} return; }
     const title=(img.getAttribute('data-title')||'').trim();
     // Passo 1: w500 -> w342 (a volte w500 dà 404, w342 no)
     if(img.src.includes('/w500/') && !img.dataset.tried342){
@@ -3092,37 +3188,14 @@ function boardPosterFallback(img){
       img.src=img.src.replace('/w1280/','/w500/');
       return;
     }
-    // Passo 2: cerca poster fresco da TMDB per titolo (link vecchio morto -> link nuovo)
+    // Passo 2: cerca poster fresco da TMDB (dual endpoint). Se non lo trova, NASCONDI img e lascia placeholder, mai vuoto/rotto.
     if(title){
       img.dataset.tmdbTried='1';
-      img.onerror=null; // evita loop mentre cerchiamo
-      fetch('/api/tmdb.js?endpoint='+encodeURIComponent('/search/movie?query='+encodeURIComponent(title)+'&language=it-IT'))
-        .then(r=>r.json())
-        .then(j=>{
-          const res=(j && j.results)||[];
-          const hit=res.find(m=>m.poster_path) || res[0];
-          if(hit && hit.poster_path){
-            const fresh='https://image.tmdb.org/t/p/w500'+hit.poster_path;
-            if(fresh!==img.src){
-              img.onerror=()=>boardPosterFallback(img);
-              img.dataset.tmdbTried='1';
-              img.src=fresh;
-              // Aggiorna anche il pool in memoria così non si ripete
-              try{ if(window.movies) { const mm=movies.find(m=>m.title===title); if(mm) mm.poster=fresh; } }catch(e){}
-              return;
-            }
-          }
-          img.onerror=null;
-          img.src='data:image/svg+xml;utf8,[STRIPPED]';
-        })
-        .catch(()=>{
-          img.onerror=null;
-          img.src='data:image/svg+xml;utf8,[STRIPPED]';
-        });
+      img.onerror=null;
+      (async ()=>{ try{ const j=await tmdb('/search/movie','&query='+encodeURIComponent(title)+'&language=it-IT'); const res=(j && j.results)||[]; const hit=res.find(m=>m.poster_path) || res[0]; if(hit && hit.poster_path){ const fresh='https://image.tmdb.org/t/p/w500'+hit.poster_path; if(fresh!==img.src){ img.onerror=()=>boardPosterFallback(img); img.src=fresh; try{ if(window.movies) { const mm=movies.find(m=>m.title===title); if(mm) mm.poster=fresh; } }catch(e){} return; } } }catch(e){} try{ img.style.display='none'; }catch(e2){} })();
       return;
     }
-    img.onerror=null;
-    img.src='data:image/svg+xml;utf8,[STRIPPED]';
+    img.onerror=null; try{ img.style.display='none'; }catch(e){}
   }catch(e){ try{ img.style.display='none'; }catch(e2){} }
 }
 
@@ -3194,7 +3267,7 @@ function boardWrongTitles(correct, n){
 }
 function boardTileIntro(tile, player, cb){
   const el=document.getElementById('boardTileIntro'); if(!el){ if(cb) cb(); return; }
-  const labels={classica:'DOMANDA',anime:'ANIME',primadopo:'PRIMA O DOPO',intruso:'INTRUSO',completa:'COMPLETA LA CITAZIONE',locandina:'LOCANDINA',fotogramma:'FOTOGRAMMA',chisono:'CHI SONO?',colonna:'COLONNA SONORA',duello:'DUELLO',trappola:'TRAPPOLA',bonus:'STELLA',traguardo:'TRAGUARDO',start:'START'};
+  const labels={classica:'DOMANDA',anime:'ANIME',primadopo:'PRIMA O DOPO',intruso:'INTRUSO',completa:'COMPLETA LA CITAZIONE',locandina:'LOCANDINA',fotogramma:'FOTOGRAMMA',chisono:'CHI SONO?',colonna:'COLONNA SONORA',duello:'DUELLO',trappola:'TRAPPOLA',bonus:'STELLA',traguardo:'TRAGUARDO',start:'START',portale:'PORTALE',ladro:'LADRO',imprevisto:'IMPREVISTO',scambio:'SCAMBIO POSTO'};
   const label=labels[tile.type]||tile.label;
   el.style.display='flex';
   el.innerHTML='<div style="animation:boardTileIntroZoom 1.25s ease forwards"><div style="font-size:72px;line-height:1;filter:drop-shadow(0 0 24px rgba(255,217,61,.6))">'+tile.emoji+'</div><div style="font-family:Georgia,serif;font-weight:900;font-size:clamp(28px,7vw,52px);color:#FFD93D;letter-spacing:2px;text-shadow:0 4px 30px rgba(255,217,61,.5);margin-top:10px;position:relative;overflow:hidden">'+label+'<span style="position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);left:-80%;animation:boardGoldSweep 1s ease .2s forwards"></span></div><div style="color:#fff;font-size:16px;margin-top:8px"><b>'+player.n+'</b> è sulla casella '+tile.n+'</div><div style="color:#aaa;font-size:13px;margin-top:4px">Preparati…</div></div>';
@@ -3231,6 +3304,7 @@ function boardAskQuestion(tile, player){
   qBox.innerHTML='';
   // Helper per mostrare domanda + risposte e chiudere
   const showQ=(title, qText, opts, correctIdx, exp, imgHtml)=>{
+    if(!imgHtml){ const _em=title.includes('Colonna')?'🎵':title.includes('Citazione')?'💬':title.includes('DUELLO')?'⚔️':title.includes('Classica')?'🔵':title.includes('Anime')?'🍥':title.includes('Intruso')?'🚫':title.includes('Chi Sono')?'🎭':title.includes('Prima')?'⏱️':'🎬'; imgHtml='<div style="text-align:center"><div style="width:120px;height:120px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#FFD93D,#FF8C00);display:flex;align-items:center;justify-content:center;font-size:56px;box-shadow:0 10px 30px rgba(0,0,0,.5)">'+_em+'</div></div>'; }
     qBox.innerHTML='<div style="text-align:right"><button onclick="boardCloseQuestion()" style="background:transparent;color:#aaa;border:1px solid #444;border-radius:999px;padding:6px 10px;cursor:pointer;font-size:12px">✕ Salta (0 pt)</button></div>';
     qBox.innerHTML+='<div style="text-align:center"><b style="color:#FFD93D;font-size:14px">'+title+'</b><h3 style="margin:8px 0;color:#fff;font-size:18px;line-height:1.3">'+qText+'</h3>'+(imgHtml||'')+'</div><div style="display:grid;gap:8px;margin-top:10px">'+opts.map((o,i)=>'<button data-i="'+i+'" style="background:#26262E;color:#fff;border:2px solid #333;border-radius:12px;padding:12px;font-size:15px;cursor:pointer;text-align:left">'+['A','B','C','D'][i]+' — '+o+'</button>').join('')+'</div><p style="font-size:12px;color:#aaa;text-align:center;margin:8px 0 0">Tocca una risposta. Giusta: +100pt e +2 🪙. Sbagliata: +0.</p>';
         // 🎞️ Svela: se attivo, immagine subito senza blur (si consuma)
@@ -3331,8 +3405,8 @@ function boardAskQuestion(tile, player){
     const wrongs=boardWrongTitles(film.title,3);
     const opts=[film.title, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     const correctIdx=opts.indexOf(film.title);
-    const imgHtml='<div style="text-align:center"><img id="boardPosterImg" data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:190px;height:285px;object-fit:cover;border-radius:12px;border:3px solid #FFD93D;filter:blur(14px);transition:filter .5s"><div><button id="boardPosterSome" style="margin:6px 4px;background:#333;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer">Mostra un po’ (4 rimasti)</button><button id="boardPosterAll" style="margin:6px 4px;background:#FFD93D;color:#111;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:900">Mostra tutta</button></div></div>';
-    showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, correctIdx, film.title+' è uscito nel '+film.year+'.', imgHtml);
+        const imgHtml='<div style="text-align:center"><div style="position:relative;width:190px;height:285px;margin:0 auto;border-radius:12px;border:3px solid #FFD93D;overflow:hidden;background:linear-gradient(135deg,#FFD93D,#111);display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:56px">🖼️</div><div style="color:#fff;font-weight:900;font-size:13px;padding:6px">'+film.title.replace(/"/g,'')+'</div>'+(film.poster?'<img id="boardPosterImg" data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px;filter:blur(14px);transition:filter .5s">':'<img id="boardPosterImg" data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px;filter:blur(14px);transition:filter .5s;display:none">')+'</div><div><button id="boardPosterSome" style="margin:6px 4px;background:#333;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer">Mostra un po’ (4 rimasti)</button><button id="boardPosterAll" style="margin:6px 4px;background:#FFD93D;color:#111;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:900">Mostra tutta</button></div></div>';
+showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, correctIdx, film.title+' è uscito nel '+film.year+'.', imgHtml);
     // Se poster vuoto (offline), caricalo da TMDB ora — mai immagine rotta
     (async ()=>{ try{ if(!film.poster && typeof tmdb==='function'){ const j=await tmdb('/search/movie','&query='+encodeURIComponent(film.title)+'&language=it-IT'); const res=(j&&j.results)||[]; const hit=res.find(r=>r.poster_path); if(hit){ film.poster='https://image.tmdb.org/t/p/w500'+hit.poster_path; const im=document.getElementById('boardPosterImg'); if(im) im.src=film.poster; } } }catch(e){} })();
     return;
@@ -3390,7 +3464,7 @@ function boardAskQuestion(tile, player){
     const trIdx=availIdx[Math.floor(Math.random()*availIdx.length)]; boardUsedColonna.add(trIdx); try{ localStorage.setItem('mone_board_colonna', JSON.stringify([...boardUsedColonna])); }catch(e){}
     const tr=tracks[trIdx];
     const opts=[tr.a, ...tr.w]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    showQ('🎵 Colonna Sonora', tr.q, opts, opts.indexOf(tr.a), tr.exp);
+    const _colImgId='boardColonnaImg'+Math.floor(Math.random()*1000000); const _colHtml='<div style="text-align:center">'+boardPosterHTML(tr.a, '', '#F97316', '🎵', 180, 270, 0, _colImgId)+'</div>'; showQ('🎵 Colonna Sonora', tr.q, opts, opts.indexOf(tr.a), tr.exp, _colHtml); boardFetchPosterInto(_colImgId, tr.a);
     return;
   }
   // === INTRUSO ===
@@ -3463,7 +3537,7 @@ function boardAskQuestion(tile, player){
     ];
     let _availQ=quotes.map((_,i)=>i).filter(i=>!boardUsedCitazioni.has(i)); if(!_availQ.length){ boardUsedCitazioni.clear(); _availQ=quotes.map((_,i)=>i); } const _qi=_availQ[Math.floor(Math.random()*_availQ.length)]; boardUsedCitazioni.add(_qi); try{ boardSavePersistentUsed(); }catch(e){} const qq=quotes[_qi];
     const opts=[qq.a, ...qq.w]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    showQ('💬 Completa la Citazione', qq.q, opts, opts.indexOf(qq.a), qq.exp);
+    const _compFilm=(qq.exp||'').split(' - ')[0].trim()||'Cinema'; const _compImgId='boardCompletaImg'+Math.floor(Math.random()*1000000); const _compHtml='<div style="text-align:center">'+boardPosterHTML(_compFilm, '', '#F59E0B', '💬', 180, 270, 0, _compImgId)+'</div>'; showQ('💬 Completa la Citazione', qq.q, opts, opts.indexOf(qq.a), qq.exp, _compHtml); boardFetchPosterInto(_compImgId, _compFilm);
     return;
   }
   // === ANIME — domande randomiche, no-repeat ===
@@ -3539,7 +3613,7 @@ function boardAskQuestion(tile, player){
     const film=boardPickMovieNoRepeat();
     const wrongYears=[]; let _wy2=0; while(wrongYears.length<3 && _wy2<30){ const yy=parseInt(film.year)+(Math.floor(Math.random()*15)-7); if(yy!==parseInt(film.year) && yy>=1970 && yy<=2026 && !wrongYears.includes(String(yy))) wrongYears.push(String(yy)); _wy2++; }
     const opts=[String(film.year), ...wrongYears]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    showQ('⚔️ DUELLO — Chi vince prende +200pt!','Duello! In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'. Se indovini, +200pt invece di +100!');
+    const _duelImgId='boardDuelloImg'+Math.floor(Math.random()*1000000); const _duelHtml='<div style="text-align:center">'+boardPosterHTML(film.title, film.poster||'', '#EF4444', '⚔️', 180, 270, 0, _duelImgId)+'</div>'; showQ('⚔️ DUELLO — Chi vince prende +200pt!','Duello! In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'. Se indovini, +200pt invece di +100!', _duelHtml); if(!film.poster) boardFetchPosterInto(_duelImgId, film.title);
     // Duello: se giusta, dai +100 extra (totale 200) — lo gestiamo in boardCloseQuestion con flag
     window._boardDuelBonus=true;
     return;
@@ -3548,7 +3622,7 @@ function boardAskQuestion(tile, player){
   const film=boardPickMovieNoRepeat();
   const wrongYears=[]; let _wy=0; while(wrongYears.length<3 && _wy<30){ const yy=parseInt(film.year)+(Math.floor(Math.random()*15)-7); if(yy!==parseInt(film.year) && yy>=1970 && yy<=2026 && !wrongYears.includes(String(yy))) wrongYears.push(String(yy)); _wy++; } while(wrongYears.length<3){ const yy=String(1970+Math.floor(Math.random()*56)); if(yy!==String(film.year) && !wrongYears.includes(yy)) wrongYears.push(yy); }
   const opts=[String(film.year), ...wrongYears]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-  showQ('🔵 Domanda Classica','In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'.', film.poster?'<div style="text-align:center"><img data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:180px;height:270px;object-fit:cover;border-radius:14px;border:3px solid #3B82F6;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>':'');
+    const _classImgId='boardClassicaImg'+Math.floor(Math.random()*1000000); const _classHtml='<div style="text-align:center">'+boardPosterHTML(film.title, film.poster||'', '#3B82F6', '🔵', 180, 270, 0, _classImgId)+'</div>'; showQ('🔵 Domanda Classica','In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'.', _classHtml); if(!film.poster) boardFetchPosterInto(_classImgId, film.title);
 }
 function boardCloseQuestion(){
   const qBox=document.getElementById('boardQuestion'); if(qBox){ qBox.style.display='none'; qBox.innerHTML=''; }
@@ -3626,7 +3700,7 @@ function applyBoardBonus(pl, bonusId){
   const say=(msg)=>{ if(log) log.innerHTML=msg; };
   if(bonusId==='salto'){ pl.pos=Math.min(BOARD_TILES.length, pl.pos+3); say('🚀 <b>'+pl.n+'</b> usa Razzo! Avanti di 3 → casella '+pl.pos); renderBoard(); return; }
   if(bonusId==='tele'){ pl.pos=15; say('📺 <b>'+pl.n+'</b> si teletrasporta alla casella 15!'); renderBoard(); return; }
-  if(bonusId==='mappa'){ const dest=parseInt(prompt('🗺️ Mappa — Scegli dove atterrare (1-33):', '15')); if(dest>=1 && dest<=BOARD_TILES.length){ pl.pos=dest; say('🗺️ <b>'+pl.n+'</b> sceglie la casella '+dest+'!'); renderBoard(); } return; }
+  if(bonusId==='mappa'){ const dest=parseInt(prompt('🗺️ Mappa — Scegli dove atterrare (1-35):', '15')); if(dest>=1 && dest<=BOARD_TILES.length){ pl.pos=dest; say('🗺️ <b>'+pl.n+'</b> sceglie la casella '+dest+'!'); renderBoard(); } return; }
   // Gli altri bonus restano attivi e si vedono a sinistra: si applicano al prossimo tiro/domanda
   const names={scudo:'🍿 Scudo attivo: se sbagli, non perdi nulla e resti dove sei',svela:'🎞️ Svela attivo: prossima Locandina/Fotogramma senza blur',doppio:'⭐ Doppio Dado attivo: prossimo tiro, tiri 2 volte e scegli il migliore',fungo:'🍄 Fungo attivo: prossimo tiro +2',luce:'💡 Luce attiva: prossima domanda, 1 risposta sbagliata sparisce',monete2:'🪙 Doppie Monete attive: ogni risposta giusta vale +4 monete',cuore:'❤️ Seconda Chance attiva: se sbagli, riprovi una volta'};
   say('✨ <b>'+pl.n+'</b> attiva <b>'+(SHOP_ITEMS.find(x=>x.id===bonusId)?.name||bonusId)+'</b>! '+(names[bonusId]||'Bonus attivo, si vede a sinistra.'));
