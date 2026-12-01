@@ -318,7 +318,7 @@ html,body{height:100%}
 body{overflow-x:hidden}
 .wrap{max-width:1100px;margin:0 auto;padding:12px 20px}
 /* Ogni schermata di gioco occupa la viewport e centra il contenuto verticalmente */
-#s-crea,#s-gioca,#s-board,#s-fine{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+#s-crea.active,#s-gioca.active,#s-board.active,#s-fine.active{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
 #s-crea .wrap,#s-gioca .wrap,#s-board .wrap{width:100%;min-height:auto;display:flex;flex-direction:column;justify-content:center}
 /* Tabellone: resta 760px, ma centrato e senza scroll. Se lo schermo è basso, comprime solo i margini, non il tabellone. */
 .screen.active{display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;padding-bottom:0!important}
@@ -464,6 +464,31 @@ body.game-mode #s-gioco.active .answers{max-width:720px!important}
 <div class="hero"><div id="heroPosters"></div><div class="hero-overlay"></div><div class="hero-content"><div style="display:flex;justify-content:center;margin-bottom:14px"><div style="background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.4);padding:10px 18px;border-radius:999px;font-weight:900;letter-spacing:.22em;font-size:12px;color:#FFD93D">★ SERATA CINEMA ★</div></div><div style="font-size:12px;letter-spacing:4px;font-weight:900;color:#C9A227;text-align:center;margin-top:6px">CINEMA PARTY</div><h1><span>MONE's</span><br>CINEMA PARTY</h1><p>Il quiz cinematografico per tutta la sala! TV = tabellone • Telefono = joypad</p><button class="btn btn-yellow" onclick="show('s-scelta')">▶️ GIOCA ORA</button><button class="btn btn-pink" onclick="alert('1. Crea partita 2. Scansiona QR 3. Rispondi sul telefono e vinci!')">❓ COME SI GIOCA</button></div></div>
 <h2>🎬 Film del momento <span id="filmCount"></span></h2><p id="filmStatus" style="display:none"></p><div id="movieGrid" class="grid"></div>
 </section>
+<style id="mone-scelta-versus-graphics">
+/* ===== SCELTA 3 CARD + VERSUS — grafica premium v8.16 ===== */
+#s-scelta{background:radial-gradient(ellipse at 50% -10%,rgba(255,217,61,.14),transparent 55%),radial-gradient(ellipse at 85% 110%,rgba(255,46,154,.12),transparent 55%),radial-gradient(ellipse at 10% 110%,rgba(0,229,199,.10),transparent 55%)}
+#s-scelta > div:nth-of-type(1) > div{transition:transform .25s ease,box-shadow .25s ease}
+#s-scelta > div:nth-of-type(1) > div:hover{transform:translateY(-5px)}
+#s-scelta > div:nth-of-type(1) > div:nth-child(1):hover{box-shadow:0 16px 40px rgba(201,162,39,.35)}
+#s-scelta > div:nth-of-type(1) > div:nth-child(3):hover{box-shadow:0 16px 40px rgba(255,46,154,.35)}
+@keyframes sceltaGoldGlow{0%,100%{box-shadow:0 0 0 4px rgba(255,217,61,.15),0 14px 40px rgba(255,217,61,.25)}50%{box-shadow:0 0 0 6px rgba(255,217,61,.28),0 18px 50px rgba(255,217,61,.45)}}
+#s-scelta > div:nth-of-type(1) > div:nth-child(2){animation:sceltaGoldGlow 2.6s ease-in-out infinite}
+#s-scelta > div:nth-of-type(1) > div:nth-child(2):hover{transform:scale(1.03) translateY(-5px)}
+/* Versus: card modalità con accento e transizione, selezionata = oro */
+.vs-mode-card{transition:transform .2s ease,box-shadow .2s ease,outline .2s ease;border-left:4px solid #FF2E9A !important}
+.vs-mode-card:hover{transform:translateX(4px);box-shadow:0 10px 26px rgba(255,46,154,.25)}
+/* Versus: buzzer grandi con glow e pressione vera */
+.vs-buzz{transition:transform .12s ease,box-shadow .12s ease !important;box-shadow:0 8px 0 rgba(0,0,0,.45),0 14px 30px rgba(0,0,0,.5) !important}
+.vs-buzz:active{transform:translateY(6px) scale(.98);box-shadow:0 2px 0 rgba(0,0,0,.45) !important}
+.vs-opt{transition:transform .12s ease,box-shadow .12s ease}
+.vs-opt:hover:not(:disabled){transform:translateX(4px);box-shadow:0 0 0 2px rgba(255,217,61,.5)}
+/* Versus: schermata vincitore, bagliore oro */
+#s-versus-end > div{animation:sceltaGoldGlow 2.6s ease-in-out infinite}
+</style>
+<style id="mone-screen-isolation">
+/* ISOLAMENTO SCHERMATE: solo la sezione attiva esiste. Niente più sezioni che spuntano sotto le altre. */
+#s-home:not(.active),#s-scelta:not(.active),#s-crea:not(.active),#s-lobby:not(.active),#s-versus:not(.active),#s-versus-game:not(.active),#s-versus-end:not(.active),#s-board:not(.active),#s-gioco:not(.active),#s-ris:not(.active),#s-finale:not(.active){display:none!important}
+</style>
 <section id="s-scelta" class="screen">
   <h2 style="text-align:center;margin:6px 0 4px">🎬 Scegli come vuoi giocare stasera</h2>
   <p style="text-align:center;opacity:.8;font-size:14px;margin:0 0 16px">Tre giochi, una sola serata. Tocca una card e si parte.</p>
@@ -504,6 +529,7 @@ body.game-mode #s-gioco.active .answers{max-width:720px!important}
   <div style="text-align:center;margin-top:16px"><button onclick="show('s-home')" style="background:transparent;color:#fff;border:1px solid #555;border-radius:999px;padding:10px 18px;cursor:pointer">← Torna alla Home</button></div>
 </section>
 <section id="s-crea" class="screen">
+<div style="text-align:left"><button onclick="show('s-scelta')" style="background:transparent;color:#fff;border:1px solid #555;border-radius:999px;padding:8px 14px;cursor:pointer">← Torna alla scelta</button></div>
 <h2>🎬 Crea Partita</h2>
 <p style="font-size:14px;opacity:.8">Scegli una serata, premi Genera e gioca. Tutto il resto è già pronto.</p>
 <!-- PRESET RAPIDI - 1 tap -->
@@ -575,7 +601,7 @@ body.game-mode #s-gioco.active .answers{max-width:720px!important}
   <p style="text-align:center;opacity:.8;font-size:14px;margin:6px 0 10px">Tira il dado, muovi la pedina, la casella decide il minigioco. Arriva al traguardo (casella 35) e vinci la serata!</p>
   <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">
     <button class="btn" onclick="openShop()" style="background:#FFD93D;color:#111">🛒 Shop — <span id="shopCoinsBadge">0</span> 🪙</button>
-    <button class="btn" onclick="show('s-crea')" style="background:#333;color:#fff">← Torna al Quiz</button>
+    <button class="btn" onclick="show('s-scelta')" style="background:#333;color:#fff">← Torna alla scelta</button>
   </div>
   <div id="boardTop" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px">
     <div style="background:#111;border:2px solid #FFD93D;border-radius:14px;padding:10px 16px;text-align:center"><div style="font-size:12px;opacity:.7">Turno di</div><b id="boardTurnName" style="font-size:18px;color:#FFD93D">—</b><div id="boardTurnPos" style="font-size:12px;opacity:.7">Casella 1 / 35</div></div>
@@ -767,7 +793,8 @@ function vsRenderScoreboard(){
   const sb=document.getElementById('vsScoreboard'); if(!sb) return;
   const mk=(pl, idx, color, active)=>{
     const hearts=vsState.mode==='vite' ? '<div style="font-size:18px;letter-spacing:2px">'+'❤️'.repeat(Math.max(0,pl.lives))+'🖤'.repeat(Math.max(0,3-pl.lives))+'</div>' : '';
-    return '<div style="background:'+(active?'#2A2100':'#14141B')+';border:2px solid '+(active?color:'#333')+';border-radius:14px;padding:10px;text-align:center"><div style="font-weight:900;color:'+color+'">'+(idx===0?'🔴 ':'🟢 ')+pl.n+'</div><div style="font-size:30px;font-weight:900">'+pl.pts+' <span style="font-size:13px;color:#aaa">pt</span></div>'+hearts+(active?'<div style="font-size:11px;color:#FFD93D;font-weight:900">👉 TOCCA A TE</div>':'<div style="font-size:11px;color:#333">—</div>')+'</div>';
+    const _tgt=VS_MODES[vsState.mode].target; const _pct=Math.min(100,Math.round((pl.pts/_tgt)*100));
+    return '<div style="background:'+(active?'#2A2100':'#14141B')+';border:2px solid '+(active?color:'#333')+';border-radius:14px;padding:10px;text-align:center"><div style="font-weight:900;color:'+color+'">'+(idx===0?'🔴 ':'🟢 ')+pl.n+'</div><div style="font-size:30px;font-weight:900">'+pl.pts+' <span style="font-size:13px;color:#aaa">pt</span></div><div style="height:6px;background:#333;border-radius:999px;margin:6px 0 2px;overflow:hidden"><div style="width:'+_pct+'%;height:100%;background:'+color+';border-radius:999px;transition:width .4s ease"></div></div><div style="font-size:10px;color:#888">'+_pct+'% verso la vittoria</div>'+hearts+(active?'<div style="font-size:11px;color:#FFD93D;font-weight:900">👉 TOCCA A TE</div>':'<div style="font-size:11px;color:#333">—</div>')+'</div>';
   };
   const ansIdx=vsState.mode==='lampo' ? -1 : ((vsState.round-1)%2);
   sb.innerHTML=mk(vsState.p1,0,'#FF3B30',ansIdx===0)+mk(vsState.p2,1,'#22C55E',ansIdx===1);
@@ -809,7 +836,7 @@ function vsRenderQuestion(){
   let head='';
   if(vsState.mode==='lampo' && vsState.phase==='buzz'){
     head='<div style="text-align:center"><div style="font-size:36px">⚡</div><h3 style="margin:6px 0">Leggete la domanda… e BUZZ!</h3><p style="color:#aaa;font-size:13px">Chi tocca prima il suo buzzer risponde. Se sbaglia, l\'altro può rubare il punto.</p></div>';
-    box.innerHTML='<div style="background:#14141B;border:2px solid #FFD93D;border-radius:18px;padding:18px"><div style="color:#FFD93D;font-weight:900;font-size:12px;letter-spacing:2px">'+(d.cat||'')+'</div><h3 style="margin:8px 0;font-size:20px;line-height:1.3">'+d.q+'</h3>'+vsShowImg(d)+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px"><button onclick="vsBuzz(0)" style="background:#FF3B30;color:#fff;border:none;border-radius:16px;padding:22px 10px;font-weight:900;font-size:18px;cursor:pointer">🔴<br>BUZZ<br>'+vsState.p1.n+'</button><button onclick="vsBuzz(1)" style="background:#22C55E;color:#fff;border:none;border-radius:16px;padding:22px 10px;font-weight:900;font-size:18px;cursor:pointer">🟢<br>BUZZ<br>'+vsState.p2.n+'</button></div></div>';
+    box.innerHTML='<div style="background:#14141B;border:2px solid #FFD93D;border-radius:18px;padding:18px"><div style="color:#FFD93D;font-weight:900;font-size:12px;letter-spacing:2px">'+(d.cat||'')+'</div><h3 style="margin:8px 0;font-size:20px;line-height:1.3">'+d.q+'</h3>'+vsShowImg(d)+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px"><button class="vs-buzz" onclick="vsBuzz(0)" style="background:#FF3B30;color:#fff;border:none;border-radius:16px;padding:22px 10px;font-weight:900;font-size:18px;cursor:pointer">🔴<br>BUZZ<br>'+vsState.p1.n+'</button><button class="vs-buzz" onclick="vsBuzz(1)" style="background:#22C55E;color:#fff;border:none;border-radius:16px;padding:22px 10px;font-weight:900;font-size:18px;cursor:pointer">🟢<br>BUZZ<br>'+vsState.p2.n+'</button></div></div>';
     return;
   }
   const responderIdx=vsState.mode==='lampo' ? vsState.buzzed : ansIdx;
