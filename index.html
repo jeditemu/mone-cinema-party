@@ -765,7 +765,7 @@ function getDecadeRange(dec){
 function getDecadeOfMovie(m){ const y=parseInt(m.year||'0'); if(y<1980) return 'pre80'; if(y<1990) return '80'; if(y<2000) return '90'; if(y<2010) return '2000'; if(y<2020) return '2010'; return '2020'; }
 let currentPlayerIdx=0;
 let streak=0
-let difficulty='facile', tempoScelto=30, activeCats=new Set(['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','puzzle','doppio','easter','segreti','frasi','tech','vita','fotogramma','annoframe']);
+let difficulty='facile', tempoScelto=30, activeCats=new Set(['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','puzzle','doppio','easter','segreti','frasi','tech','vita','fotogramma','annoframe','colonna']);
 let movies=[], domande=[], qi=0, players=[], scelta=-1, timerInt, tempo=20, numQ=10; let allPlayClaimedIdx=null, allPlayTried=[]; let duelMode=false, duelDone=false, duelWinner=null, duelQuestion=null;
 function setPreset(name, el){ document.getElementById('advancedBox').style.display='none';
   document.querySelectorAll('.preset-card').forEach(c=>c.style.outline='none');
@@ -778,7 +778,7 @@ function setPreset(name, el){ document.getElementById('advancedBox').style.displ
     const dm=document.querySelectorAll('#diffGroup .pill')[3]; if(dm) setDiff('mista', dm); else difficulty='mista';
     selectedDecade='all'; document.querySelectorAll('#decadeGroup .pill').forEach(p=>p.classList.remove('sel')); const _ap=document.querySelector('#decadeGroup .pill'); if(_ap) _ap.classList.add('sel');
     // Party = tutte le categorie attive
-    try{ const allCats=['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','puzzle','doppio','easter','segreti','frasi','tech','vita','fotogramma','annoframe']; for(const c of allCats) activeCats.add(c); document.querySelectorAll('[data-cat]').forEach(el=>el.classList.add('sel')); }catch(e){}
+    try{ const allCats=['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','puzzle','doppio','easter','segreti','frasi','tech','vita','fotogramma','annoframe','colonna']; for(const c of allCats) activeCats.add(c); document.querySelectorAll('[data-cat]').forEach(el=>el.classList.add('sel')); }catch(e){}
   }
 }
 function setDiff(d,el){ difficulty=d; document.querySelectorAll('#diffGroup .pill').forEach(p=>p.classList.remove('sel')); if(el) el.classList.add('sel'); tempoScelto = d==='facile'?30 : d==='media'?20 : d==='difficile'?12 : 20; const desc={facile:'Facile: 30 secondi, +100 punti.',media:'Media: 20 secondi, +200 punti.',difficile:'Difficile: 10 secondi, +400 punti.',mista:'Mista: difficolta casuale.'}; document.getElementById('diffDesc').textContent=desc[d]; if(d==='facile') setTime(30,null); if(d==='media') setTime(20,null); if(d==='difficile') setTime(10,null); }
@@ -836,6 +836,7 @@ function vsShowImg(d){
   if(d.zoom && d.img){ const _h=[...(d.q||'')].reduce((a,c)=>a+c.charCodeAt(0),0); const _px=20+(_h%60); const _py=15+((_h*7)%60); return '<div style="width:100%;max-width:300px;height:190px;margin:8px auto;overflow:hidden;border-radius:12px;border:2px solid #FFD93D"><img src="'+d.img+'" onerror="this.style.display=\'none\'" style="width:320%;max-width:none;height:320%;object-fit:cover;object-position:'+_px+'% '+_py+'%"></div><div style="text-align:center;color:#aaa;font-size:12px">🔍 Solo un pezzetto… che film è?</div>'; }
   if(d.isPuzzle && d.img){ setTimeout(()=>vsLoadPuzzleFrame(d), 60); return '<div style="text-align:center;margin:8px 0"><img id="vsPuzzleImg" src="'+d.img+'" onerror="this.style.display=\'none\'" style="max-width:240px;width:100%;border-radius:12px;border:2px solid #FFD93D;box-shadow:0 10px 30px rgba(0,0,0,.5)"><div id="vsPuzzleCap" style="color:#aaa;font-size:12px;margin-top:6px">🧩 Che film è?</div></div>'; }
   if(d.img2 && d.img){ return '<div style="display:flex;gap:8px;justify-content:center;margin:8px 0"><img src="'+d.img+'" onerror="this.style.display=\'none\'" style="width:140px;height:210px;object-fit:cover;border-radius:12px;border:2px solid #333"><img src="'+d.img2+'" onerror="this.style.display=\'none\'" style="width:140px;height:210px;object-fit:cover;border-radius:12px;border:2px solid #333"></div>'; }
+  if(d.needAudio){ window._vsAudioQ=d; return '<div style="text-align:center;margin:8px 0"><div style="width:110px;height:110px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFB800,#F97316 60%,#7C2D12);display:flex;align-items:center;justify-content:center;font-size:46px">🎵</div><div style="margin-top:8px"><button id="vsPlayBtn" onclick="playColonnaPreview(window._vsAudioQ.trackQuery,\'vsPlayBtn\',\'vsPlayStatus\',window._vsAudioQ.trackQ)" style="background:#06B6D4;color:#fff;border:none;border-radius:999px;padding:10px 20px;font-weight:900;cursor:pointer">▶ Ascolta (15 sec)</button><div id="vsPlayStatus" style="color:#aaa;font-size:12px;margin-top:6px">Tocca per ascoltare l\'anteprima vera</div></div></div>'; }
   if(d.needFrame){ setTimeout(()=>vsLoadFrame(d), 60); return '<div style="text-align:center;margin:8px 0"><img id="vsFrameImg" src="" onerror="this.style.display=\'none\'" style="width:100%;max-width:480px;height:270px;object-fit:cover;border-radius:12px;border:2px solid #06B6D4;display:none"><div id="vsFrameCap" style="color:#aaa;font-size:12px;margin-top:6px">🎞️ Carico il fotogramma…</div></div>'; }
   if(!d.img) return '';
   return '<div style="text-align:center;margin:8px 0"><img src="'+d.img+'" onerror="this.style.display=\'none\'" style="max-width:300px;width:100%;border-radius:12px;border:2px solid #333"></div>';
@@ -865,6 +866,7 @@ function vsLoadFrame(d){
   }catch(e){}
 }
 function vsNextRound(){
+  try{ stopColonnaAudio(); }catch(e){}
   const st=document.getElementById('vsStatus'); if(st) st.textContent=VS_MODES[vsState.mode].name+' • Round '+vsState.round;
   // Domande finite: vince chi ha più punti (Vite: prima i cuori, poi i punti)
   if(vsState.qi>=vsState.doms.length){ vsFinishByPoints('Domande finite!'); return; }
@@ -2437,7 +2439,7 @@ async function generaDomande(){
   if(sampled.length<numQ){ for(const m of flatPool){ if(sampled.length>=numQ) break; if(!sampled.find(s=>s.id===m.id)) sampled.push(m); } }
   // ALGORITMO: 90% domande generate da TMDB (algoritmiche, mai uguali), 10% curate (citazioni/vita/easter).
   // Prima le curate pesavano 1 su 3 e si ripetevano. Ora sono un condimento, non il piatto.
-  const ALGO_CATS=['anno','anno2','decade','registi','registi2','attori','attori2','attori3','genere','genere2','trama','trama2','primadopo','primadopo2','distanza','confronto_voto','falso','falso2','verofalso','intruso','intruso2','collega','chisono','chisono2','lingua','titolo_orig','locandina','zoom','puzzle','doppio','fotogramma','annoframe','fotogramma','annoframe'];
+  const ALGO_CATS=['anno','anno2','decade','registi','registi2','attori','attori2','attori3','genere','genere2','trama','trama2','primadopo','primadopo2','distanza','confronto_voto','falso','falso2','verofalso','intruso','intruso2','collega','chisono','chisono2','lingua','titolo_orig','locandina','zoom','puzzle','doppio','fotogramma','annoframe','fotogramma','annoframe','colonna','colonna'];
   const CURATED_CATS=['citazioni','completa','vita','easter','segreti'];
   const picked=[]; for(const m of sampled){
     let cat;
@@ -2524,6 +2526,7 @@ async function generaDomande(){
     else if(cat==='puzzle'){ dq=makeQ('🧩 Puzzle Locandina','Che film è?',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.isPuzzle=true; dq.puzzleStage=0; dq.movieId=m.id; }
 else if(cat==='fotogramma'){ if(!m.id || m.id>=9000) return null; dq=makeQ('🎞️ Indovina dal Fotogramma','Guarda il fotogramma e indovina il film','',m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.needFrame=true; dq.movieId=m.id; dq.frameTitle=m.title; dq.frameFallback=m.poster||''; }
     else if(cat==='annoframe'){ if(!m.id || m.id>=9000) return null; const wy=wrongYearPlausible(m.year); if(!wy.length) return null; dq=makeQ('📅 Anno dal Fotogramma','Guarda il fotogramma: in che anno è uscito questo film?','',String(m.year),trueShuffle(wy).slice(0,3),m.title+' è uscito nel '+m.year+'.'); dq.needFrame=true; dq.movieId=m.id; dq.frameTitle=m.title; dq.frameFallback=m.poster||''; }
+else if(cat==='colonna'){ if(typeof COLONNA_TRACKS==='undefined' || !COLONNA_TRACKS.length) return null; window._classicColonnaUsed=window._classicColonnaUsed||new Set(); let _avail=COLONNA_TRACKS.filter((_,_i)=>!window._classicColonnaUsed.has(_i)); if(!_avail.length){ window._classicColonnaUsed.clear(); _avail=COLONNA_TRACKS.slice(); } const tr=_avail[Math.floor(Math.random()*_avail.length)]; window._classicColonnaUsed.add(COLONNA_TRACKS.indexOf(tr)); dq=makeQ('🎵 Colonna Sonora','Ascolta il brano e indovina il film','',tr.a,tr.w,tr.exp); dq.needAudio=true; dq.trackQuery=COLONNA_QUERIES[tr.a]||tr.a; dq.trackQ=tr.q; }
     else if(cat==='doppio'){ // IL DOPPIO: domanda normale ma vale x2 - il giocatore lo vede nel titolo
       const base=tryMakeQ(m, trueShuffle(['locandina','anno','genere','attori','registi'])[0], altri, altriAll); if(!base) return null; dq=base; dq.isDoppio=true; dq.q='💰 DOPPIO COLPO x2! '+dq.q+'\n(Questa vale DOPPIO — non sbagliare!)'; dq.cat='⚡ Doppio Colpo x2'; }
 
@@ -2804,11 +2807,151 @@ async function loadFrameForClassic(d){
     if(hint) hint.textContent='Tocca una risposta — è immediata!';
   }catch(e){}
 }
+const COLONNA_TRACKS=[
+{q:'Quale film ha la colonna sonora di Hans Zimmer con l’organo che ti entra in testa?',a:'Interstellar',w:['Inception','Dune','Il Re Leone'],exp:'Interstellar — Hans Zimmer, organo.'},
+{q:'Quale film ha il tema di John Williams con le spade laser?',a:'Star Wars',w:['E.T.','Harry Potter','Indiana Jones'],exp:'Star Wars — John Williams.'},
+{q:'Quale film ha "My Heart Will Go On" di Celine Dion?',a:'Titanic',w:['Pretty Woman','Dirty Dancing','Ghost'],exp:'Titanic — My Heart Will Go On.'},
+{q:'Quale film ha la colonna sonora con "Circle of Life" di Elton John?',a:'Il Re Leone',w:['Aladdin','La Bella e la Bestia','Tarzan'],exp:'Il Re Leone — Circle of Life.'},
+{q:'Quale film ha il tema "Time" di Hans Zimmer con gli orologi?',a:'Inception',w:['Interstellar','Dune','Tenet'],exp:'Inception — Time di Hans Zimmer.'},
+{q:'Quale film ha "Hedwig\'s Theme" di John Williams?',a:'Harry Potter',w:['Narnia','Percy Jackson','Il Signore degli Anelli'],exp:'Harry Potter — Hedwig Theme.'},
+{q:'Quale film ha "The Imperial March" di John Williams?',a:'Star Wars: L\'Impero colpisce ancora',w:['Star Wars: Una nuova speranza','Star Wars: Il ritorno dello Jedi','Rogue One'],exp:'Star Wars: L\'Impero colpisce ancora — Marcia Imperiale.'},
+{q:'Quale film ha "Jurassic Park Theme" di John Williams?',a:'Jurassic Park',w:['King Kong','Godzilla','Jumanji'],exp:'Jurassic Park — John Williams.'},
+{q:'Quale film ha "Gonna Fly Now" di Bill Conti?',a:'Rocky',w:['Rambo','Creed','Million Dollar Baby'],exp:'Rocky — Gonna Fly Now.'},
+{q:'Quale film ha "Eye of the Tiger" dei Survivor?',a:'Rocky III',w:['Rocky','Rambo II','Top Gun'],exp:'Rocky III — Eye of the Tiger.'},
+{q:'Quale film ha "Danger Zone" di Kenny Loggins?',a:'Top Gun',w:['Top Gun: Maverick','Days of Thunder','Iron Eagle'],exp:'Top Gun — Danger Zone.'},
+{q:'Quale film ha "My Heart Will Go On" - no, quale ha "Unchained Melody"?',a:'Ghost',w:['Dirty Dancing','Pretty Woman','Titanic'],exp:'Ghost — Unchained Melody.'},
+{q:'Quale film ha "(I\'ve Had) The Time of My Life"?',a:'Dirty Dancing',w:['Footloose','Grease','Flashdance'],exp:'Dirty Dancing — Time of My Life.'},
+{q:'Quale film ha "Stayin\' Alive" dei Bee Gees?',a:'La Febbre del Sabato Sera',w:['Grease','Flashdance','Footloose'],exp:'La Febbre del Sabato Sera — Stayin Alive.'},
+{q:'Quale film ha "Bohemian Rhapsody" dei Queen nella scena in macchina?',a:'Wayne\'s World',w:['Bohemian Rhapsody','Guardiani della Galassia','Suicide Squad'],exp:'Wayne\'s World — Bohemian Rhapsody.'},
+{q:'Quale film ha "Don\'t Stop Me Now" dei Queen nella scena iniziale?',a:'Shaun of the Dead',w:['Hot Fuzz','Baby Driver','Guardiani della Galassia'],exp:'Shaun of the Dead — Don\'t Stop Me Now.'},
+{q:'Quale film ha "Immigrant Song" dei Led Zeppelin all\'inizio?',a:'Thor: Ragnarok',w:['Avengers: Endgame','Guardiani della Galassia Vol.2','Shazam!'],exp:'Thor: Ragnarok — Immigrant Song.'},
+{q:'Quale film ha "Come and Get Your Love" dei Redbone?',a:'Guardiani della Galassia',w:['Guardiani Vol.2','Avengers','Thor'],exp:'Guardiani della Galassia — Come and Get Your Love.'},
+{q:'Quale film ha "Mr. Blue Sky" degli ELO nella battaglia?',a:'Guardiani della Galassia Vol.2',w:['Guardiani della Galassia','Avengers: Endgame','Thor: Ragnarok'],exp:'Guardiani Vol.2 — Mr. Blue Sky.'},
+{q:'Quale film ha la colonna sonora di Ennio Morricone con l\'armonica?',a:'C\'era una volta il West',w:['Il Buono il Brutto il Cattivo','Per un pugno di dollari','Django'],exp:'C\'era una volta il West — Morricone.'}
+,
+{q:'Quale film ha "L estasi dell oro" di Ennio Morricone nel duello finale?',a:'Il Buono il Brutto il Cattivo',w:['Per un pugno di dollari','Per qualche dollaro in più','C era una volta il West'],exp:'Il Buono il Brutto il Cattivo — L estasi dell oro.'},
+{q:'Quale film ha "Deborah s Theme" di Ennio Morricone?',a:'C era una volta in America',w:['Nuovo Cinema Paradiso','The Mission','C era una volta il West'],exp:'C era una volta in America — Deborah s Theme.'},
+{q:'Quale film ha il "Tema d amore" di Ennio Morricone?',a:'Nuovo Cinema Paradiso',w:['C era una volta in America','The Mission','Malèna'],exp:'Nuovo Cinema Paradiso — Tema d amore.'},
+{q:'Quale film ha "Gabriel s Oboe" di Ennio Morricone?',a:'The Mission',w:['Nuovo Cinema Paradiso','C era una volta in America','Gli Spietati'],exp:'The Mission — Gabriel s Oboe.'},
+{q:'Quale film ha il tema della bicicletta che vola di John Williams?',a:'E.T.',w:['Incontri ravvicinati del terzo tipo','Hook','Jurassic Park'],exp:'E.T. — il volo in bicicletta davanti alla Luna.'},
+{q:'Quale film ha la "Marcia dei Predatori" di John Williams?',a:'Indiana Jones',w:['Star Wars','E.T.','Jurassic Park'],exp:'Indiana Jones — la Marcia dei Predatori.'},
+{q:'Quale film ha le due note minacciose di John Williams sullo squalo?',a:'Lo Squalo',w:['Jurassic Park','Incontri ravvicinati del terzo tipo','E.T.'],exp:'Lo Squalo — due note e ti viene paura.'},
+{q:'Quale film ha il tema eroico di John Williams con il mantello rosso?',a:'Superman',w:['Batman','Spider-Man','Avengers'],exp:'Superman (1978) — il tema di John Williams.'},
+{q:'Quale film ha il tema di violino di John Williams per l Olocausto?',a:'Schindler s List',w:['Salvate il soldato Ryan','Munich','Lincoln'],exp:'Schindler s List — il violino di Itzhak Perlman.'},
+{q:'Quale film ha le 5 note aliene di John Williams?',a:'Incontri ravvicinati del terzo tipo',w:['E.T.','Contatto','Arrival'],exp:'Incontri ravvicinati — le 5 note per parlare con gli alieni.'},
+{q:'Quale film ha "Now We Are Free" di Hans Zimmer?',a:'Il Gladiatore',w:['Il Re Leone','Troia','Kingdom of Heaven'],exp:'Il Gladiatore — Now We Are Free.'},
+{q:'Quale film ha "He s a Pirate" di Hans Zimmer?',a:'Pirati dei Caraibi',w:['Il Gladiatore','Il Cavaliere Oscuro','Inception'],exp:'Pirati dei Caraibi — He s a Pirate.'},
+{q:'Quale film ha "Why So Serious" di Hans Zimmer per Joker?',a:'Il Cavaliere Oscuro',w:['Batman Begins','Joker','Il Cavaliere Oscuro - Il ritorno'],exp:'Il Cavaliere Oscuro — Why So Serious.'},
+{q:'Quale film ha il tema della Contea di Howard Shore?',a:'Il Signore degli Anelli',w:['Lo Hobbit','Le Cronache di Narnia','Willow'],exp:'Il Signore degli Anelli — il tema della Contea.'},
+{q:'Quale film ha la musica di Danny Elfman con le forbici?',a:'Edward mani di forbice',w:['Beetlejuice','Batman','Nightmare Before Christmas'],exp:'Edward mani di forbice — Danny Elfman.'},
+{q:'Quale film ha il tema pipistrello di Danny Elfman del 1989?',a:'Batman',w:['Superman','Spider-Man','Il Cavaliere Oscuro'],exp:'Batman (1989) — il tema di Danny Elfman.'},
+{q:'Quale film ha "This Is Halloween" di Danny Elfman?',a:'Nightmare Before Christmas',w:['La sposa cadavere','Coraline','Beetlejuice'],exp:'Nightmare Before Christmas — This Is Halloween.'},
+{q:'Quale film ha il tema scozzese di James Horner?',a:'Braveheart',w:['Apollo 13','Avatar','Titanic'],exp:'Braveheart — James Horner.'},
+{q:'Quale film ha il tema Na vi di James Horner?',a:'Avatar',w:['Titanic','Braveheart','Apollo 13'],exp:'Avatar — il tema Na vi di James Horner.'},
+{q:'Quale film ha "Il mondo è mio" di Alan Menken?',a:'Aladdin',w:['La Sirenetta','La Bella e la Bestia','Pocahontas'],exp:'Aladdin — Il mondo è mio.'},
+{q:'Quale film ha "In fondo al mar" di Alan Menken?',a:'La Sirenetta',w:['Aladdin','La Bella e la Bestia','Hercules'],exp:'La Sirenetta — In fondo al mar.'},
+{q:'Quale film ha il tema della rosa di Alan Menken?',a:'La Bella e la Bestia',w:['Aladdin','La Sirenetta','Pocahontas'],exp:'La Bella e la Bestia — il valzer della rosa.'},
+{q:'Quale film ha "Married Life" di Michael Giacchino?',a:'Up',w:['Ratatouille','Gli Incredibili','Inside Out'],exp:'Up — Married Life, la scena che fa piangere tutti.'},
+{q:'Quale film ha "Le Festin" di Michael Giacchino?',a:'Ratatouille',w:['Up','Gli Incredibili','Coco'],exp:'Ratatouille — Le Festin.'},
+{q:'Quale film ha il tema supereroistico di Michael Giacchino?',a:'Gli Incredibili',w:['Up','Ratatouille','Big Hero 6'],exp:'Gli Incredibili — il tema jazz di Giacchino.'},
+{q:'Quale film ha il tema di Alexandre Desplat per il Grand Budapest?',a:'Grand Budapest Hotel',w:['La forma dell acqua','Harry Potter e i Doni della Morte','Pinocchio'],exp:'Grand Budapest Hotel — Alexandre Desplat.'},
+{q:'Quale serie ha il tema di Ramin Djawadi con i tamburi e i violini?',a:'Il Trono di Spade',w:['Westworld','House of the Dragon','Vikings'],exp:'Il Trono di Spade — Ramin Djawadi.'},
+{q:'Quale film ha "You re the One That I Want" di John Travolta e Olivia Newton-John?',a:'Grease',w:['Dirty Dancing','Footloose','Flashdance'],exp:'Grease — You re the One That I Want.'},
+{q:'Quale film ha "Footloose" di Kenny Loggins?',a:'Footloose',w:['Flashdance','Dirty Dancing','Grease'],exp:'Footloose — Footloose.'},
+{q:'Quale film ha "Maniac" di Michael Sembello?',a:'Flashdance',w:['Footloose','Dirty Dancing','Fame'],exp:'Flashdance — Maniac.'},
+{q:'Quale film ha "Oh, Pretty Woman" di Roy Orbison?',a:'Pretty Woman',w:['Ghost','Dirty Dancing','Notting Hill'],exp:'Pretty Woman — Oh, Pretty Woman.'},
+{q:'Quale film ha "Misirlou" di Dick Dale nella scena del ballo?',a:'Pulp Fiction',w:['Kill Bill','Le Iene','Jackie Brown'],exp:'Pulp Fiction — Misirlou, il twist di Travolta.'},
+{q:'Quale film ha "Bang Bang (My Baby Shot Me Down)" di Nancy Sinatra?',a:'Kill Bill Vol.1',w:['Pulp Fiction','Django Unchained','Le Iene'],exp:'Kill Bill Vol.1 — Bang Bang.'},
+{q:'Quale film ha "All Star" degli Smash Mouth?',a:'Shrek',w:['Shrek 2','Madagascar','Over the Hedge'],exp:'Shrek — All Star.'},
+{q:'Quale film ha "I Don t Want to Miss a Thing" degli Aerosmith?',a:'Armageddon',w:['Pearl Harbor','Top Gun','Independence Day'],exp:'Armageddon — I Don t Want to Miss a Thing.'}
+];
+const COLONNA_QUERIES={'Interstellar':'Interstellar Hans Zimmer','Star Wars':'Star Wars Main Title John Williams','Titanic':'My Heart Will Go On Celine Dion','Il Re Leone':'Circle of Life Elton John','Inception':'Time Hans Zimmer Inception','Harry Potter':'Hedwig\'s Theme John Williams','Star Wars: L\'Impero colpisce ancora':'Imperial March John Williams','Jurassic Park':'Jurassic Park Theme John Williams','Rocky':'Gonna Fly Now Bill Conti','Rocky III':'Eye of the Tiger Survivor','Top Gun':'Danger Zone Kenny Loggins','Ghost':'Unchained Melody Righteous Brothers','Dirty Dancing':'Time of My Life Bill Medley','La Febbre del Sabato Sera':'Stayin\' Alive Bee Gees','Wayne\'s World':'Bohemian Rhapsody Queen','Shaun of the Dead':'Don\'t Stop Me Now Queen','Thor: Ragnarok':'Immigrant Song Led Zeppelin','Guardiani della Galassia':'Come and Get Your Love Redbone','Guardiani della Galassia Vol.2':'Mr. Blue Sky Electric Light Orchestra','C\'era una volta il West':'C\'era una volta il West Ennio Morricone','Il Buono il Brutto il Cattivo':'L\'estasi dell\'oro Ennio Morricone','C era una volta in America':'Deborah\'s Theme Ennio Morricone','Nuovo Cinema Paradiso':'Nuovo Cinema Paradiso Ennio Morricone','The Mission':'Gabriel\'s Oboe Ennio Morricone','E.T.':'E.T. John Williams','Indiana Jones':'Raiders March John Williams','Lo Squalo':'Jaws John Williams','Superman':'Superman John Williams','Schindler s List':'Schindler\'s List John Williams','Incontri ravvicinati del terzo tipo':'Close Encounters John Williams','Il Gladiatore':'Now We Are Free Hans Zimmer','Pirati dei Caraibi':'He\'s a Pirate Hans Zimmer','Il Cavaliere Oscuro':'Why So Serious Hans Zimmer','Il Signore degli Anelli':'Concerning Hobbits Howard Shore','Edward mani di forbice':'Edward Scissorhands Danny Elfman','Batman':'Batman Danny Elfman','Nightmare Before Christmas':'This Is Halloween Danny Elfman','Braveheart':'Braveheart James Horner','Avatar':'Avatar James Horner','Aladdin':'A Whole New World Aladdin','La Sirenetta':'Under the Sea Little Mermaid','La Bella e la Bestia':'Beauty and the Beast Alan Menken','Up':'Married Life Michael Giacchino','Ratatouille':'Le Festin Ratatouille','Gli Incredibili':'The Incredibles Michael Giacchino','Grand Budapest Hotel':'Grand Budapest Hotel Alexandre Desplat','Il Trono di Spade':'Game of Thrones Main Title Ramin Djawadi','Grease':'You\'re the One That I Want John Travolta','Footloose':'Footloose Kenny Loggins','Flashdance':'Maniac Michael Sembello','Pretty Woman':'Oh, Pretty Woman Roy Orbison','Pulp Fiction':'Misirlou Dick Dale','Kill Bill Vol.1':'Bang Bang Nancy Sinatra','Shrek':'All Star Smash Mouth','Armageddon':'I Don\'t Want to Miss a Thing Aerosmith'};
+// ===== AUDIO COLONNA SONORA v8.20 — anteprime iTunes/Deezer via JSONP (niente blocco CORS) =====
+let _colonnaCbN=0, _colonnaAudioCache={}, _colonnaAudioEl=null, _colonnaAudioTimer=null;
+function colonnaJsonp(url, timeoutMs){
+  return new Promise((resolve,reject)=>{
+    const cb='mone_col_'+(++_colonnaCbN)+'_'+Date.now();
+    const s=document.createElement('script');
+    const timer=setTimeout(()=>{ cleanup(); reject(new Error('timeout')); }, timeoutMs||12000);
+    function cleanup(){ clearTimeout(timer); try{ delete window[cb]; }catch(e){} if(s.parentNode) s.parentNode.removeChild(s); }
+    window[cb]=function(data){ cleanup(); resolve(data); };
+    s.onerror=function(){ cleanup(); reject(new Error('script error')); };
+    s.src=url+(url.indexOf('?')>=0?'&':'?')+'callback='+cb;
+    document.head.appendChild(s);
+  });
+}
+function stopColonnaAudio(){
+  try{
+    if(_colonnaAudioTimer){ clearTimeout(_colonnaAudioTimer); _colonnaAudioTimer=null; }
+    if(_colonnaAudioEl){ try{ _colonnaAudioEl.pause(); }catch(e){} _colonnaAudioEl=null; }
+  }catch(e){}
+}
+async function fetchTrackPreview(query){
+  if(!query) return null;
+  if(_colonnaAudioCache[query]!==undefined) return _colonnaAudioCache[query];
+  let out=null;
+  try{
+    const j=await colonnaJsonp('https://itunes.apple.com/search?term='+encodeURIComponent(query)+'&media=music&limit=3&country=IT');
+    const res=(j.results||[]).find(x=>x.previewUrl);
+    if(res && res.previewUrl) out={src:'iTunes', url:res.previewUrl};
+  }catch(e){}
+  if(!out){
+    try{
+      const j2=await colonnaJsonp('https://api.deezer.com/search?q='+encodeURIComponent(query));
+      const res2=(j2.data||[]).find(x=>x.preview);
+      if(res2 && res2.preview) out={src:'Deezer', url:res2.preview};
+    }catch(e){}
+  }
+  _colonnaAudioCache[query]=out;
+  return out;
+}
+async function playColonnaPreview(query, btnId, statusId, fallbackText){
+  const btn=document.getElementById(btnId), st=document.getElementById(statusId);
+  if(_colonnaAudioEl && !_colonnaAudioEl.paused){ stopColonnaAudio(); if(btn) btn.textContent='▶ Ascolta il brano (15 sec)'; return; }
+  if(btn) btn.textContent='🔎 Cerco il brano…';
+  if(st) st.textContent='Cerco su iTunes…';
+  // Crea l'elemento audio nel gesto dell'utente (iOS lo richiede)
+  const audio=new Audio(); _colonnaAudioEl=audio;
+  const res=await fetchTrackPreview(query);
+  if(!res || !res.url){
+    _colonnaAudioEl=null;
+    if(btn) btn.textContent='▶ Ascolta il brano (15 sec)';
+    if(st) st.textContent=fallbackText ? ('❌ Anteprima non disponibile — indovina dalla descrizione: '+fallbackText) : '❌ Anteprima non disponibile — indovina dalla descrizione!';
+    return;
+  }
+  audio.src=res.url;
+  const onEnd=()=>{ if(_colonnaAudioTimer) clearTimeout(_colonnaAudioTimer); if(btn) btn.textContent='🔁 Riascolta'; if(st) st.textContent='Finito! Tocca Riascolta per risentirlo.'; if(_colonnaAudioEl===audio) _colonnaAudioEl=null; };
+  audio.onended=onEnd;
+  try{
+    await audio.play();
+    if(btn) btn.textContent='⏸ In riproduzione…';
+    if(st) st.textContent='🎵 Anteprima da '+res.src+' — ascolta e indovina!';
+    _colonnaAudioTimer=setTimeout(()=>{ try{ audio.pause(); }catch(e){} onEnd(); }, 15000);
+  }catch(e){
+    // iOS: se il play fuori dal gesto viene bloccato, il 2° tocco parte subito (URL già in cache)
+    if(btn) btn.textContent='▶ Tocca di nuovo per ascoltare';
+    if(st) st.textContent='Tocca di nuovo ▶ per far partire l\'anteprima.';
+    if(_colonnaAudioEl===audio) _colonnaAudioEl=null;
+  }
+}
+async function loadAudioForClassic(d){
+  try{
+    const wrap=document.getElementById('qImgWrap');
+    const mm=document.getElementById('mascotDiv'); if(mm) mm.remove();
+    window._curClassicAudioQ=d;
+    if(wrap){
+      wrap.style.display='block'; wrap.className='';
+      wrap.style.cssText='width:100%;max-width:480px;margin:0 auto;border-radius:12px;overflow:hidden;text-align:center;';
+      wrap.innerHTML='<div style="width:120px;height:120px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFB800,#F97316 60%,#7C2D12);display:flex;align-items:center;justify-content:center;font-size:52px">🎵</div><div style="margin-top:10px"><button id="classicPlayBtn" onclick="playColonnaPreview(window._curClassicAudioQ.trackQuery,\'classicPlayBtn\',\'classicPlayStatus\',window._curClassicAudioQ.trackQ)" style="background:#06B6D4;color:#fff;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;font-size:15px">▶ Ascolta il brano (15 sec)</button><div id="classicPlayStatus" style="color:#aaa;font-size:12px;margin-top:6px">Tocca per ascoltare l\'anteprima vera del brano</div></div>';
+    }
+  }catch(e){}
+}
 function mostraDomanda(){
   try{
   const d=domande[qi];
   // ANTI-BLOCCO: se domanda rotta/manca, salta alla prossima invece di bloccare il gioco alla 12ª
   if(!d || !d.opts || !Array.isArray(d.opts) || d.opts.length<2){ qi++; if(qi>=domande.length){ try{ if(!duelDone && players.length>=2 && domande.length>1){ startDuel(); } else { mostraFinale(); } }catch(e){ mostraFinale(); } return; } mostraDomanda(); return; }
+  try{ stopColonnaAudio(); }catch(e){}
   // Pulisci clip precedente: video, barra, bottone salta - altrimenti resta il video della clip prima
   try{ const _cb=document.getElementById('clipBox'); if(_cb) _cb.remove(); const _bw=document.getElementById('clipBarWrap'); if(_bw) _bw.remove(); const _sk=document.getElementById('clipSkipBtn'); if(_sk) _sk.remove(); }catch(e){}
   if(d.noImg) d.img=''; // MAI immagine per Prima/Dopo, Easter, Segreti, Vita, Citazioni, ecc.
@@ -2838,6 +2981,7 @@ function mostraDomanda(){
     const hint=document.getElementById('qHint'); if(hint) hint.textContent='Tocca una risposta — è immediata!';
   }
   if(d.needFrame){ try{ loadFrameForClassic(d); }catch(e){} }
+  if(d.needAudio){ try{ loadAudioForClassic(d); }catch(e){} }
   // 🧩 PUZZLE LOCANDINA: mostra a pezzi - 5% -> 10% -> 15% -> 25% -> 40% -> 100%, cambiando zona ogni volta
   if(d.isPuzzle && d.img && qImg){
     try{
@@ -3851,6 +3995,7 @@ function boardAskQuestion(tile, player){
     }
     qBox.querySelectorAll('button[data-i]').forEach(btn=>{
       btn.onclick=()=>{
+        try{ stopColonnaAudio(); }catch(e){}
         const chosen=parseInt(btn.getAttribute('data-i'));
         const ok=chosen===correctIdx;
         qBox.querySelectorAll('button[data-i]').forEach((b,bi)=>{
@@ -4003,72 +4148,16 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
   }
   // === COLONNA SONORA ===
   if(tile.type==='colonna'){
-    const tracks=[
-{q:'Quale film ha la colonna sonora di Hans Zimmer con l’organo che ti entra in testa?',a:'Interstellar',w:['Inception','Dune','Il Re Leone'],exp:'Interstellar — Hans Zimmer, organo.'},
-{q:'Quale film ha il tema di John Williams con le spade laser?',a:'Star Wars',w:['E.T.','Harry Potter','Indiana Jones'],exp:'Star Wars — John Williams.'},
-{q:'Quale film ha "My Heart Will Go On" di Celine Dion?',a:'Titanic',w:['Pretty Woman','Dirty Dancing','Ghost'],exp:'Titanic — My Heart Will Go On.'},
-{q:'Quale film ha la colonna sonora con "Circle of Life" di Elton John?',a:'Il Re Leone',w:['Aladdin','La Bella e la Bestia','Tarzan'],exp:'Il Re Leone — Circle of Life.'},
-{q:'Quale film ha il tema "Time" di Hans Zimmer con gli orologi?',a:'Inception',w:['Interstellar','Dune','Tenet'],exp:'Inception — Time di Hans Zimmer.'},
-{q:'Quale film ha "Hedwig\'s Theme" di John Williams?',a:'Harry Potter',w:['Narnia','Percy Jackson','Il Signore degli Anelli'],exp:'Harry Potter — Hedwig Theme.'},
-{q:'Quale film ha "The Imperial March" di John Williams?',a:'Star Wars: L\'Impero colpisce ancora',w:['Star Wars: Una nuova speranza','Star Wars: Il ritorno dello Jedi','Rogue One'],exp:'Star Wars: L\'Impero colpisce ancora — Marcia Imperiale.'},
-{q:'Quale film ha "Jurassic Park Theme" di John Williams?',a:'Jurassic Park',w:['King Kong','Godzilla','Jumanji'],exp:'Jurassic Park — John Williams.'},
-{q:'Quale film ha "Gonna Fly Now" di Bill Conti?',a:'Rocky',w:['Rambo','Creed','Million Dollar Baby'],exp:'Rocky — Gonna Fly Now.'},
-{q:'Quale film ha "Eye of the Tiger" dei Survivor?',a:'Rocky III',w:['Rocky','Rambo II','Top Gun'],exp:'Rocky III — Eye of the Tiger.'},
-{q:'Quale film ha "Danger Zone" di Kenny Loggins?',a:'Top Gun',w:['Top Gun: Maverick','Days of Thunder','Iron Eagle'],exp:'Top Gun — Danger Zone.'},
-{q:'Quale film ha "My Heart Will Go On" - no, quale ha "Unchained Melody"?',a:'Ghost',w:['Dirty Dancing','Pretty Woman','Titanic'],exp:'Ghost — Unchained Melody.'},
-{q:'Quale film ha "(I\'ve Had) The Time of My Life"?',a:'Dirty Dancing',w:['Footloose','Grease','Flashdance'],exp:'Dirty Dancing — Time of My Life.'},
-{q:'Quale film ha "Stayin\' Alive" dei Bee Gees?',a:'La Febbre del Sabato Sera',w:['Grease','Flashdance','Footloose'],exp:'La Febbre del Sabato Sera — Stayin Alive.'},
-{q:'Quale film ha "Bohemian Rhapsody" dei Queen nella scena in macchina?',a:'Wayne\'s World',w:['Bohemian Rhapsody','Guardiani della Galassia','Suicide Squad'],exp:'Wayne\'s World — Bohemian Rhapsody.'},
-{q:'Quale film ha "Don\'t Stop Me Now" dei Queen nella scena iniziale?',a:'Shaun of the Dead',w:['Hot Fuzz','Baby Driver','Guardiani della Galassia'],exp:'Shaun of the Dead — Don\'t Stop Me Now.'},
-{q:'Quale film ha "Immigrant Song" dei Led Zeppelin all\'inizio?',a:'Thor: Ragnarok',w:['Avengers: Endgame','Guardiani della Galassia Vol.2','Shazam!'],exp:'Thor: Ragnarok — Immigrant Song.'},
-{q:'Quale film ha "Come and Get Your Love" dei Redbone?',a:'Guardiani della Galassia',w:['Guardiani Vol.2','Avengers','Thor'],exp:'Guardiani della Galassia — Come and Get Your Love.'},
-{q:'Quale film ha "Mr. Blue Sky" degli ELO nella battaglia?',a:'Guardiani della Galassia Vol.2',w:['Guardiani della Galassia','Avengers: Endgame','Thor: Ragnarok'],exp:'Guardiani Vol.2 — Mr. Blue Sky.'},
-{q:'Quale film ha la colonna sonora di Ennio Morricone con l\'armonica?',a:'C\'era una volta il West',w:['Il Buono il Brutto il Cattivo','Per un pugno di dollari','Django'],exp:'C\'era una volta il West — Morricone.'}
-,
-{q:'Quale film ha "L estasi dell oro" di Ennio Morricone nel duello finale?',a:'Il Buono il Brutto il Cattivo',w:['Per un pugno di dollari','Per qualche dollaro in più','C era una volta il West'],exp:'Il Buono il Brutto il Cattivo — L estasi dell oro.'},
-{q:'Quale film ha "Deborah s Theme" di Ennio Morricone?',a:'C era una volta in America',w:['Nuovo Cinema Paradiso','The Mission','C era una volta il West'],exp:'C era una volta in America — Deborah s Theme.'},
-{q:'Quale film ha il "Tema d amore" di Ennio Morricone?',a:'Nuovo Cinema Paradiso',w:['C era una volta in America','The Mission','Malèna'],exp:'Nuovo Cinema Paradiso — Tema d amore.'},
-{q:'Quale film ha "Gabriel s Oboe" di Ennio Morricone?',a:'The Mission',w:['Nuovo Cinema Paradiso','C era una volta in America','Gli Spietati'],exp:'The Mission — Gabriel s Oboe.'},
-{q:'Quale film ha il tema della bicicletta che vola di John Williams?',a:'E.T.',w:['Incontri ravvicinati del terzo tipo','Hook','Jurassic Park'],exp:'E.T. — il volo in bicicletta davanti alla Luna.'},
-{q:'Quale film ha la "Marcia dei Predatori" di John Williams?',a:'Indiana Jones',w:['Star Wars','E.T.','Jurassic Park'],exp:'Indiana Jones — la Marcia dei Predatori.'},
-{q:'Quale film ha le due note minacciose di John Williams sullo squalo?',a:'Lo Squalo',w:['Jurassic Park','Incontri ravvicinati del terzo tipo','E.T.'],exp:'Lo Squalo — due note e ti viene paura.'},
-{q:'Quale film ha il tema eroico di John Williams con il mantello rosso?',a:'Superman',w:['Batman','Spider-Man','Avengers'],exp:'Superman (1978) — il tema di John Williams.'},
-{q:'Quale film ha il tema di violino di John Williams per l Olocausto?',a:'Schindler s List',w:['Salvate il soldato Ryan','Munich','Lincoln'],exp:'Schindler s List — il violino di Itzhak Perlman.'},
-{q:'Quale film ha le 5 note aliene di John Williams?',a:'Incontri ravvicinati del terzo tipo',w:['E.T.','Contatto','Arrival'],exp:'Incontri ravvicinati — le 5 note per parlare con gli alieni.'},
-{q:'Quale film ha "Now We Are Free" di Hans Zimmer?',a:'Il Gladiatore',w:['Il Re Leone','Troia','Kingdom of Heaven'],exp:'Il Gladiatore — Now We Are Free.'},
-{q:'Quale film ha "He s a Pirate" di Hans Zimmer?',a:'Pirati dei Caraibi',w:['Il Gladiatore','Il Cavaliere Oscuro','Inception'],exp:'Pirati dei Caraibi — He s a Pirate.'},
-{q:'Quale film ha "Why So Serious" di Hans Zimmer per Joker?',a:'Il Cavaliere Oscuro',w:['Batman Begins','Joker','Il Cavaliere Oscuro - Il ritorno'],exp:'Il Cavaliere Oscuro — Why So Serious.'},
-{q:'Quale film ha il tema della Contea di Howard Shore?',a:'Il Signore degli Anelli',w:['Lo Hobbit','Le Cronache di Narnia','Willow'],exp:'Il Signore degli Anelli — il tema della Contea.'},
-{q:'Quale film ha la musica di Danny Elfman con le forbici?',a:'Edward mani di forbice',w:['Beetlejuice','Batman','Nightmare Before Christmas'],exp:'Edward mani di forbice — Danny Elfman.'},
-{q:'Quale film ha il tema pipistrello di Danny Elfman del 1989?',a:'Batman',w:['Superman','Spider-Man','Il Cavaliere Oscuro'],exp:'Batman (1989) — il tema di Danny Elfman.'},
-{q:'Quale film ha "This Is Halloween" di Danny Elfman?',a:'Nightmare Before Christmas',w:['La sposa cadavere','Coraline','Beetlejuice'],exp:'Nightmare Before Christmas — This Is Halloween.'},
-{q:'Quale film ha il tema scozzese di James Horner?',a:'Braveheart',w:['Apollo 13','Avatar','Titanic'],exp:'Braveheart — James Horner.'},
-{q:'Quale film ha il tema Na vi di James Horner?',a:'Avatar',w:['Titanic','Braveheart','Apollo 13'],exp:'Avatar — il tema Na vi di James Horner.'},
-{q:'Quale film ha "Il mondo è mio" di Alan Menken?',a:'Aladdin',w:['La Sirenetta','La Bella e la Bestia','Pocahontas'],exp:'Aladdin — Il mondo è mio.'},
-{q:'Quale film ha "In fondo al mar" di Alan Menken?',a:'La Sirenetta',w:['Aladdin','La Bella e la Bestia','Hercules'],exp:'La Sirenetta — In fondo al mar.'},
-{q:'Quale film ha il tema della rosa di Alan Menken?',a:'La Bella e la Bestia',w:['Aladdin','La Sirenetta','Pocahontas'],exp:'La Bella e la Bestia — il valzer della rosa.'},
-{q:'Quale film ha "Married Life" di Michael Giacchino?',a:'Up',w:['Ratatouille','Gli Incredibili','Inside Out'],exp:'Up — Married Life, la scena che fa piangere tutti.'},
-{q:'Quale film ha "Le Festin" di Michael Giacchino?',a:'Ratatouille',w:['Up','Gli Incredibili','Coco'],exp:'Ratatouille — Le Festin.'},
-{q:'Quale film ha il tema supereroistico di Michael Giacchino?',a:'Gli Incredibili',w:['Up','Ratatouille','Big Hero 6'],exp:'Gli Incredibili — il tema jazz di Giacchino.'},
-{q:'Quale film ha il tema di Alexandre Desplat per il Grand Budapest?',a:'Grand Budapest Hotel',w:['La forma dell acqua','Harry Potter e i Doni della Morte','Pinocchio'],exp:'Grand Budapest Hotel — Alexandre Desplat.'},
-{q:'Quale serie ha il tema di Ramin Djawadi con i tamburi e i violini?',a:'Il Trono di Spade',w:['Westworld','House of the Dragon','Vikings'],exp:'Il Trono di Spade — Ramin Djawadi.'},
-{q:'Quale film ha "You re the One That I Want" di John Travolta e Olivia Newton-John?',a:'Grease',w:['Dirty Dancing','Footloose','Flashdance'],exp:'Grease — You re the One That I Want.'},
-{q:'Quale film ha "Footloose" di Kenny Loggins?',a:'Footloose',w:['Flashdance','Dirty Dancing','Grease'],exp:'Footloose — Footloose.'},
-{q:'Quale film ha "Maniac" di Michael Sembello?',a:'Flashdance',w:['Footloose','Dirty Dancing','Fame'],exp:'Flashdance — Maniac.'},
-{q:'Quale film ha "Oh, Pretty Woman" di Roy Orbison?',a:'Pretty Woman',w:['Ghost','Dirty Dancing','Notting Hill'],exp:'Pretty Woman — Oh, Pretty Woman.'},
-{q:'Quale film ha "Misirlou" di Dick Dale nella scena del ballo?',a:'Pulp Fiction',w:['Kill Bill','Le Iene','Jackie Brown'],exp:'Pulp Fiction — Misirlou, il twist di Travolta.'},
-{q:'Quale film ha "Bang Bang (My Baby Shot Me Down)" di Nancy Sinatra?',a:'Kill Bill Vol.1',w:['Pulp Fiction','Django Unchained','Le Iene'],exp:'Kill Bill Vol.1 — Bang Bang.'},
-{q:'Quale film ha "All Star" degli Smash Mouth?',a:'Shrek',w:['Shrek 2','Madagascar','Over the Hedge'],exp:'Shrek — All Star.'},
-{q:'Quale film ha "I Don t Want to Miss a Thing" degli Aerosmith?',a:'Armageddon',w:['Pearl Harbor','Top Gun','Independence Day'],exp:'Armageddon — I Don t Want to Miss a Thing.'}
-];
+    const tracks=COLONNA_TRACKS;
     // No repeat: pesca una colonna mai usata in questa partita, se finite resetta
     let availIdx=tracks.map((_,i)=>i).filter(i=>!boardUsedColonna.has(i));
     if(!availIdx.length){ boardUsedColonna.clear(); availIdx=tracks.map((_,i)=>i); }
     const trIdx=availIdx[Math.floor(Math.random()*availIdx.length)]; boardUsedColonna.add(trIdx); try{ localStorage.setItem('mone_board_colonna', JSON.stringify([...boardUsedColonna])); }catch(e){}
     const tr=tracks[trIdx];
+    window._curColonnaTq=COLONNA_QUERIES[tr.a]||tr.a;
     const opts=[tr.a, ...tr.w]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     const _colImgId='boardColonnaImg'+Math.floor(Math.random()*1000000);
-    const _colPlace='<div style="text-align:center"><div style="width:150px;height:150px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFB800,#F97316 60%,#7C2D12);display:flex;align-items:center;justify-content:center;font-size:64px;box-shadow:0 10px 30px rgba(0,0,0,.5)">🎵</div><div style="color:#aaa;font-size:12px;margin-top:8px">Niente locandina qui… indovina dalla musica!</div></div>';
+    const _colPlace='<div style="text-align:center"><div style="width:150px;height:150px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFB800,#F97316 60%,#7C2D12);display:flex;align-items:center;justify-content:center;font-size:64px;box-shadow:0 10px 30px rgba(0,0,0,.5)">🎵</div><div style="margin-top:10px"><button id="boardColonnaPlayBtn" onclick="playColonnaPreview(window._curColonnaTq,\'boardColonnaPlayBtn\',\'boardColonnaPlayStatus\',\'\')" style="background:#06B6D4;color:#fff;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;font-size:15px">▶ Ascolta il brano (15 sec)</button><div id="boardColonnaPlayStatus" style="color:#aaa;font-size:12px;margin-top:6px">Tocca per ascoltare l\'anteprima vera del brano</div></div></div>';
     const _colAfter=()=>{ setTimeout(()=>boardFetchPosterInto(_colImgId, tr.a), 60); return '<div style="text-align:center;margin-top:10px"><div style="color:#aaa;font-size:12px;margin-bottom:6px">La locandina del film era:</div>'+boardPosterHTML(tr.a, '', '#F97316', '🎵', 180, 270, 0, _colImgId)+'</div>'; };
     showQ('🎵 Colonna Sonora', tr.q, opts, opts.indexOf(tr.a), tr.exp, _colPlace, _colAfter);
     return;
@@ -4295,6 +4384,7 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
     const _classImgId='boardClassicaImg'+Math.floor(Math.random()*1000000); const _classHtml='<div style="text-align:center">'+boardPosterHTML(film.title, film.poster||'', '#3B82F6', '🔵', 180, 270, 0, _classImgId)+'</div>'; showQ("🔵 Anno d'Uscita",'In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'.', _classHtml); if(!film.poster) boardFetchPosterInto(_classImgId, film.title);
 }
 function boardCloseQuestion(){
+  try{ stopColonnaAudio(); }catch(e){}
   const qBox=document.getElementById('boardQuestion'); if(qBox){ qBox.style.display='none'; qBox.innerHTML=''; }
   const bg=document.getElementById('boardOverlayBg'); if(bg) bg.style.display='none';
   const diceBtn=document.getElementById('boardDiceBtn'); if(diceBtn) diceBtn.disabled=false;
