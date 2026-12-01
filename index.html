@@ -461,13 +461,50 @@ body.game-mode #s-gioco.active .answers{max-width:720px!important}
 <header><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center"><div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#FFD93D,#C9A227);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 18px rgba(201,162,39,.45)">🎬</div><div class="logo"><span>MONE's</span>&nbsp;CINEMA PARTY</div><span class="badge"><span class="live-dot"></span> ●</span><div class="music-ctrl" style="gap:4px"><button id="musicBtn" onclick="toggleMusic()" style="font-size:11px;padding:4px 8px">🔥 Camino: OFF</button><button class="ambient-btn" data-ambient="camino" onclick="setAmbient('camino')" style="background:transparent;color:#fff;border:none;padding:3px 6px;font-size:11px;cursor:pointer;white-space:nowrap">🔥 Camino</button><button class="ambient-btn" data-ambient="pioggia" onclick="setAmbient('pioggia')" style="background:transparent;color:#fff;border:none;padding:3px 6px;font-size:11px;cursor:pointer;white-space:nowrap">🌧️ Pioggia</button><button class="ambient-btn" data-ambient="foresta" onclick="setAmbient('foresta')" style="background:transparent;color:#fff;border:none;padding:3px 6px;font-size:11px;cursor:pointer;white-space:nowrap">🌲 Foresta</button><span style="font-size:11px">🔈</span><input id="volSlider" type="range" min="0" max="100" value="40" style="--fill:40%;width:70px"><span id="volLabel" style="font-size:11px;font-weight:900;min-width:32px">40%</span></div></div></header>
 <div style="text-align:center;font-size:10px;opacity:.5;margin:2px 0">v8.0 Tabellone • <span style="color:#2ecc71">●</span></div><div class="wrap">
 <section id="s-home" class="screen active">
-<div class="hero"><div id="heroPosters"></div><div class="hero-overlay"></div><div class="hero-content"><div style="display:flex;justify-content:center;margin-bottom:14px"><div style="background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.4);padding:10px 18px;border-radius:999px;font-weight:900;letter-spacing:.22em;font-size:12px;color:#FFD93D">★ SERATA CINEMA ★</div></div><div style="font-size:12px;letter-spacing:4px;font-weight:900;color:#C9A227;text-align:center;margin-top:6px">CINEMA PARTY</div><h1><span>MONE's</span><br>CINEMA PARTY</h1><p>Il quiz cinematografico per tutta la sala! TV = tabellone • Telefono = joypad</p><button class="btn btn-yellow" onclick="show('s-crea')">▶️ GIOCA</button><button class="btn btn-pink" onclick="alert('1. Crea partita 2. Scansiona QR 3. Rispondi sul telefono e vinci!')">❓ COME SI GIOCA</button></div></div>
+<div class="hero"><div id="heroPosters"></div><div class="hero-overlay"></div><div class="hero-content"><div style="display:flex;justify-content:center;margin-bottom:14px"><div style="background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.4);padding:10px 18px;border-radius:999px;font-weight:900;letter-spacing:.22em;font-size:12px;color:#FFD93D">★ SERATA CINEMA ★</div></div><div style="font-size:12px;letter-spacing:4px;font-weight:900;color:#C9A227;text-align:center;margin-top:6px">CINEMA PARTY</div><h1><span>MONE's</span><br>CINEMA PARTY</h1><p>Il quiz cinematografico per tutta la sala! TV = tabellone • Telefono = joypad</p><button class="btn btn-yellow" onclick="show('s-scelta')">▶️ GIOCA ORA</button><button class="btn btn-pink" onclick="alert('1. Crea partita 2. Scansiona QR 3. Rispondi sul telefono e vinci!')">❓ COME SI GIOCA</button></div></div>
 <h2>🎬 Film del momento <span id="filmCount"></span></h2><p id="filmStatus" style="display:none"></p><div id="movieGrid" class="grid"></div>
+</section>
+<section id="s-scelta" class="screen">
+  <h2 style="text-align:center;margin:6px 0 4px">🎬 Scegli come vuoi giocare stasera</h2>
+  <p style="text-align:center;opacity:.8;font-size:14px;margin:0 0 16px">Tre giochi, una sola serata. Tocca una card e si parte.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;max-width:980px;margin:0 auto">
+    <!-- SINISTRA: SERATE CLASSICHE -->
+    <div style="background:#1A1A2A;border:2px solid #C9A227;border-radius:20px;padding:16px;cursor:pointer">
+      <div style="text-align:center"><div style="font-size:44px">🎬</div><div style="font-weight:900;font-size:20px;color:#FFD93D;margin:4px 0">LE SERATE CLASSICHE</div><div style="font-size:12px;color:#aaa">Il quiz di sempre, 4 serate pronte</div></div>
+      <div style="display:grid;gap:8px;margin-top:14px">
+        <div onclick="vsPickClassic('veloce')" style="background:linear-gradient(135deg,#C9A227,#FFD93D);color:#111;border-radius:12px;padding:10px 12px"><b>⚡ Serata Veloce</b><div style="font-size:12px">10 domande • Facile • 30s</div></div>
+        <div onclick="vsPickClassic('classica')" style="background:#26262E;border:1px solid #C9A227;border-radius:12px;padding:10px 12px"><b>🎬 Serata Classica</b><div style="font-size:12px;color:#aaa">15 domande • Media • 20s</div></div>
+        <div onclick="vsPickClassic('esperto')" style="background:#26262E;border:1px solid #FF2E9A;border-radius:12px;padding:10px 12px"><b>🔥 Serata Esperto</b><div style="font-size:12px;color:#aaa">20 domande • Difficile • 12s</div></div>
+        <div onclick="vsPickClassic('party')" style="background:linear-gradient(135deg,#FF2E9A,#FFD93D);color:#111;border-radius:12px;padding:10px 12px"><b>🎉 Serata Party</b><div style="font-size:12px">25 domande • Mista • 20s</div></div>
+      </div>
+    </div>
+    <!-- CENTRO: TABELLONE (protagonista) -->
+    <div onclick="openBoardLobby()" style="background:linear-gradient(180deg,#2A2100,#111);border:3px solid #FFD93D;border-radius:20px;padding:18px;cursor:pointer;box-shadow:0 0 0 4px rgba(255,217,61,.15),0 14px 40px rgba(255,217,61,.25);transform:scale(1.02)">
+      <div style="text-align:center"><div style="font-size:52px">🎲</div><div style="font-size:11px;letter-spacing:3px;color:#FFD93D;font-weight:900">MONE'S</div><div style="font-weight:900;font-size:22px;color:#fff;line-height:1.1">THE BOARD GAME</div><div style="font-size:12px;color:#aaa;margin-top:4px">Il party game sul tabellone</div></div>
+      <div style="display:grid;gap:8px;margin-top:14px;font-size:13px;text-align:center">
+        <div style="background:rgba(255,217,61,.12);border-radius:10px;padding:8px">🎲 Tira il dado • Muovi la pedina</div>
+        <div style="background:rgba(255,217,61,.12);border-radius:10px;padding:8px">🪙 Monete e Shop • Bonus e Malus</div>
+        <div style="background:rgba(255,217,61,.12);border-radius:10px;padding:8px">🏆 35 caselle • Arriva al traguardo</div>
+      </div>
+      <div style="text-align:center;margin-top:14px"><span style="background:#FFD93D;color:#111;font-weight:900;border-radius:999px;padding:10px 20px;display:inline-block">GIOCA SUL TABELLONE →</span></div>
+    </div>
+    <!-- DESTRA: VERSUS -->
+    <div onclick="vsOpenSetup()" style="background:linear-gradient(180deg,#2A0A1E,#111);border:2px solid #FF2E9A;border-radius:20px;padding:16px;cursor:pointer;position:relative">
+      <div style="position:absolute;top:12px;right:12px;background:#FF2E9A;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:4px 10px;animation:boardStarPop 1.2s ease infinite">NUOVO</div>
+      <div style="text-align:center"><div style="font-size:44px">⚔️</div><div style="font-weight:900;font-size:22px;color:#FF2E9A;margin:4px 0">VERSUS 1 vs 1</div><div style="font-size:12px;color:#aaa">Tu contro il tuo amico. Senza pietà.</div></div>
+      <div style="display:grid;gap:8px;margin-top:14px;font-size:13px">
+        <div style="background:rgba(255,46,154,.12);border-radius:10px;padding:8px">⚡ <b>Duello Lampo</b> — chi tocca prima risponde</div>
+        <div style="background:rgba(255,46,154,.12);border-radius:10px;padding:8px">🎯 <b>Sfida a Turni</b> — a turno, streak = bonus</div>
+        <div style="background:rgba(255,46,154,.12);border-radius:10px;padding:8px">❤️ <b>Tre Cuori</b> — sbagli, perdi un cuore</div>
+        <div style="background:rgba(255,46,154,.12);border-radius:10px;padding:8px">🃏 <b>Draft</b> — tu scegli il tema all'avversario</div>
+      </div>
+      <div style="text-align:center;margin-top:14px"><span style="background:#FF2E9A;color:#fff;font-weight:900;border-radius:999px;padding:10px 20px;display:inline-block">SFIDA ORA →</span></div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:16px"><button onclick="show('s-home')" style="background:transparent;color:#fff;border:1px solid #555;border-radius:999px;padding:10px 18px;cursor:pointer">← Torna alla Home</button></div>
 </section>
 <section id="s-crea" class="screen">
 <h2>🎬 Crea Partita</h2>
-  <button onclick="openBoardLobby()" style="width:100%;background:linear-gradient(135deg,#FFD93D,#FF2E9A);color:#111;border:none;border-radius:16px;padding:16px;font-weight:900;font-size:18px;cursor:pointer;margin:10px 0;box-shadow:0 8px 30px rgba(255,46,154,.35)">🎲 MODALITÀ TABELLONE — Gioca sul Tabellone! →</button>
-  <p style="font-size:13px;opacity:.8;text-align:center;margin:0 0 10px">30 caselle, pedine, dado, monete e shop. Il vero party game!</p>
 <p style="font-size:14px;opacity:.8">Scegli una serata, premi Genera e gioca. Tutto il resto è già pronto.</p>
 <!-- PRESET RAPIDI - 1 tap -->
 <div style="display:grid;gap:10px;margin:12px 0">
@@ -494,6 +531,45 @@ body.game-mode #s-gioco.active .answers{max-width:720px!important}
 </section>
 
 <!-- ===== MONE'S TABELLONE v8.0 - Modalità Party Game ===== -->
+<section id="s-versus" class="screen">
+  <h2 style="text-align:center;margin:6px 0 4px">⚔️ VERSUS 1 vs 1</h2>
+  <p style="text-align:center;opacity:.8;font-size:14px;margin:0 0 14px">Due giocatori, uno schermo, zero pietà. Chi sbaglia paga.</p>
+  <div style="max-width:640px;margin:0 auto;display:grid;gap:12px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="background:#1A1A2A;border:2px solid #FF3B30;border-radius:16px;padding:14px"><div style="font-weight:900;color:#FF3B30">🔴 GIOCATORE 1</div><input id="vsName1" placeholder="Nome giocatore 1" value="" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #333;background:#111;color:#fff;font-size:16px"></div>
+      <div style="background:#1A1A2A;border:2px solid #22C55E;border-radius:16px;padding:14px"><div style="font-weight:900;color:#22C55E">🟢 GIOCATORE 2</div><input id="vsName2" placeholder="Nome giocatore 2" value="" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #333;background:#111;color:#fff;font-size:16px"></div>
+    </div>
+    <div style="text-align:center;color:#aaa;font-size:13px">Scegli la sotto-modalità — <b id="vsModeLabel" style="color:#FFD93D">Duello Lampo</b></div>
+    <div style="display:grid;gap:10px">
+      <div class="vs-mode-card" data-vs-mode="lampo" onclick="vsSelectMode('lampo',this)" style="background:#26262E;border-radius:16px;padding:14px;cursor:pointer"><b style="font-size:17px">⚡ Duello Lampo</b><div style="font-size:13px;color:#aaa;margin-top:2px">Stessa domanda, chi tocca il buzzer prima risponde. Giusta +1, sbagliata = l'altro può rubare il punto. Primo a 10.</div></div>
+      <div class="vs-mode-card" data-vs-mode="turni" onclick="vsSelectMode('turni',this)" style="background:#26262E;border-radius:16px;padding:14px;cursor:pointer"><b style="font-size:17px">🎯 Sfida a Turni</b><div style="font-size:13px;color:#aaa;margin-top:2px">Una domanda a testa, a turno. Giusta +1. 3 giuste di fila = +1 bonus. Primo a 10.</div></div>
+      <div class="vs-mode-card" data-vs-mode="vite" onclick="vsSelectMode('vite',this)" style="background:#26262E;border-radius:16px;padding:14px;cursor:pointer"><b style="font-size:17px">❤️ Tre Cuori</b><div style="font-size:13px;color:#aaa;margin-top:2px">Ognuno ha 3 cuori. Giusta +1, sbagliata = perdi un cuore. Chi resta senza cuori perde.</div></div>
+      <div class="vs-mode-card" data-vs-mode="draft" onclick="vsSelectMode('draft',this)" style="background:#26262E;border-radius:16px;padding:14px;cursor:pointer"><b style="font-size:17px">🃏 Draft</b><div style="font-size:13px;color:#aaa;margin-top:2px">Prima di ogni round, TU scegli il tema della domanda dell'avversario. Cattivo e divertentissimo. Primo a 7.</div></div>
+    </div>
+    <button onclick="vsStart()" style="width:100%;padding:16px;background:linear-gradient(135deg,#FF2E9A,#FFD93D);color:#111;border:none;border-radius:16px;font-weight:900;font-size:18px;cursor:pointer">⚔️ INIZIA LA SFIDA →</button>
+    <button onclick="show('s-scelta')" style="background:transparent;color:#fff;border:1px solid #555;border-radius:999px;padding:10px 18px;cursor:pointer">← Torna alla scelta</button>
+  </div>
+</section>
+<section id="s-versus-game" class="screen">
+  <div style="max-width:680px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px"><button onclick="show('s-scelta')" style="background:transparent;color:#aaa;border:1px solid #444;border-radius:999px;padding:6px 12px;cursor:pointer">✕ Abbandona</button><b id="vsStatus" style="color:#FFD93D;font-size:14px"></b><span style="color:#666;font-size:12px">VERSUS</span></div>
+    <div id="vsScoreboard" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"></div>
+    <div id="vsQBox"></div>
+  </div>
+</section>
+<section id="s-versus-end" class="screen">
+  <div style="max-width:520px;margin:40px auto;text-align:center;background:#14141B;border:2px solid #FFD93D;border-radius:22px;padding:24px">
+    <div style="font-size:64px">🏆</div>
+    <h2 id="vsWinnerName" style="margin:8px 0;color:#FFD93D">Vincitore</h2>
+    <p id="vsWinnerReason" style="color:#aaa;font-size:15px"></p>
+    <p id="vsFinalScore" style="font-weight:900;font-size:20px"></p>
+    <div style="display:grid;gap:10px;margin-top:16px">
+      <button onclick="vsStart()" style="padding:14px;background:#FFD93D;color:#111;border:none;border-radius:14px;font-weight:900;font-size:16px;cursor:pointer">🔁 RIVINCITA →</button>
+      <button onclick="show('s-versus')" style="padding:14px;background:#26262E;color:#fff;border:1px solid #555;border-radius:14px;font-weight:900;cursor:pointer">⚔️ Altra sotto-modalità</button>
+      <button onclick="show('s-scelta')" style="padding:14px;background:transparent;color:#fff;border:1px solid #555;border-radius:14px;cursor:pointer">← Torna alla scelta</button>
+    </div>
+  </div>
+</section>
 <section id="s-board" class="screen">
   <h2 style="text-align:center;margin:0">🎲 MONE'S CINEMA PARTY — Tabellone</h2>
   <p style="text-align:center;opacity:.8;font-size:14px;margin:6px 0 10px">Tira il dado, muovi la pedina, la casella decide il minigioco. Arriva al traguardo (casella 35) e vinci la serata!</p>
@@ -654,6 +730,166 @@ function toggleCat(el){ const c=el.dataset.cat; if(activeCats.has(c)){activeCats
 function getBaseUrl(){ const path=window.location.pathname.replace(/\/[^\/]*$/, ''); return window.location.origin + (path==='/'?'':path); }
 function rigeneraQR(){ const code='CINE-'+Math.floor(1000+Math.random()*9000); const base=getBaseUrl(); const url=base+'/?code='+code; document.getElementById('lobbyCode').textContent=code; document.getElementById('lobbyUrl').textContent=window.location.host+'/?code='+code; const img=document.getElementById('qrImg'); if(img) img.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data='+encodeURIComponent(url); }
 function show(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo(0,0);try{if(id==='s-board'){document.body.classList.add('board-mode');document.body.classList.remove('game-mode');}else if(id==='s-gioco'||id==='s-ris'||id==='s-finale'){document.body.classList.add('game-mode');document.body.classList.remove('board-mode');}else{document.body.classList.remove('board-mode');document.body.classList.remove('game-mode');}}catch(e){}}
+// ===== MONE'S VERSUS 1 vs 1 — riusa domande[] del quiz classico, regole proprie =====
+let vsState={mode:'lampo'};
+const VS_MODES={lampo:{name:'Duello Lampo',target:10},turni:{name:'Sfida a Turni',target:10},vite:{name:'Tre Cuori',target:10},draft:{name:'Draft',target:7}};
+const VS_THEMES=['Qualsiasi','Citazioni','Anime','Regista','Anno','Attori','Trama','Locandina'];
+function vsOpenSetup(){ show('s-versus'); vsSelectMode(vsState.mode||'lampo', document.querySelector('.vs-mode-card[data-vs-mode="'+(vsState.mode||'lampo')+'"]')); }
+function vsSelectMode(mode, el){ vsState.mode=mode; document.querySelectorAll('.vs-mode-card').forEach(c=>c.style.outline='none'); if(el) el.style.outline='3px solid #FFD93D'; const lbl=document.getElementById('vsModeLabel'); if(lbl) lbl.textContent=VS_MODES[mode].name; }
+function vsPickClassic(name){ try{ setPreset(name, null); }catch(e){} show('s-crea'); }
+function vsCatMatch(d, theme){
+  const hay=((d.cat||'')+' '+(d.q||'')).toLowerCase();
+  if(theme==='Qualsiasi') return true;
+  if(theme==='Citazioni') return /citaz|completa|ha detto|frase|battuta/.test(hay);
+  if(theme==='Anime') return /anime/.test(hay);
+  if(theme==='Regista') return /regist|diret/.test(hay);
+  if(theme==='Anno') return /anno|uscito|quando/.test(hay);
+  if(theme==='Attori') return /attor|cast|interpret|protagonista/.test(hay);
+  if(theme==='Trama') return /trama|parla di|di cosa parla/.test(hay);
+  if(theme==='Locandina') return /locandina|puzzle|fotogramma|immagine/.test(hay);
+  return true;
+}
+async function vsStart(){
+  const n1=(document.getElementById('vsName1').value||'').trim()||'Giocatore 1';
+  const n2=(document.getElementById('vsName2').value||'').trim()||'Giocatore 2';
+  const mode=(vsState&&vsState.mode)||'lampo';
+  vsState={mode:mode, p1:{n:n1,pts:0,lives:3,streak:0}, p2:{n:n2,pts:0,lives:3,streak:0}, qi:0, doms:[], round:1, current:null, phase:'play', buzzed:null, stealer:false, draftPicked:false, answered:false};
+  show('s-versus-game');
+  const st=document.getElementById('vsStatus'); if(st) st.textContent='🎬 Genero le domande…';
+  try{ if(!domande.length || domande.length<30){ numQ=30; await generaDomande(); } }catch(e){}
+  vsState.doms=[...(domande||[])];
+  for(let i=vsState.doms.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=vsState.doms[i]; vsState.doms[i]=vsState.doms[j]; vsState.doms[j]=tmp; }
+  if(!vsState.doms.length){ const st2=document.getElementById('vsStatus'); if(st2) st2.textContent='⚠️ Nessuna domanda — riprova.'; return; }
+  vsNextRound();
+}
+function vsPlayer(idx){ return idx===0?vsState.p1:vsState.p2; }
+function vsRenderScoreboard(){
+  const sb=document.getElementById('vsScoreboard'); if(!sb) return;
+  const mk=(pl, idx, color, active)=>{
+    const hearts=vsState.mode==='vite' ? '<div style="font-size:18px;letter-spacing:2px">'+'❤️'.repeat(Math.max(0,pl.lives))+'🖤'.repeat(Math.max(0,3-pl.lives))+'</div>' : '';
+    return '<div style="background:'+(active?'#2A2100':'#14141B')+';border:2px solid '+(active?color:'#333')+';border-radius:14px;padding:10px;text-align:center"><div style="font-weight:900;color:'+color+'">'+(idx===0?'🔴 ':'🟢 ')+pl.n+'</div><div style="font-size:30px;font-weight:900">'+pl.pts+' <span style="font-size:13px;color:#aaa">pt</span></div>'+hearts+(active?'<div style="font-size:11px;color:#FFD93D;font-weight:900">👉 TOCCA A TE</div>':'<div style="font-size:11px;color:#333">—</div>')+'</div>';
+  };
+  const ansIdx=vsState.mode==='lampo' ? -1 : ((vsState.round-1)%2);
+  sb.innerHTML=mk(vsState.p1,0,'#FF3B30',ansIdx===0)+mk(vsState.p2,1,'#22C55E',ansIdx===1);
+}
+function vsShowImg(d){
+  if(!d.img || d.noImg) return '';
+  if(/Prima o Dopo|Easter Egg|Segreti|Vita da Star|Citazioni|Completa la Citazione|Chi Sono|Trama/.test(d.cat||'')) return '';
+  return '<div style="text-align:center;margin:8px 0"><img src="'+d.img+'" onerror="this.style.display=\'none\'" style="max-width:300px;width:100%;border-radius:12px;border:2px solid #333"></div>';
+}
+function vsNextRound(){
+  const st=document.getElementById('vsStatus'); if(st) st.textContent=VS_MODES[vsState.mode].name+' • Round '+vsState.round;
+  // Domande finite: vince chi ha più punti (Vite: prima i cuori, poi i punti)
+  if(vsState.qi>=vsState.doms.length){ vsFinishByPoints('Domande finite!'); return; }
+  vsState.answered=false; vsState.buzzed=null; vsState.stealer=false;
+  if(vsState.mode==='draft' && !vsState.draftPicked){ vsRenderDraftPicker(); return; }
+  vsState.current=vsState.doms[vsState.qi++];
+  if(vsState.mode==='lampo'){ vsState.phase='buzz'; } else { vsState.phase='answer'; }
+  vsRenderScoreboard(); vsRenderQuestion();
+}
+function vsRenderDraftPicker(){
+  const ansIdx=(vsState.round-1)%2; const chooserIdx=1-ansIdx;
+  vsRenderScoreboard();
+  const box=document.getElementById('vsQBox'); if(!box) return;
+  box.innerHTML='<div style="background:#14141B;border:2px solid #FF2E9A;border-radius:18px;padding:18px;text-align:center"><div style="font-size:40px">🃏</div><h3 style="margin:8px 0">DRAFT — Round '+vsState.round+'</h3><p style="color:#aaa"><b style="color:#FF2E9A">'+vsPlayer(chooserIdx).n+'</b>, scegli il tema della domanda di <b style="color:#FFD93D">'+vsPlayer(ansIdx).n+'</b>. Sii cattivo.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px">'+VS_THEMES.map(th=>'<button onclick="vsPickTheme(\''+th+'\')" style="background:#26262E;color:#fff;border:1px solid #555;border-radius:999px;padding:10px 16px;cursor:pointer;font-weight:900">'+th+'</button>').join('')+'</div></div>';
+}
+function vsPickTheme(theme){
+  // Cerca in avanti una domanda del tema scelto; se non c'è, pesca la prossima (onesto, lo dice)
+  let foundIdx=-1;
+  for(let i=vsState.qi;i<vsState.doms.length;i++){ if(vsCatMatch(vsState.doms[i], theme)){ foundIdx=i; break; } }
+  if(foundIdx>=0){ vsState.current=vsState.doms.splice(foundIdx,1)[0]; }
+  else { vsState.current=vsState.doms[vsState.qi++]; }
+  vsState.draftPicked=true; vsState.phase='answer';
+  vsRenderScoreboard(); vsRenderQuestion();
+}
+function vsRenderQuestion(){
+  const box=document.getElementById('vsQBox'); if(!box) return;
+  const d=vsState.current; if(!d){ vsNextRound(); return; }
+  const ansIdx=(vsState.round-1)%2;
+  let head='';
+  if(vsState.mode==='lampo' && vsState.phase==='buzz'){
+    head='<div style="text-align:center"><div style="font-size:36px">⚡</div><h3 style="margin:6px 0">Leggete la domanda… e BUZZ!</h3><p style="color:#aaa;font-size:13px">Chi tocca prima il suo buzzer risponde. Se sbaglia, l\'altro può rubare il punto.</p></div>';
+    box.innerHTML='<div style="background:#14141B;border:2px solid #FFD93D;border-radius:18px;padding:18px"><div style="color:#FFD93D;font-weight:900;font-size:12px;letter-spacing:2px">'+(d.cat||'')+'</div><h3 style="margin:8px 0;font-size:20px;line-height:1.3">'+d.q+'</h3>'+vsShowImg(d)+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px"><button onclick="vsBuzz(0)" style="background:#FF3B30;color:#fff;border:none;border-radius:16px;padding:22px 10px;font-weight:900;font-size:18px;cursor:pointer">🔴<br>BUZZ<br>'+vsState.p1.n+'</button><button onclick="vsBuzz(1)" style="background:#22C55E;color:#fff;border:none;border-radius:16px;padding:22px 10px;font-weight:900;font-size:18px;cursor:pointer">🟢<br>BUZZ<br>'+vsState.p2.n+'</button></div></div>';
+    return;
+  }
+  const responderIdx=vsState.mode==='lampo' ? vsState.buzzed : ansIdx;
+  const note=vsState.mode==='lampo' ? (vsState.stealer ? '<p style="color:#FF2E9A;font-weight:900;text-align:center">🦹 '+vsPlayer(responderIdx).n+' RUBA IL PUNTO! Rispondi tu ora.</p>' : '<p style="color:#FFD93D;font-weight:900;text-align:center">🔔 Risponde '+vsPlayer(responderIdx).n+'</p>') : '<p style="color:#aaa;text-align:center;font-size:13px">Risponde <b style="color:#fff">'+vsPlayer(responderIdx).n+'</b></p>';
+  box.innerHTML='<div style="background:#14141B;border:2px solid #FFD93D;border-radius:18px;padding:18px"><div style="color:#FFD93D;font-weight:900;font-size:12px;letter-spacing:2px">'+(d.cat||'')+'</div><h3 style="margin:8px 0;font-size:20px;line-height:1.3">'+d.q+'</h3>'+vsShowImg(d)+note+'<div style="display:grid;gap:8px;margin-top:10px">'+d.opts.map((o,i)=>'<button class="vs-opt" data-i="'+i+'" onclick="vsAnswer('+i+')" style="background:#26262E;color:#fff;border:2px solid #333;border-radius:12px;padding:12px;font-size:15px;cursor:pointer;text-align:left">'+['A','B','C','D'][i]+' — '+o+'</button>').join('')+'</div><div id="vsFeedback" style="margin-top:12px"></div></div>';
+}
+function vsBuzz(idx){ if(vsState.phase!=='buzz' || vsState.answered) return; vsState.buzzed=idx; vsState.phase='answer'; vsRenderScoreboard(); vsRenderQuestion(); try{ playDing(); }catch(e){} }
+function vsAnswer(i){
+  if(vsState.answered) return;
+  const d=vsState.current; if(!d) return;
+  const ansIdx=vsState.mode==='lampo' ? vsState.buzzed : ((vsState.round-1)%2);
+  const pl=vsPlayer(ansIdx);
+  const ok=(i===d.correct);
+  document.querySelectorAll('.vs-opt').forEach((b,bi)=>{ b.disabled=true; if(bi===d.correct){ b.style.background='linear-gradient(135deg,#FFD93D,#FFB800)'; b.style.color='#111'; b.style.borderColor='#FFE27A'; } else if(bi===i){ b.style.background='#FF3B30'; b.style.color='#fff'; } else b.style.opacity='.5'; });
+  const fb=document.getElementById('vsFeedback');
+  if(ok){
+    pl.pts+=1; pl.streak+=1;
+    let bonus='';
+    if(vsState.mode==='turni' && pl.streak>=3){ pl.pts+=1; pl.streak=0; bonus=' 🔥 STREAK x3! +1 bonus!'; }
+    if(fb) fb.innerHTML='<div style="text-align:center"><div style="font-weight:900;color:#22C55E;font-size:18px">✅ GIUSTO! +1 punto'+bonus+'</div><div style="color:#aaa;font-size:13px">'+(d.exp||'')+'</div><button onclick="vsAfterAnswer(true)" style="margin-top:10px;background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer">Avanti →</button></div>';
+    try{ playDing(); }catch(e){}
+    vsRenderScoreboard();
+  } else {
+    pl.streak=0;
+    if(vsState.mode==='vite'){ pl.lives-=1; }
+    if(fb) fb.innerHTML='<div style="text-align:center"><div style="font-weight:900;color:#FF3B30;font-size:18px">❌ SBAGLIATO. Era: '+d.opts[d.correct]+'</div><div style="color:#aaa;font-size:13px">'+(d.exp||'')+'</div><div id="vsWrongBtn" style="margin-top:10px"></div></div>';
+    try{ playWrong(); }catch(e){}
+    vsRenderScoreboard();
+    // Lampo: se sbaglia il primo, l'altro può rubare. Altrimenti si va avanti.
+    if(vsState.mode==='lampo' && !vsState.stealer){
+      const wb=document.getElementById('vsWrongBtn');
+      if(wb) wb.innerHTML='<button onclick="vsSteal()" style="background:#FF2E9A;color:#fff;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer">🦹 '+(vsPlayer(1-ansIdx).n)+' RUBA IL PUNTO →</button>';
+      return;
+    }
+    if(fb){ const wb=document.getElementById('vsWrongBtn'); if(wb) wb.innerHTML='<button onclick="vsAfterAnswer(false)" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer">Avanti →</button>'; }
+  }
+}
+function vsSteal(){ if(vsState.stealer) return; vsState.stealer=true; vsState.buzzed=1-vsState.buzzed; vsRenderQuestion(); }
+function vsAfterAnswer(wasOk){
+  const target=VS_MODES[vsState.mode].target;
+  // Vittoria per punti
+  if(vsState.p1.pts>=target || vsState.p2.pts>=target){
+    const w=vsState.p1.pts>=vsState.p2.pts?vsState.p1:vsState.p2;
+    const l=w===vsState.p1?vsState.p2:vsState.p1;
+    vsShowEnd(w, 'Vince '+w.n+' '+w.pts+' a '+l.pts+'!');
+    return;
+  }
+  // Vite: cuori finiti
+  if(vsState.mode==='vite'){
+    if(vsState.p1.lives<=0 || vsState.p2.lives<=0){
+      const w=vsState.p1.lives>0?vsState.p1:vsState.p2;
+      const l=w===vsState.p1?vsState.p2:vsState.p1;
+      vsShowEnd(w, 'Cuori finiti! '+l.n+' resta senza cuori. Vince '+w.n+' '+w.pts+' a '+l.pts+'.');
+      return;
+    }
+  }
+  vsState.round+=1; vsState.draftPicked=false;
+  vsNextRound();
+}
+function vsFinishByPoints(reason){
+  if(vsState.p1.pts===vsState.p2.pts && vsState.mode!=='vite'){ vsShowEnd(null, reason+' Pareggio perfetto, '+vsState.p1.pts+' a '+vsState.p2.pts+'! Rivincita obbligatoria.'); return; }
+  let w;
+  if(vsState.mode==='vite'){
+    if(vsState.p1.lives!==vsState.p2.lives) w=vsState.p1.lives>vsState.p2.lives?vsState.p1:vsState.p2;
+    else w=vsState.p1.pts>=vsState.p2.pts?vsState.p1:vsState.p2;
+  } else {
+    w=vsState.p1.pts>=vsState.p2.pts?vsState.p1:vsState.p2;
+  }
+  const l=w===vsState.p1?vsState.p2:vsState.p1;
+  vsShowEnd(w, reason+' Vince '+w.n+' '+w.pts+' a '+l.pts+'.');
+}
+function vsShowEnd(winner, reason){
+  show('s-versus-end');
+  const wn=document.getElementById('vsWinnerName');
+  const wr=document.getElementById('vsWinnerReason');
+  const fs=document.getElementById('vsFinalScore');
+  if(winner){ if(wn) wn.textContent='🏆 '+winner.n+' VINCE!'; if(fs) fs.textContent=vsState.p1.n+' '+vsState.p1.pts+' — '+vsState.p2.pts+' '+vsState.p2.n; }
+  else { if(wn) wn.textContent='🤝 PAREGGIO!'; if(fs) fs.textContent=vsState.p1.n+' '+vsState.p1.pts+' — '+vsState.p2.pts+' '+vsState.p2.n; }
+  if(wr) wr.textContent=reason;
+}
 function setPill(id,el,val){document.querySelectorAll('#'+id+' .pill').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');numQ=val;}
 // ===== CAMINO ACCESO - sfrigola continuo, mai in loop corto =====
 let audioCtx=null, musicOn=false, musicTimer=null, musicVolume=0.40, fireNodes=[];
