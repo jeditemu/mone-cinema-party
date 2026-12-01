@@ -765,7 +765,7 @@ function getDecadeRange(dec){
 function getDecadeOfMovie(m){ const y=parseInt(m.year||'0'); if(y<1980) return 'pre80'; if(y<1990) return '80'; if(y<2000) return '90'; if(y<2010) return '2000'; if(y<2020) return '2010'; return '2020'; }
 let currentPlayerIdx=0;
 let streak=0
-let difficulty='facile', tempoScelto=30, activeCats=new Set(['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','puzzle','doppio','easter','segreti','frasi','tech','vita']);
+let difficulty='facile', tempoScelto=30, activeCats=new Set(['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','puzzle','doppio','easter','segreti','frasi','tech','vita','fotogramma','annoframe']);
 let movies=[], domande=[], qi=0, players=[], scelta=-1, timerInt, tempo=20, numQ=10; let allPlayClaimedIdx=null, allPlayTried=[]; let duelMode=false, duelDone=false, duelWinner=null, duelQuestion=null;
 function setPreset(name, el){ document.getElementById('advancedBox').style.display='none';
   document.querySelectorAll('.preset-card').forEach(c=>c.style.outline='none');
@@ -778,7 +778,7 @@ function setPreset(name, el){ document.getElementById('advancedBox').style.displ
     const dm=document.querySelectorAll('#diffGroup .pill')[3]; if(dm) setDiff('mista', dm); else difficulty='mista';
     selectedDecade='all'; document.querySelectorAll('#decadeGroup .pill').forEach(p=>p.classList.remove('sel')); const _ap=document.querySelector('#decadeGroup .pill'); if(_ap) _ap.classList.add('sel');
     // Party = tutte le categorie attive
-    try{ const allCats=['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','puzzle','doppio','easter','segreti','frasi','tech','vita']; for(const c of allCats) activeCats.add(c); document.querySelectorAll('[data-cat]').forEach(el=>el.classList.add('sel')); }catch(e){}
+    try{ const allCats=['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','puzzle','doppio','easter','segreti','frasi','tech','vita','fotogramma','annoframe']; for(const c of allCats) activeCats.add(c); document.querySelectorAll('[data-cat]').forEach(el=>el.classList.add('sel')); }catch(e){}
   }
 }
 function setDiff(d,el){ difficulty=d; document.querySelectorAll('#diffGroup .pill').forEach(p=>p.classList.remove('sel')); if(el) el.classList.add('sel'); tempoScelto = d==='facile'?30 : d==='media'?20 : d==='difficile'?12 : 20; const desc={facile:'Facile: 30 secondi, +100 punti.',media:'Media: 20 secondi, +200 punti.',difficile:'Difficile: 10 secondi, +400 punti.',mista:'Mista: difficolta casuale.'}; document.getElementById('diffDesc').textContent=desc[d]; if(d==='facile') setTime(30,null); if(d==='media') setTime(20,null); if(d==='difficile') setTime(10,null); }
@@ -836,6 +836,7 @@ function vsShowImg(d){
   if(d.zoom && d.img){ const _h=[...(d.q||'')].reduce((a,c)=>a+c.charCodeAt(0),0); const _px=20+(_h%60); const _py=15+((_h*7)%60); return '<div style="width:100%;max-width:300px;height:190px;margin:8px auto;overflow:hidden;border-radius:12px;border:2px solid #FFD93D"><img src="'+d.img+'" onerror="this.style.display=\'none\'" style="width:320%;max-width:none;height:320%;object-fit:cover;object-position:'+_px+'% '+_py+'%"></div><div style="text-align:center;color:#aaa;font-size:12px">🔍 Solo un pezzetto… che film è?</div>'; }
   if(d.isPuzzle && d.img){ setTimeout(()=>vsLoadPuzzleFrame(d), 60); return '<div style="text-align:center;margin:8px 0"><img id="vsPuzzleImg" src="'+d.img+'" onerror="this.style.display=\'none\'" style="max-width:240px;width:100%;border-radius:12px;border:2px solid #FFD93D;box-shadow:0 10px 30px rgba(0,0,0,.5)"><div id="vsPuzzleCap" style="color:#aaa;font-size:12px;margin-top:6px">🧩 Che film è?</div></div>'; }
   if(d.img2 && d.img){ return '<div style="display:flex;gap:8px;justify-content:center;margin:8px 0"><img src="'+d.img+'" onerror="this.style.display=\'none\'" style="width:140px;height:210px;object-fit:cover;border-radius:12px;border:2px solid #333"><img src="'+d.img2+'" onerror="this.style.display=\'none\'" style="width:140px;height:210px;object-fit:cover;border-radius:12px;border:2px solid #333"></div>'; }
+  if(d.needFrame){ setTimeout(()=>vsLoadFrame(d), 60); return '<div style="text-align:center;margin:8px 0"><img id="vsFrameImg" src="" onerror="this.style.display=\'none\'" style="width:100%;max-width:480px;height:270px;object-fit:cover;border-radius:12px;border:2px solid #06B6D4;display:none"><div id="vsFrameCap" style="color:#aaa;font-size:12px;margin-top:6px">🎞️ Carico il fotogramma…</div></div>'; }
   if(!d.img) return '';
   return '<div style="text-align:center;margin:8px 0"><img src="'+d.img+'" onerror="this.style.display=\'none\'" style="max-width:300px;width:100%;border-radius:12px;border:2px solid #333"></div>';
 }
@@ -850,6 +851,17 @@ function vsLoadPuzzleFrame(d){
       if(bks.length){ const pick=bks[Math.floor(Math.random()*Math.min(bks.length,8))]; el.src='https://image.tmdb.org/t/p/w780'+pick.file_path; if(cp) cp.textContent='🎞️ Fotogramma dal film — che film è?'; }
       else if(cp) cp.textContent='🧩 Che film è?';
     }).catch(()=>{});
+  }catch(e){}
+}
+function vsLoadFrame(d){
+  try{
+    fetchMovieFrame(d.movieId, d.frameTitle||'').then(u=>{
+      const el=document.getElementById('vsFrameImg'); if(!el) return;
+      const cp=document.getElementById('vsFrameCap');
+      const use=u || d.frameFallback || '';
+      if(use){ el.src=use; el.style.display='block'; if(cp) cp.textContent='🎞️ Fotogramma — che film è?'; }
+      else if(cp) cp.textContent='🎞️ Fotogramma non disponibile';
+    });
   }catch(e){}
 }
 function vsNextRound(){
@@ -2393,7 +2405,7 @@ async function generaDomande(){
   if(sampled.length<numQ){ for(const m of flatPool){ if(sampled.length>=numQ) break; if(!sampled.find(s=>s.id===m.id)) sampled.push(m); } }
   // ALGORITMO: 90% domande generate da TMDB (algoritmiche, mai uguali), 10% curate (citazioni/vita/easter).
   // Prima le curate pesavano 1 su 3 e si ripetevano. Ora sono un condimento, non il piatto.
-  const ALGO_CATS=['anno','anno2','decade','registi','registi2','attori','attori2','attori3','genere','genere2','trama','trama2','primadopo','primadopo2','distanza','confronto_voto','falso','falso2','verofalso','intruso','intruso2','collega','chisono','chisono2','lingua','titolo_orig','locandina','zoom','puzzle','doppio'];
+  const ALGO_CATS=['anno','anno2','decade','registi','registi2','attori','attori2','attori3','genere','genere2','trama','trama2','primadopo','primadopo2','distanza','confronto_voto','falso','falso2','verofalso','intruso','intruso2','collega','chisono','chisono2','lingua','titolo_orig','locandina','zoom','puzzle','doppio','fotogramma','annoframe','fotogramma','annoframe'];
   const CURATED_CATS=['citazioni','completa','vita','easter','segreti'];
   const picked=[]; for(const m of sampled){
     let cat;
@@ -2478,6 +2490,8 @@ async function generaDomande(){
     else if(cat==='verofalso'){ const isTrue=Math.random()<0.5; let q,exp,correctAns; if(isTrue){ q='Vero o Falso: "'+m.title+'" e uscito nel '+m.year+' ed e un film '+(m.genres[0]||'Dramma')+'.'; exp='VERO: '+m.title+' e uscito nel '+m.year+'.'; correctAns='✅ VERO'; } else { const cand=wrongYearPlausible(m.year); if(!cand.length) return null; const wrongYear=cand[Math.floor(Math.random()*cand.length)]; q='Vero o Falso: "'+m.title+'" e uscito nel '+wrongYear+'.'; exp='FALSO: '+m.title+' e uscito nel '+m.year+', non nel '+wrongYear+'.'; correctAns='❌ FALSO'; } const opts=correctAns==='✅ VERO'?['✅ VERO','❌ FALSO']:['❌ FALSO','✅ VERO']; dq={cat:'✅ Vero o Falso',q,img:m.poster,opts,correct:opts.indexOf(correctAns),exp}; }
     else if(cat==='zoom'){ dq=makeQ('🔍 Zoom Locandina','ZOOM x3! Indovina il film da questo dettaglio super zoommato - guarda bene i colori e le forme!',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.crop=true; dq.zoom=true; }
     else if(cat==='puzzle'){ dq=makeQ('🧩 Puzzle Locandina','Che film è?',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.isPuzzle=true; dq.puzzleStage=0; dq.movieId=m.id; }
+else if(cat==='fotogramma'){ if(!m.id || m.id>=9000) return null; dq=makeQ('🎞️ Indovina dal Fotogramma','Guarda il fotogramma e indovina il film','',m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.needFrame=true; dq.movieId=m.id; dq.frameTitle=m.title; dq.frameFallback=m.poster||''; }
+    else if(cat==='annoframe'){ if(!m.id || m.id>=9000) return null; const wy=wrongYearPlausible(m.year); if(!wy.length) return null; dq=makeQ('📅 Anno dal Fotogramma','Guarda il fotogramma: in che anno è uscito questo film?','',String(m.year),trueShuffle(wy).slice(0,3),m.title+' è uscito nel '+m.year+'.'); dq.needFrame=true; dq.movieId=m.id; dq.frameTitle=m.title; dq.frameFallback=m.poster||''; }
     else if(cat==='doppio'){ // IL DOPPIO: domanda normale ma vale x2 - il giocatore lo vede nel titolo
       const base=tryMakeQ(m, trueShuffle(['locandina','anno','genere','attori','registi'])[0], altri, altriAll); if(!base) return null; dq=base; dq.isDoppio=true; dq.q='💰 DOPPIO COLPO x2! '+dq.q+'\n(Questa vale DOPPIO — non sbagliare!)'; dq.cat='⚡ Doppio Colpo x2'; }
 
@@ -2712,6 +2726,52 @@ function clipPosterFor(title){
   return '';
 }
 
+// ===== FOTOGRAMMI CASUALI v8.19 — backdrop TMDB = frame vero del film, con cache =====
+let _frameCache={};
+async function fetchMovieFrame(movieId, title){
+  const key=String(movieId||title||'');
+  if(!key) return '';
+  if(_frameCache[key]!==undefined) return _frameCache[key];
+  let out='';
+  try{
+    if(typeof tmdb==='function'){
+      let realId=(movieId && movieId<9000)?movieId:null;
+      if(!realId && title){
+        const sj=await tmdb('/search/movie','&query='+encodeURIComponent(title)+'&language=it-IT');
+        const sres=(sj&&sj.results)||[];
+        const hit=sres.find(r=>r.title && r.title.toLowerCase()===String(title).toLowerCase()) || sres[0];
+        if(hit) realId=hit.id;
+      }
+      if(realId){
+        const imgs=await tmdb('/movie/'+realId+'/images','');
+        let backs=(imgs && imgs.backdrops)?imgs.backdrops.filter(b=>b.file_path):[];
+        const wide=backs.filter(b=>(b.width||0)>=1000);
+        if(wide.length) backs=wide;
+        if(backs.length){
+          const pick=backs[Math.floor(Math.random()*Math.min(backs.length,8))];
+          out='https://image.tmdb.org/t/p/w1280'+pick.file_path;
+        }
+      }
+    }
+  }catch(e){}
+  _frameCache[key]=out;
+  return out;
+}
+async function loadFrameForClassic(d){
+  try{
+    const myQi=qi;
+    const hint=document.getElementById('qHint'); if(hint) hint.textContent='🎞️ Carico il fotogramma…';
+    const frameUrl=await fetchMovieFrame(d.movieId, d.frameTitle||'');
+    if(qi!==myQi || !domande[qi] || domande[qi]!==d) return;
+    const useUrl=frameUrl || d.frameFallback || '';
+    if(!useUrl) return;
+    const qImg=document.getElementById('qImg'); const wrap=document.getElementById('qImgWrap');
+    if(qImg){ qImg.src=useUrl; qImg.style.display='block'; qImg.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:12px;display:block;'; }
+    if(wrap){ wrap.style.display='block'; wrap.className=''; wrap.style.cssText='width:100%;max-width:480px;height:270px;margin:0 auto;border-radius:12px;overflow:hidden;'; }
+    const mm=document.getElementById('mascotDiv'); if(mm) mm.remove();
+    if(hint) hint.textContent='Tocca una risposta — è immediata!';
+  }catch(e){}
+}
 function mostraDomanda(){
   try{
   const d=domande[qi];
@@ -2745,6 +2805,7 @@ function mostraDomanda(){
     _m.textContent = catIcons[catKey]||'🍿'; _m.className='cinema-mascot-big'; _m.style.cssText='width:180px !important;height:180px !important;min-width:180px;min-height:180px;font-size:110px !important;line-height:1;margin:12px auto 14px auto !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center;background:radial-gradient(circle at 50% 35%, #2A2A2A, #111) !important;border:4px solid #C9A227 !important;border-radius:50% !important;box-shadow:0 0 0 6px rgba(201,162,39,.15), 0 10px 30px rgba(0,0,0,.5) !important;flex-shrink:0;';
     const hint=document.getElementById('qHint'); if(hint) hint.textContent='Tocca una risposta — è immediata!';
   }
+  if(d.needFrame){ try{ loadFrameForClassic(d); }catch(e){} }
   // 🧩 PUZZLE LOCANDINA: mostra a pezzi - 5% -> 10% -> 15% -> 25% -> 40% -> 100%, cambiando zona ogni volta
   if(d.isPuzzle && d.img && qImg){
     try{
@@ -3558,12 +3619,16 @@ function landOnBoardTile(player){
   }
   // === 6 CASELLE IMPREVISTO NUOVE ===
   if(tile.type==='portale'){
-    const from=player.pos; let dest=1+Math.floor(Math.random()*(BOARD_TILES.length-1));
-    if(dest===from) dest=(dest+5)%BOARD_TILES.length+1;
+    const from=player.pos;
+    // Salto LIMITATO: max 6 caselle avanti o indietro (prima era tutta la mappa, salti da 16+)
+    const _deltas=[-6,-5,-4,-3,3,4,5,6];
+    let dest=from+_deltas[Math.floor(Math.random()*_deltas.length)];
+    if(dest<1) dest=1; if(dest>BOARD_TILES.length) dest=BOARD_TILES.length;
+    const _salto=Math.abs(dest-from);
     player.pos=dest;
-    if(log) log.innerHTML='🌀 PORTALE! <b>'+player.n+'</b> da '+from+' → '+dest;
+    if(log) log.innerHTML='🌀 PORTALE! <b>'+player.n+'</b> da '+from+' → '+dest+' ('+(dest>from?'+':'-')+_salto+')';
     renderBoard();
-    boardShowCenterAlert('🌀 PORTALE!','Da '+from+' a '+dest,'Il portale ti ha sparato in una casella a caso! Puoi finire quasi al traguardo o tornare indietro.', '#00BFFF', ()=>{ if(dest>=BOARD_TILES.length){ landOnBoardTile(player); } else { nextBoardTurn(); } });
+    boardShowCenterAlert('🌀 PORTALE!','Da '+from+' a '+dest,'Il portale ti ha spostato di '+_salto+' caselle (max 6, avanti o indietro).', '#00BFFF', ()=>{ if(dest>=BOARD_TILES.length){ landOnBoardTile(player); } else { nextBoardTurn(); } });
     return;
   }
   if(tile.type==='ladro'){
@@ -3780,11 +3845,24 @@ function boardAskQuestion(tile, player){
   // === FOTOGRAMMA — frame vero del film da TMDB ===
   if(tile.type==='fotogramma'){
     const film=boardPickMovieNoRepeat(); boardLastFotogrammaTitle=film.title;
-    const wrongs=boardWrongTitles(film.title,3);
-    const opts=[film.title, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    const correctIdx=opts.indexOf(film.title);
+    // Variante 50/50: indovina il FILM oppure indovina l'ANNO dal fotogramma
+    const yearMode=Math.random()<0.5;
+    let opts, correctIdx;
+    if(yearMode){
+      const _wy2=[]; const _fy=parseInt(film.year||'2000');
+      for(const _dd of [-7,-5,-4,-3,-2,2,3,4,5,7]){ const _cc=_fy+_dd; if(_cc!==_fy && _cc>=1930 && _cc<=2026) _wy2.push(String(_cc)); }
+      const wrongY=[..._wy2].sort(()=>Math.random()-0.5).slice(0,3);
+      opts=[String(film.year), ...wrongY]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
+      correctIdx=opts.indexOf(String(film.year));
+    } else {
+      const wrongs=boardWrongTitles(film.title,3);
+      opts=[film.title, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
+      correctIdx=opts.indexOf(film.title);
+    }
+    const _fh=yearMode?'🎞️ Fotogramma — Di che anno è?':'🎞️ Fotogramma — Che film è?';
+    const _fq=yearMode?'Guarda il fotogramma: in che anno è uscito questo film?':'Guarda il fotogramma e indovina il film';
     // Mostra subito la domanda con "Carico il fotogramma..." poi carica frame vero da TMDB
-    qBox.innerHTML='<div style="text-align:right"><button onclick="boardCloseQuestion()" style="background:transparent;color:#aaa;border:1px solid #444;border-radius:999px;padding:6px 10px;cursor:pointer;font-size:12px">✕ Salta (0 pt)</button></div><div style="text-align:center"><b style="color:#06B6D4;font-size:14px">🎞️ Fotogramma — Che film è?</b><h3 style="margin:8px 0;color:#fff;font-size:18px;line-height:1.3">Guarda il fotogramma e indovina il film</h3><div id="boardFrameWrap" style="text-align:center"><div style="color:#aaa;font-size:13px;padding:20px">🎞️ Carico il fotogramma…</div></div><div id="boardFrameQ" style="margin-top:10px"></div></div>';
+    qBox.innerHTML='<div style="text-align:right"><button onclick="boardCloseQuestion()" style="background:transparent;color:#aaa;border:1px solid #444;border-radius:999px;padding:6px 10px;cursor:pointer;font-size:12px">✕ Salta (0 pt)</button></div><div style="text-align:center"><b style="color:#06B6D4;font-size:14px">'+_fh+'</b><h3 style="margin:8px 0;color:#fff;font-size:18px;line-height:1.3">'+_fq+'</h3><div id="boardFrameWrap" style="text-align:center"><div style="color:#aaa;font-size:13px;padding:20px">🎞️ Carico il fotogramma…</div></div><div id="boardFrameQ" style="margin-top:10px"></div></div>';
     const qDiv=document.getElementById('boardFrameQ');
     const renderFrameQ=(imgUrl, isFrame)=>{
       const wrap=document.getElementById('boardFrameWrap');
