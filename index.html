@@ -501,7 +501,25 @@ body.board-mode #s-board{overflow-y:auto!important;justify-content:flex-start!im
 .board-pawn .board-pawn-shadow{width:42px;height:9px;bottom:-10px}
 .board-pawn .board-pawn-name{margin-top:9px}
 </style>
-<script>function boardPosterFallback(el){try{if(el)el.style.display='none';}catch(e){}}</script>
+<script>function boardPosterFallback(el){try{if(el)el.style.display='none';}catch(e){}}
+function boardPosterRetry(el, title){
+  try{
+    if(el._retried){ boardPosterFallback(el); return; }
+    el._retried=true;
+    (async ()=>{ try{
+      let url='';
+      try{ if(typeof findPosterForFilm==='function') url=findPosterForFilm(title)||''; }catch(e){}
+      if(!url && typeof tmdb==='function'){
+        const j=await tmdb('/search/movie','&query='+encodeURIComponent(title)+'&language=it-IT');
+        const res=(j&&j.results)||[];
+        const hit=res.find(r=>r.poster_path && r.title && r.title.toLowerCase()===String(title).toLowerCase()) || res.find(r=>r.poster_path);
+        if(hit) url='https://image.tmdb.org/t/p/w500'+hit.poster_path;
+      }
+      if(url){ el.onerror=()=>boardPosterFallback(el); el.src=url; el.style.display='block'; }
+      else boardPosterFallback(el);
+    }catch(e){ boardPosterFallback(el); } })();
+  }catch(e){ boardPosterFallback(el); }
+}</script>
 <section id="s-scelta" class="screen">
   <h2 style="text-align:center;margin:6px 0 4px">🎬 Scegli come vuoi giocare stasera</h2>
   <p style="text-align:center;opacity:.8;font-size:14px;margin:0 0 16px">Tre giochi, una sola serata. Tocca una card e si parte.</p>
@@ -3773,7 +3791,7 @@ function boardAskQuestion(tile, player){
       if(wrap){
         if(imgUrl){ wrap.innerHTML='<img id="boardFrameImg" data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+imgUrl+'" style="width:100%;max-width:480px;height:270px;object-fit:cover;border-radius:12px;border:3px solid #06B6D4;filter:blur(10px);transition:filter .5s"><div><button id="boardFrameSome" style="margin:6px 4px;background:#333;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer">Mostra un po’ (4 rimasti)</button><button id="boardFrameAll" style="margin:6px 4px;background:#06B6D4;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:900">Mostra tutto</button></div><div style="font-size:11px;color:#aaa;margin-top:2px">'+(isFrame?'Fotogramma vero da TMDB • Sfocato all\'inizio':'Locandina di riserva (TMDB non ha frame per questo film)')+'</div>';
         } else {
-          wrap.innerHTML='<div style="width:100%;max-width:480px;height:270px;margin:0 auto;border-radius:12px;border:3px solid #06B6D4;background:linear-gradient(135deg,#0E7490,#111);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><div style="font-size:48px">🎞️</div><div style="color:#fff;font-weight:900;font-size:15px">Fotogramma non disponibile</div><div style="color:#aaa;font-size:12px">Indovina dal titolo — capita, TMDB non ha frame per tutti i film</div></div>';
+          wrap.innerHTML='<div style="width:100%;max-width:480px;height:270px;margin:0 auto;border-radius:12px;border:3px solid #06B6D4;background:linear-gradient(135deg,#0E7490,#111);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><div style="font-size:48px">🎞️</div><div style="color:#fff;font-weight:900;font-size:15px">Fotogramma non disponibile</div><div style="color:#aaa;font-size:12px">Prova a indovinare dalle opzioni — capita, TMDB non ha frame per tutti i film</div></div>';
         }
       }
       const btnSome=document.getElementById('boardFrameSome'); if(btnSome) btnSome.onclick=()=>boardRevealStep('boardFrameImg','boardFrameSome');
@@ -3834,12 +3852,14 @@ function boardAskQuestion(tile, player){
   }
   // === LOCANDINA ===
   if(tile.type==='locandina'){
-    const film=boardPickMovieNoRepeat();
+    const film=boardPickMovieNoRepeat(m=>m.poster && String(m.poster).startsWith('http'));
     const wrongs=boardWrongTitles(film.title,3);
     const opts=[film.title, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     const correctIdx=opts.indexOf(film.title);
-        const imgHtml='<div style="text-align:center"><div style="position:relative;width:190px;height:285px;margin:0 auto;border-radius:12px;border:3px solid #FFD93D;overflow:hidden;background:linear-gradient(135deg,#FFD93D,#111);display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:56px">🖼️</div><div style="color:#fff;font-weight:900;font-size:13px;padding:6px">'+film.title.replace(/"/g,'')+'</div>'+(film.poster?'<img id="boardPosterImg" data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px;filter:blur(14px);transition:filter .5s">':'<img id="boardPosterImg" data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px;filter:blur(14px);transition:filter .5s;display:none">')+'</div><div><button id="boardPosterSome" style="margin:6px 4px;background:#333;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer">Mostra un po’ (4 rimasti)</button><button id="boardPosterAll" style="margin:6px 4px;background:#FFD93D;color:#111;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:900">Mostra tutta</button></div></div>';
+        const imgHtml='<div style="text-align:center"><div style="position:relative;width:190px;height:285px;margin:0 auto;border-radius:12px;border:3px solid #FFD93D;overflow:hidden;background:linear-gradient(135deg,#FFD93D,#111);display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:56px">🖼️</div><div style="color:#fff;font-weight:900;font-size:30px;padding:6px">?</div><div style="color:#aaa;font-size:12px">Che film è?</div>'+(film.poster?'<img id="boardPosterImg" data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px;filter:blur(14px);transition:filter .5s">':'<img id="boardPosterImg" data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px;filter:blur(14px);transition:filter .5s;display:none">')+'</div><div><button id="boardPosterSome" style="margin:6px 4px;background:#333;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer">Mostra un po’ (4 rimasti)</button><button id="boardPosterAll" style="margin:6px 4px;background:#FFD93D;color:#111;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:900">Mostra tutta</button></div></div>';
 showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, correctIdx, film.title+' è uscito nel '+film.year+'.', imgHtml);
+    // Se il poster non carica, riprova da TMDB — mai titolo in chiaro, mai riquadro vuoto
+    const _locIm=document.getElementById('boardPosterImg'); if(_locIm) _locIm.onerror=()=>boardPosterRetry(_locIm, film.title);
     // Se poster vuoto (offline), caricalo da TMDB ora — mai immagine rotta
     (async ()=>{ try{ if(!film.poster && typeof tmdb==='function'){ const j=await tmdb('/search/movie','&query='+encodeURIComponent(film.title)+'&language=it-IT'); const res=(j&&j.results)||[]; const hit=res.find(r=>r.poster_path); if(hit){ film.poster='https://image.tmdb.org/t/p/w500'+hit.poster_path; const im=document.getElementById('boardPosterImg'); if(im) im.src=film.poster; } } }catch(e){} })();
     return;
