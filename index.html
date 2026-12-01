@@ -746,6 +746,7 @@ function boardPosterRetry(el, title){
 </section>
 </div>
 <nav class="nav"><button class="active" onclick="show('s-home',this)">🏠 Home</button><button onclick="openBoardLobby()" style="background:#FFD93D!important;color:#111!important">🎲 Tabellone</button><button onclick="show('s-crea',this)">⚙️ Crea</button><button onclick="show('s-lobby',this)">🎉 Lobby</button><button onclick="show('s-gioco',this)">🎬 Gioco</button><button onclick="show('s-ris',this)">✅ Esito</button><button onclick="show('s-finale',this)">🏆 Finale</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 let selectedDecade='80';
 let usedMovieIds = [];
@@ -3591,6 +3592,173 @@ function boardTilePos(n){
   const ang=(idx/N)*Math.PI*2 - Math.PI/2; const rx=46, ry=46;
   return {x:50+rx*Math.cos(ang), y:50+ry*Math.sin(ang)};
 }
+// ===== PEDINA 3D v8.21 — Three.js: gettone con avatar sopra, salta con arco e ruota, ombra reale =====
+// Se Three.js non carica (offline), resta la pedina DOM di prima: nessun blocco.
+let _3d={ok:false,tried:false,renderer:null,scene:null,cam:null,canvas:null,layer:null,dl:null,ground:null,W:0,H:0,pawns:{},raf:0,needsRender:true,baseR:30};
+function threePawnInit(){
+  if(_3d.ok) return true;
+  if(typeof THREE==='undefined') return false; // CDN non arrivato: riprovo alla prossima chiamata
+  if(_3d.tried) return false;
+  _3d.tried=true;
+  try{
+    const layer=document.getElementById('boardPawnsLayer'); if(!layer) return false;
+    _3d.layer=layer;
+    // CSS: nasconde i pezzi 2D della pedina DOM, resta solo la targhetta col nome
+    const st=document.createElement('style');
+    st.textContent='.board-pawn.three-pawn-mode .board-pawn-base,.board-pawn.three-pawn-mode .board-pawn-shadow,.board-pawn.three-pawn-mode .board-pawn-inner,.board-pawn.three-pawn-mode .board-pawn-gloss{display:none}';
+    document.head.appendChild(st);
+    const cv=document.createElement('canvas');
+    cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+    layer.insertBefore(cv, layer.firstChild);
+    _3d.canvas=cv;
+    const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+    r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    r.setClearColor(0x000000,0);
+    r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
+    _3d.renderer=r;
+    const sc=new THREE.Scene(); _3d.scene=sc;
+    const cam=new THREE.OrthographicCamera(0,100,100,0,0.1,1000);
+    cam.up.set(0,0,1); // Z = su, fuori dal tabellone
+    _3d.cam=cam;
+    sc.add(new THREE.AmbientLight(0xffffff,0.9));
+    const dl=new THREE.DirectionalLight(0xfff2cc,1.15);
+    dl.castShadow=true; dl.shadow.mapSize.set(2048,2048);
+    dl.shadow.camera.near=0.1; dl.shadow.camera.far=4000; dl.shadow.bias=-0.0004;
+    _3d.dl=dl; sc.add(dl); sc.add(dl.target);
+    const gp=new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.ShadowMaterial({opacity:0.32}));
+    gp.receiveShadow=true; _3d.ground=gp; sc.add(gp);
+    _3d.ok=true;
+    threePawnResize(true);
+    const tick=()=>{ _3d.raf=requestAnimationFrame(tick); threePawnTick(); };
+    tick();
+    return true;
+  }catch(e){ _3d.ok=false; return false; }
+}
+function threePawnResize(force){
+  if(!_3d.ok) return;
+  const layer=_3d.layer; if(!layer) return;
+  const W=layer.clientWidth||0, H=layer.clientHeight||0;
+  if(!W||!H) return;
+  if(!force && W===_3d.W && H===_3d.H) return;
+  _3d.W=W; _3d.H=H;
+  _3d.renderer.setSize(W,H,false);
+  const cam=_3d.cam;
+  cam.left=0; cam.right=W; cam.top=H; cam.bottom=0; cam.near=0.1; cam.far=5*Math.max(W,H);
+  cam.position.set(W/2, H*0.23, H*0.95); // camera inclinata ~16°: si vede lo spessore del gettone
+  cam.lookAt(W/2, H*0.5, 0);
+  cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  const dl=_3d.dl;
+  dl.position.set(W*0.3, -H*0.6, H*1.4); // luce da davanti: ombra verso il fondo del tabellone
+  dl.target.position.set(W/2, H*0.5, 0);
+  const sc2=dl.shadow.camera;
+  sc2.left=-W; sc2.right=W; sc2.top=H; sc2.bottom=-H; sc2.updateProjectionMatrix();
+  _3d.ground.position.set(W/2, H/2, 0);
+  _3d.ground.scale.set(W*1.25, H*1.25, 1);
+  const R=Math.max(10, Math.min(W,H)*0.046);
+  _3d.baseR=R;
+  Object.values(_3d.pawns).forEach(pp=>{ if(pp.group) pp.group.scale.setScalar(R/(pp.builtR||R)); });
+  _3d.needsRender=true;
+}
+function threePawnWorldFor(sx, sy){
+  // sx,sy = px CSS (sy giù). Ritorna il punto mondo (y su) a z=0 che proietta in (sx,sy).
+  const W=_3d.W, H=_3d.H, cam=_3d.cam;
+  let wx=sx, wy=H-sy;
+  for(let it=0; it<2; it++){
+    const v=new THREE.Vector3(wx,wy,0).project(cam);
+    const px=(v.x+1)/2*W, py=(1-v.y)/2*H;
+    wx+=(sx-px); wy+=(py-sy);
+  }
+  return {x:wx,y:wy};
+}
+function threePawnAvatarTexture(pl){
+  const c=document.createElement('canvas'); c.width=256; c.height=256;
+  const g=c.getContext('2d');
+  const grad=g.createRadialGradient(128,110,10,128,128,180);
+  grad.addColorStop(0,'#FFE27A'); grad.addColorStop(0.55,'#FFD93D'); grad.addColorStop(1,'#E8A400');
+  g.fillStyle=grad; g.fillRect(0,0,256,256);
+  const map=pl.avatar&&pl.avatar.map, cols=pl.avatar&&pl.avatar.colors;
+  if(map&&cols){
+    const n=map.length, cell=256/n;
+    for(let r=0;r<n;r++){ const row=map[r]||''; for(let cc=0;cc<row.length;cc++){ const ch=row[cc]; if(ch==='.') continue; g.fillStyle=cols[ch]||'#fff'; g.fillRect(cc*cell, r*cell, Math.ceil(cell), Math.ceil(cell)); } }
+  } else {
+    g.fillStyle='rgba(0,0,0,.82)'; g.font='900 120px Georgia,serif'; g.textAlign='center'; g.textBaseline='middle';
+    g.fillText((pl.n||'?').charAt(0).toUpperCase(), 128, 136);
+  }
+  const tx=new THREE.CanvasTexture(c); tx.anisotropy=4;
+  return tx;
+}
+function threePawnMake(pl, color){
+  const R=_3d.baseR||30;
+  const grp=new THREE.Group();
+  const h=R*0.5;
+  const geo=new THREE.CylinderGeometry(R,R,h,48);
+  geo.rotateX(Math.PI/2); geo.translate(0,0,h/2); // asse del gettone = Z (perpendicolare al tabellone)
+  const tex=threePawnAvatarTexture(pl);
+  const side=new THREE.MeshStandardMaterial({color:new THREE.Color(color),metalness:0.55,roughness:0.35});
+  const top=new THREE.MeshStandardMaterial({map:tex,metalness:0.25,roughness:0.5});
+  const bot=new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:0.8});
+  const mesh=new THREE.Mesh(geo,[side,top,bot]);
+  mesh.castShadow=true; grp.add(mesh);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(R*0.98, R*0.09, 14, 64), new THREE.MeshStandardMaterial({color:0xFFD93D,metalness:0.9,roughness:0.2}));
+  ring.position.z=h; ring.castShadow=true; grp.add(ring);
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(R*0.16, 20, 14), new THREE.MeshStandardMaterial({color:0xFFD93D,metalness:0.9,roughness:0.25}));
+  dot.position.z=h+R*0.1; dot.scale.z=0.5; dot.castShadow=true; grp.add(dot);
+  _3d.scene.add(grp);
+  return {group:grp, builtR:R, sig:JSON.stringify(pl.avatar||null)+'|'+(pl.n||'')+'|'+color, anim:null, target:{x:0,y:0}};
+}
+function threePawnSync(pl, pi, leftPct, topPct, isJumping, moved, color){
+  if(!threePawnInit()) return;
+  threePawnResize(false);
+  if(!_3d.ok||!_3d.W) return;
+  const key='pawn-'+pi;
+  const sig=JSON.stringify(pl.avatar||null)+'|'+(pl.n||'')+'|'+color;
+  let p=_3d.pawns[key];
+  if(!p||p.sig!==sig){
+    if(p) _3d.scene.remove(p.group);
+    p=threePawnMake(pl, color);
+    _3d.pawns[key]=p;
+    const w0=threePawnWorldFor(leftPct/100*_3d.W, topPct/100*_3d.H);
+    p.group.position.set(w0.x,w0.y,0);
+    p.target={x:w0.x,y:w0.y};
+    _3d.needsRender=true;
+    return;
+  }
+  const w=threePawnWorldFor(leftPct/100*_3d.W, topPct/100*_3d.H);
+  const same=Math.abs(w.x-p.target.x)<0.5&&Math.abs(w.y-p.target.y)<0.5;
+  if(same) return;
+  p.target={x:w.x,y:w.y};
+  if(isJumping&&moved){
+    p.anim={from:{x:p.group.position.x,y:p.group.position.y},to:{x:w.x,y:w.y},t0:performance.now(),dur:380,rot0:p.group.rotation.z,rot1:p.group.rotation.z+Math.PI};
+  } else {
+    p.anim=null;
+    p.group.position.set(w.x,w.y,0);
+  }
+  _3d.needsRender=true;
+}
+function threePawnCleanup(seenKeys){
+  if(!_3d.ok) return;
+  Object.keys(_3d.pawns).forEach(k=>{ if(!seenKeys.has(k)){ _3d.scene.remove(_3d.pawns[k].group); delete _3d.pawns[k]; _3d.needsRender=true; } });
+}
+function threePawnTick(){
+  if(!_3d.ok) return;
+  const layer=_3d.layer;
+  if(!layer||!layer.offsetParent) return; // tabellone nascosto: non renderizzare
+  let any=false;
+  const now=performance.now();
+  const jumpH=Math.max(12, Math.min(_3d.W,_3d.H)*0.07);
+  Object.values(_3d.pawns).forEach(p=>{
+    if(!p.anim) return;
+    any=true;
+    const k=Math.min(1,(now-p.anim.t0)/p.anim.dur);
+    const e=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    const x=p.anim.from.x+(p.anim.to.x-p.anim.from.x)*e;
+    const y=p.anim.from.y+(p.anim.to.y-p.anim.from.y)*e;
+    p.group.position.set(x,y,Math.sin(Math.PI*k)*jumpH);
+    p.group.rotation.z=p.anim.rot0+(p.anim.rot1-p.anim.rot0)*e;
+    if(k>=1){ p.anim=null; p.group.position.set(p.target.x,p.target.y,0); }
+  });
+  if(any||_3d.needsRender){ _3d.renderer.render(_3d.scene,_3d.cam); _3d.needsRender=false; }
+}
 function renderBoardPawns(){
   const layer=document.getElementById('boardPawnsLayer'); if(!layer) return;
   const players=boardState.players||[];
@@ -3634,8 +3802,11 @@ function renderBoardPawns(){
       el.classList.remove('jumping');
     }
     el._lastLeft=left; el._lastTop=top;
+    // Pedina 3D: sincronizza il gettone Three.js con la stessa posizione (se Three.js c'è)
+    try{ threePawnSync(pl, pi, parseFloat(left), parseFloat(top), isJumping, moved, borderColor); if(_3d.ok) el.classList.add('three-pawn-mode'); }catch(e){}
   });
   layer.querySelectorAll('.board-pawn').forEach(el=>{ if(!seen.has(el.dataset.pawnKey)) el.remove(); });
+  try{ threePawnCleanup(seen); }catch(e){}
 } function renderBoard(){
   const layer=document.getElementById('boardTilesLayer'); if(!layer) return;
   // Posiziona 35 caselle in cerchio: angolo -90° (in alto) -> giro orario
