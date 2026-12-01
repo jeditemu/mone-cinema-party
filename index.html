@@ -489,6 +489,19 @@ body.game-mode #s-gioco.active .answers{max-width:720px!important}
 /* ISOLAMENTO SCHERMATE: solo la sezione attiva esiste. Niente più sezioni che spuntano sotto le altre. */
 #s-home:not(.active),#s-scelta:not(.active),#s-crea:not(.active),#s-lobby:not(.active),#s-versus:not(.active),#s-versus-game:not(.active),#s-versus-end:not(.active),#s-board:not(.active),#s-gioco:not(.active),#s-ris:not(.active),#s-finale:not(.active){display:none!important}
 </style>
+<style id="mone-fixes-v817">
+/* FIX v8.17: versus nasconde nav, lobby/board scrollano, pedina 3D */
+body.versus-mode header, body.versus-mode .nav{display:none!important}
+#s-lobby.active{overflow-y:auto!important;justify-content:flex-start!important;padding-bottom:16px}
+body.board-mode #s-board{overflow-y:auto!important;justify-content:flex-start!important;padding-bottom:24px!important}
+.board-bottom-btns{position:sticky;bottom:0;z-index:20;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:linear-gradient(180deg,transparent,rgba(10,10,15,.94) 30%);padding:14px 6px 8px;margin-top:12px;border-radius:14px}
+.board-pawn .board-pawn-inner{position:relative;z-index:2;transform:perspective(220px) rotateX(14deg);box-shadow:0 8px 0 rgba(0,0,0,.4),0 14px 22px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 6px rgba(0,0,0,.35)}
+.board-pawn-base{position:absolute;left:50%;top:32px;transform:translateX(-50%);width:48px;height:14px;border-radius:50%;box-shadow:0 4px 0 rgba(0,0,0,.4),0 8px 14px rgba(0,0,0,.5),inset 0 2px 2px rgba(255,255,255,.5),inset 0 -3px 4px rgba(0,0,0,.35);z-index:1}
+.board-pawn-gloss{position:absolute;left:50%;top:0;transform:translateX(-50%);width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 30%,transparent 55%);pointer-events:none;z-index:3}
+.board-pawn .board-pawn-shadow{width:42px;height:9px;bottom:-10px}
+.board-pawn .board-pawn-name{margin-top:9px}
+</style>
+<script>function boardPosterFallback(el){try{if(el)el.style.display='none';}catch(e){}}</script>
 <section id="s-scelta" class="screen">
   <h2 style="text-align:center;margin:6px 0 4px">🎬 Scegli come vuoi giocare stasera</h2>
   <p style="text-align:center;opacity:.8;font-size:14px;margin:0 0 16px">Tre giochi, una sola serata. Tocca una card e si parte.</p>
@@ -553,7 +566,7 @@ body.game-mode #s-gioco.active .answers{max-width:720px!important}
 <section id="s-lobby" class="screen">
 <div id="joinBanner" style="display:none;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);color:#22C55E;padding:14px;border-radius:14px;margin-bottom:14px;text-align:center;font-weight:700"></div>
 <h2>🎉 Lobby</h2><div style="background:#14141B;border:1px solid rgba(255,255,255,.1);padding:20px;border-radius:20px;text-align:center"><div id="lobbyCode" style="font-size:42px;font-weight:900;letter-spacing:3px">CINE-8421</div><p>Scansiona il QR o vai su<br><b id="lobbyUrl"></b></p><img id="qrImg" style="width:210px;height:210px;background:#fff;padding:12px;border-radius:16px" alt="QR dinamico"><br><button class="btn" style="background:#fff;color:#111;margin-top:12px" onclick="rigeneraQR()">🔄 Rigenera QR</button></div>
-<h3 id="playersCount">Giocatori (0/6)</h3><div id="emptyLobby" style="background:#14141B;border:1px dashed rgba(255,255,255,.2);padding:18px;border-radius:14px;text-align:center;color:#B8B2A6;margin-bottom:10px">Nessun giocatore ancora.<br>Scansiona il QR o aggiungi il tuo nome qui sotto 👇</div><div id="players"></div><input id="newPlayer" placeholder="Nome nuovo giocatore..."><button class="btn btn-teal" onclick="addPlayer()">+ Aggiungi giocatore</button><br><button class="btn btn-yellow" style="width:100%;font-size:22px" onclick="inizia()">▶️ INIZIA PARTITA</button>
+<h3 id="playersCount">Giocatori (0/6)</h3><div id="emptyLobby" style="background:#14141B;border:1px dashed rgba(255,255,255,.2);padding:18px;border-radius:14px;text-align:center;color:#B8B2A6;margin-bottom:10px">Nessun giocatore ancora.<br>Scansiona il QR o aggiungi il tuo nome qui sotto 👇</div><div id="players"></div><input id="newPlayer" placeholder="Nome nuovo giocatore..."><button class="btn btn-teal" onclick="addPlayer()">+ Aggiungi giocatore</button><br><button class="btn btn-yellow" style="width:100%;font-size:22px;position:sticky;bottom:8px;z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.6)" onclick="inizia()">▶️ INIZIA PARTITA</button>
 </section>
 
 <!-- ===== MONE'S TABELLONE v8.0 - Modalità Party Game ===== -->
@@ -638,7 +651,7 @@ body.game-mode #s-gioco.active .answers{max-width:720px!important}
     </div>
     <!-- Legenda sotto, come nell'immagine -->
     <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-size:11px;position:relative;z-index:20;background:rgba(0,0,0,.55);border:1px solid rgba(255,217,61,.25);border-radius:14px;padding:10px">
-      <span style="background:#3B82F6;color:#fff;padding:4px 8px;border-radius:999px">🔵 Domanda</span>
+      <span style="background:#3B82F6;color:#fff;padding:4px 8px;border-radius:999px">🔵 Anno d'Uscita</span>
       <span style="background:#00E5C7;color:#111;padding:4px 8px;border-radius:999px">⏱️ Prima o Dopo</span>
       <span style="background:#EF4444;color:#fff;padding:4px 8px;border-radius:999px">🚫 Intruso</span>
       <span style="background:#F59E0B;color:#111;padding:4px 8px;border-radius:999px">💬 Completa Citazione</span>
@@ -668,7 +681,7 @@ body.game-mode #s-gioco.active .answers{max-width:720px!important}
   <div id="boardOverlayBg" onclick="/* non chiudere toccando fuori, devi rispondere */" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(4px);z-index:9998"></div>
   <div id="boardQuestion" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:92%;max-width:560px;max-height:88vh;overflow:auto;background:#1A1A1A;border:3px solid #FFD93D;border-radius:20px;padding:16px;z-index:9999;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 40px rgba(255,217,61,.25)"></div>
   <div id="boardPlayers" style="max-width:720px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div>
-  <div style="text-align:center;margin-top:12px"><button class="btn" onclick="boardNewGameReset()" style="background:#fff;color:#111">🔄 Nuova Partita — Monete a 0</button><button class="btn" onclick="boardContinueGame()" style="background:#FFD93D;color:#111">▶️ Continua con un'altra partita — Mantieni monete</button></div>
+  <div class="board-bottom-btns" style="text-align:center;margin-top:12px"><button class="btn" onclick="boardNewGameReset()" style="background:#fff;color:#111">🔄 Nuova Partita — Monete a 0</button><button class="btn" onclick="boardContinueGame()" style="background:#FFD93D;color:#111">▶️ Continua con un'altra partita — Mantieni monete</button></div>
   <!-- Lobby Tabellone: registrazione giocatori come quiz normali -->
   <div id="boardLobbyModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;overflow:auto;padding:16px">
     <div style="max-width:520px;margin:30px auto;background:#111;border:2px solid #FFD93D;border-radius:18px;padding:18px">
@@ -755,7 +768,7 @@ function setTime(s,el){ tempoScelto=s; if(el){ document.querySelectorAll('#timeG
 function toggleCat(el){ const c=el.dataset.cat; if(activeCats.has(c)){activeCats.delete(c); el.classList.remove('sel');}else{activeCats.add(c); el.classList.add('sel');} if(activeCats.size===0){activeCats.add('locandina'); document.querySelector('[data-cat="locandina"]').classList.add('sel');} }
 function getBaseUrl(){ const path=window.location.pathname.replace(/\/[^\/]*$/, ''); return window.location.origin + (path==='/'?'':path); }
 function rigeneraQR(){ const code='CINE-'+Math.floor(1000+Math.random()*9000); const base=getBaseUrl(); const url=base+'/?code='+code; document.getElementById('lobbyCode').textContent=code; document.getElementById('lobbyUrl').textContent=window.location.host+'/?code='+code; const img=document.getElementById('qrImg'); if(img) img.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data='+encodeURIComponent(url); }
-function show(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo(0,0);try{if(id==='s-board'){document.body.classList.add('board-mode');document.body.classList.remove('game-mode');}else if(id==='s-gioco'||id==='s-ris'||id==='s-finale'){document.body.classList.add('game-mode');document.body.classList.remove('board-mode');}else{document.body.classList.remove('board-mode');document.body.classList.remove('game-mode');}}catch(e){}}
+function show(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo(0,0);try{if(id==='s-board'){document.body.classList.add('board-mode');document.body.classList.remove('game-mode');document.body.classList.remove('versus-mode');}else if(id==='s-gioco'||id==='s-ris'||id==='s-finale'){document.body.classList.add('game-mode');document.body.classList.remove('board-mode');document.body.classList.remove('versus-mode');}else if(id==='s-versus'||id==='s-versus-game'||id==='s-versus-end'){document.body.classList.add('versus-mode');document.body.classList.remove('board-mode');document.body.classList.remove('game-mode');}else{document.body.classList.remove('board-mode');document.body.classList.remove('game-mode');document.body.classList.remove('versus-mode');}}catch(e){}}
 // ===== MONE'S VERSUS 1 vs 1 — riusa domande[] del quiz classico, regole proprie =====
 let vsState={mode:'lampo'};
 const VS_MODES={lampo:{name:'Duello Lampo',target:10},turni:{name:'Sfida a Turni',target:10},vite:{name:'Tre Cuori',target:10},draft:{name:'Draft',target:7}};
@@ -800,9 +813,26 @@ function vsRenderScoreboard(){
   sb.innerHTML=mk(vsState.p1,0,'#FF3B30',ansIdx===0)+mk(vsState.p2,1,'#22C55E',ansIdx===1);
 }
 function vsShowImg(d){
-  if(!d.img || d.noImg) return '';
-  if(/Prima o Dopo|Easter Egg|Segreti|Vita da Star|Citazioni|Completa la Citazione|Chi Sono|Trama/.test(d.cat||'')) return '';
+  if(d.noImg && !d.img2) return '';
+  if(/Easter Egg|Segreti|Vita da Star|Citazioni|Completa la Citazione|Chi Sono|Trama/.test(d.cat||'')) return '';
+  if(d.zoom && d.img){ const _h=[...(d.q||'')].reduce((a,c)=>a+c.charCodeAt(0),0); const _px=20+(_h%60); const _py=15+((_h*7)%60); return '<div style="width:100%;max-width:300px;height:190px;margin:8px auto;overflow:hidden;border-radius:12px;border:2px solid #FFD93D"><img src="'+d.img+'" onerror="this.style.display=\'none\'" style="width:320%;max-width:none;height:320%;object-fit:cover;object-position:'+_px+'% '+_py+'%"></div><div style="text-align:center;color:#aaa;font-size:12px">🔍 Solo un pezzetto… che film è?</div>'; }
+  if(d.isPuzzle && d.img){ setTimeout(()=>vsLoadPuzzleFrame(d), 60); return '<div style="text-align:center;margin:8px 0"><img id="vsPuzzleImg" src="'+d.img+'" onerror="this.style.display=\'none\'" style="max-width:240px;width:100%;border-radius:12px;border:2px solid #FFD93D;box-shadow:0 10px 30px rgba(0,0,0,.5)"><div id="vsPuzzleCap" style="color:#aaa;font-size:12px;margin-top:6px">🧩 Che film è?</div></div>'; }
+  if(d.img2 && d.img){ return '<div style="display:flex;gap:8px;justify-content:center;margin:8px 0"><img src="'+d.img+'" onerror="this.style.display=\'none\'" style="width:140px;height:210px;object-fit:cover;border-radius:12px;border:2px solid #333"><img src="'+d.img2+'" onerror="this.style.display=\'none\'" style="width:140px;height:210px;object-fit:cover;border-radius:12px;border:2px solid #333"></div>'; }
+  if(!d.img) return '';
   return '<div style="text-align:center;margin:8px 0"><img src="'+d.img+'" onerror="this.style.display=\'none\'" style="max-width:300px;width:100%;border-radius:12px;border:2px solid #333"></div>';
+}
+function vsLoadPuzzleFrame(d){
+  try{
+    const cap=document.getElementById('vsPuzzleCap'); if(cap) cap.textContent='🎞️ Carico il fotogramma…';
+    if(!d.movieId || typeof tmdb!=='function'){ if(cap) cap.textContent='🧩 Che film è?'; return; }
+    tmdb('/movie/'+d.movieId+'/images','').then(j=>{
+      const bks=((j&&j.backdrops)||[]).filter(b=>b.file_path);
+      const el=document.getElementById('vsPuzzleImg'); if(!el) return;
+      const cp=document.getElementById('vsPuzzleCap');
+      if(bks.length){ const pick=bks[Math.floor(Math.random()*Math.min(bks.length,8))]; el.src='https://image.tmdb.org/t/p/w780'+pick.file_path; if(cp) cp.textContent='🎞️ Fotogramma dal film — che film è?'; }
+      else if(cp) cp.textContent='🧩 Che film è?';
+    }).catch(()=>{});
+  }catch(e){}
 }
 function vsNextRound(){
   const st=document.getElementById('vsStatus'); if(st) st.textContent=VS_MODES[vsState.mode].name+' • Round '+vsState.round;
@@ -2429,7 +2459,7 @@ async function generaDomande(){
       dq=makeQ('❓ Chi Sono? 3 Indizi','Indovina il film con 3 indizi:\n1) '+pickedIndizi[0]+'\n2) '+pickedIndizi[1]+'\n3) '+pickedIndizi[2]+'\nChi è?',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' - '+pickedIndizi.join(', ')+'.'); dq.noImg=true; }
     else if(cat==='verofalso'){ const isTrue=Math.random()<0.5; let q,exp,correctAns; if(isTrue){ q='Vero o Falso: "'+m.title+'" e uscito nel '+m.year+' ed e un film '+(m.genres[0]||'Dramma')+'.'; exp='VERO: '+m.title+' e uscito nel '+m.year+'.'; correctAns='✅ VERO'; } else { const cand=wrongYearPlausible(m.year); if(!cand.length) return null; const wrongYear=cand[Math.floor(Math.random()*cand.length)]; q='Vero o Falso: "'+m.title+'" e uscito nel '+wrongYear+'.'; exp='FALSO: '+m.title+' e uscito nel '+m.year+', non nel '+wrongYear+'.'; correctAns='❌ FALSO'; } const opts=correctAns==='✅ VERO'?['✅ VERO','❌ FALSO']:['❌ FALSO','✅ VERO']; dq={cat:'✅ Vero o Falso',q,img:m.poster,opts,correct:opts.indexOf(correctAns),exp}; }
     else if(cat==='zoom'){ dq=makeQ('🔍 Zoom Locandina','ZOOM x3! Indovina il film da questo dettaglio super zoommato - guarda bene i colori e le forme!',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.crop=true; dq.zoom=true; }
-    else if(cat==='puzzle'){ dq=makeQ('🧩 Puzzle Locandina','Che film è?',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.isPuzzle=true; dq.puzzleStage=0; }
+    else if(cat==='puzzle'){ dq=makeQ('🧩 Puzzle Locandina','Che film è?',m.poster,m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' — '+m.year); dq.isPuzzle=true; dq.puzzleStage=0; dq.movieId=m.id; }
     else if(cat==='doppio'){ // IL DOPPIO: domanda normale ma vale x2 - il giocatore lo vede nel titolo
       const base=tryMakeQ(m, trueShuffle(['locandina','anno','genere','attori','registi'])[0], altri, altriAll); if(!base) return null; dq=base; dq.isDoppio=true; dq.q='💰 DOPPIO COLPO x2! '+dq.q+'\n(Questa vale DOPPIO — non sbagliare!)'; dq.cat='⚡ Doppio Colpo x2'; }
 
@@ -2442,8 +2472,8 @@ async function generaDomande(){
     else if(cat==='attori3'){ if(!m.cast||!m.cast.length||!isValidName(m.cast[0])) return null; const at=m.cast[0]; const frasi=['In quale film recita '+at+'?',''+at+' e il protagonista di quale film?','Se ti dico '+at+', a che film pensi?']; dq=makeQ('🎭 Attori',frasi[Math.floor(Math.random()*frasi.length)],'',m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),at+' recita in '+m.title+'.'); dq.noImg=true; }
     else if(cat==='genere2'){ const g=m.genres[0]||'Dramma'; const others=['Commedia','Horror','Fantascienza','Azione','Romantico','Thriller','Dramma','Animazione'].filter(x=>x!==g); const frasi=['"'+m.title+'" - che genere e?','Se dovessi etichettare "'+m.title+'", che genere gli daresti?','"'+m.title+'" in quale scaffale lo metteresti?']; dq=makeQ('🏷️ Genere',frasi[Math.floor(Math.random()*frasi.length)],m.poster,g,trueShuffle(others).slice(0,3),m.title+' e '+g+'.'); }
     else if(cat==='trama2'){ if(!m.overview||m.overview.length<30) return null; const snippet=m.overview.slice(0,120); const frasi=['Leggi questa trama e indovina il film:\n"'+snippet+'..."','Di quale film e questa trama?\n"'+snippet+'..."','Questa trama ti dice qualcosa?\n"'+snippet+'..."']; dq=makeQ('📖 Trama',frasi[Math.floor(Math.random()*frasi.length)],'',m.title,trueShuffle(altri).slice(0,3).map(x=>x.title),m.title+' - '+m.overview.slice(0,160)); dq.noImg=true; }
-    else if(cat==='primadopo2'){ const other=trueShuffle(pool.filter(x=>x.id!==m.id&&x.year!==m.year)).slice(0,1)[0]; if(!other) return null; const prima=parseInt(m.year)<parseInt(other.year)?m:other; const dopo=prima===m?other:m; const frasi=['Quale e uscito PRIMA?\n"'+m.title+'" O "'+other.title+'"','Tra "'+m.title+'" e "'+other.title+'", quale e piu vecchio?','Quale dei due e uscito prima al cinema?']; dq=makeQ('⏱️ Prima o Dopo',frasi[Math.floor(Math.random()*frasi.length)],'',prima.title,[dopo.title],prima.title+' ('+prima.year+') e uscito prima di '+dopo.title+' ('+dopo.year+').',true); dq.noImg=true; }
-    else if(cat==='distanza'){ const other=trueShuffle(pool.filter(x=>x.id!==m.id&&x.year!==m.year)).slice(0,1)[0]; if(!other) return null; const dist=Math.abs(parseInt(m.year)-parseInt(other.year)); const wrongs=[String(dist+3),String(Math.max(0,dist-2)),String(dist+7)]; const frasi=['Quanti anni passano tra "'+m.title+'" ('+m.year+') e "'+other.title+'" ('+other.year+')?','"'+m.title+'" e "'+other.title+'" - quanti anni li separano?']; dq=makeQ('📅 Distanza Anni',frasi[Math.floor(Math.random()*frasi.length)],'',String(dist),wrongs,'Tra '+m.title+' ('+m.year+') e '+other.title+' ('+other.year+') passano '+dist+' anni.'); dq.noImg=true; }
+    else if(cat==='primadopo2'){ const other=trueShuffle(pool.filter(x=>x.id!==m.id&&x.year!==m.year)).slice(0,1)[0]; if(!other) return null; const prima=parseInt(m.year)<parseInt(other.year)?m:other; const dopo=prima===m?other:m; const frasi=['Quale e uscito PRIMA?\n"'+m.title+'" O "'+other.title+'"','Tra "'+m.title+'" e "'+other.title+'", quale e piu vecchio?','Quale dei due e uscito prima al cinema?']; dq=makeQ('⏱️ Prima o Dopo',frasi[Math.floor(Math.random()*frasi.length)],prima.poster||'',prima.title,[dopo.title],prima.title+' ('+prima.year+') e uscito prima di '+dopo.title+' ('+dopo.year+').',true); dq.img2=dopo.poster||''; }
+    else if(cat==='distanza'){ const other=trueShuffle(pool.filter(x=>x.id!==m.id&&x.year!==m.year)).slice(0,1)[0]; if(!other) return null; const dist=Math.abs(parseInt(m.year)-parseInt(other.year)); const wrongs=[String(dist+3),String(Math.max(0,dist-2)),String(dist+7)]; const frasi=['Quanti anni passano tra "'+m.title+'" ('+m.year+') e "'+other.title+'" ('+other.year+')?','"'+m.title+'" e "'+other.title+'" - quanti anni li separano?']; dq=makeQ('📅 Distanza Anni',frasi[Math.floor(Math.random()*frasi.length)],m.poster||'',String(dist),wrongs,'Tra '+m.title+' ('+m.year+') e '+other.title+' ('+other.year+') passano '+dist+' anni.'); dq.img2=other.poster||''; }
     else if(cat==='confronto_voto'){ const other=trueShuffle(pool.filter(x=>x.id!==m.id&&Math.abs((x.vote||0)-(m.vote||0))>0.5)).slice(0,1)[0]; if(!other) return null; const migliore=(m.vote||0)>(other.vote||0)?m:other; const frasi=['Quale dei due ha il voto piu alto su TMDB?\n"'+m.title+'" O "'+other.title+'"','Su TMDB, quale e piu apprezzato?\n"'+m.title+'" O "'+other.title+'"']; dq=makeQ('⭐ Confronto Voti',frasi[Math.floor(Math.random()*frasi.length)],'',migliore.title,[migliore===m?other.title:m.title],migliore.title+' ha voto '+(migliore.vote||'?')+', contro '+(migliore===m?other.vote: m.vote)+' di '+(migliore===m?other.title:m.title)+'.',true); dq.noImg=true; }
     else if(cat==='falso2'){ if(!isValidName(m.director)) return null; const _wy2=wrongYearPlausible(m.year); if(!_wy2.length) return null; const wy2=_wy2[Math.floor(Math.random()*_wy2.length)]; const falso='E uscito nel '+wy2; const frasi=['Quale dettaglio su "'+m.title+'" e FALSO?','Tra questi, quale e falso su "'+m.title+'"?','Uno di questi e inventato. Quale?']; dq=makeQ('🕵️ Il Falso',frasi[Math.floor(Math.random()*frasi.length)],m.poster,falso,['E uscito nel '+m.year,'E diretto da '+m.director,'E un film '+(m.genres[0]||'Dramma')],falso+' e falso: '+m.title+' e uscito nel '+m.year+'.'); }
     else if(cat==='intruso2'){ if(!m.cast||m.cast.length<3) return null; const intruso=trueShuffle(altriAll.flatMap(x=>x.cast||[]).filter(a=>!(m.cast||[]).includes(a)&&isValidName(a))).slice(0,1)[0]; if(!intruso) return null; const giusti=(m.cast||[]).slice(0,3); if(giusti.length<3) return null; const frasi=['Quale di questi NON ha recitato in "'+m.title+'"?','Trova l\'intruso: chi NON e in "'+m.title+'"?','Chi non c\'entra niente con "'+m.title+'"?']; dq=makeQ('🚫 L\'Intruso',frasi[Math.floor(Math.random()*frasi.length)],m.poster,intruso,giusti,'L\'intruso e '+intruso+' - non ha recitato in '+m.title+'.'); }
@@ -3054,7 +3084,7 @@ carica(); renderPlayers(); saveUsedMovies(); rigeneraQR(); checkJoinCode(); init
 // ===== MONE'S TABELLONE v8.0 - Logica Party Game =====
 let BOARD_TILES=[
  {n:1,type:'start',label:'START',emoji:'🏁',color:'#FFD93D'},
- {n:2,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
+ {n:2,type:'classica',label:"Anno d'Uscita",emoji:'🔵',color:'#3B82F6'},
  {n:3,type:'primadopo',label:'Prima o Dopo',emoji:'⏱️',color:'#00E5C7'},
  {n:4,type:'fotogramma',label:'Fotogramma',emoji:'🎞️',color:'#06B6D4'},
  {n:5,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
@@ -3069,7 +3099,7 @@ let BOARD_TILES=[
  {n:14,type:'locandina',label:'Locandina',emoji:'🖼️',color:'#22C55E'},
  {n:15,type:'anime',label:'Anime',emoji:'🍥',color:'#8B5CF6'},
  {n:16,type:'trappola',label:'Trappola -2',emoji:'💣',color:'#111'},
- {n:17,type:'classica',label:'Domanda',emoji:'🔵',color:'#3B82F6'},
+ {n:17,type:'classica',label:"Anno d'Uscita",emoji:'🔵',color:'#3B82F6'},
  {n:18,type:'imprevisto',label:'Imprevisto',emoji:'🎲',color:'#FF8C00'},
  {n:19,type:'colonna',label:'Colonna Sonora',emoji:'🎵',color:'#F97316'},
  {n:20,type:'bonus',label:'Stella +5',emoji:'⭐',color:'#FFD93D'},
@@ -3332,7 +3362,7 @@ function renderBoardPawns(){
       el.dataset.pawnKey=key;
       el.className='board-pawn';
       el.style.left=left; el.style.top=top;
-      el.innerHTML='<div class="board-pawn-shadow"></div><div class="board-pawn-inner" style="border-color:'+borderColor+'">'+avatarInner+'</div><div class="board-pawn-name" style="border-color:'+borderColor+'">'+pl.n+'</div>';
+      el.innerHTML='<div class="board-pawn-base" style="background:'+borderColor+'"></div><div class="board-pawn-shadow"></div><div class="board-pawn-inner" style="border-color:'+borderColor+'">'+avatarInner+'</div><div class="board-pawn-gloss"></div><div class="board-pawn-name" style="border-color:'+borderColor+'">'+pl.n+'</div>';
       layer.appendChild(el);
       el._lastLeft=left; el._lastTop=top;
     }
@@ -3641,7 +3671,7 @@ function boardWrongTitles(correct, n){
 }
 function boardTileIntro(tile, player, cb){
   const el=document.getElementById('boardTileIntro'); if(!el){ if(cb) cb(); return; }
-  const labels={classica:'DOMANDA',anime:'ANIME',primadopo:'PRIMA O DOPO',intruso:'INTRUSO',completa:'COMPLETA LA CITAZIONE',locandina:'LOCANDINA',fotogramma:'FOTOGRAMMA',chisono:'CHI SONO?',colonna:'COLONNA SONORA',duello:'DUELLO',trappola:'TRAPPOLA',bonus:'STELLA',traguardo:'TRAGUARDO',start:'START',portale:'PORTALE',ladro:'LADRO',imprevisto:'IMPREVISTO',scambio:'SCAMBIO POSTO'};
+  const labels={classica:"ANNO D'USCITA",anime:'ANIME',primadopo:'PRIMA O DOPO',intruso:'INTRUSO',completa:'COMPLETA LA CITAZIONE',locandina:'LOCANDINA',fotogramma:'FOTOGRAMMA',chisono:'CHI SONO?',colonna:'COLONNA SONORA',duello:'DUELLO',trappola:'TRAPPOLA',bonus:'STELLA',traguardo:'TRAGUARDO',start:'START',portale:'PORTALE',ladro:'LADRO',imprevisto:'IMPREVISTO',scambio:'SCAMBIO POSTO'};
   const label=labels[tile.type]||tile.label;
   el.style.display='flex';
   el.innerHTML='<div style="animation:boardTileIntroZoom 1.25s ease forwards"><div style="font-size:72px;line-height:1;filter:drop-shadow(0 0 24px rgba(255,217,61,.6))">'+tile.emoji+'</div><div style="font-family:Georgia,serif;font-weight:900;font-size:clamp(28px,7vw,52px);color:#FFD93D;letter-spacing:2px;text-shadow:0 4px 30px rgba(255,217,61,.5);margin-top:10px;position:relative;overflow:hidden">'+label+'<span style="position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);left:-80%;animation:boardGoldSweep 1s ease .2s forwards"></span></div><div style="color:#fff;font-size:16px;margin-top:8px"><b>'+player.n+'</b> è sulla casella '+tile.n+'</div><div style="color:#aaa;font-size:13px;margin-top:4px">Preparati…</div></div>';
@@ -3677,7 +3707,7 @@ function boardAskQuestion(tile, player){
   // Bottone chiudi in alto a destra (solo se vuoi saltare la domanda, senza punti)
   qBox.innerHTML='';
   // Helper per mostrare domanda + risposte e chiudere
-  const showQ=(title, qText, opts, correctIdx, exp, imgHtml)=>{
+  const showQ=(title, qText, opts, correctIdx, exp, imgHtml, afterHtml)=>{
     if(!imgHtml){ const _em=title.includes('Colonna')?'🎵':title.includes('Citazione')?'💬':title.includes('DUELLO')?'⚔️':title.includes('Classica')?'🔵':title.includes('Anime')?'🍥':title.includes('Intruso')?'🚫':title.includes('Chi Sono')?'🎭':title.includes('Prima')?'⏱️':'🎬'; imgHtml='<div style="text-align:center"><div style="width:120px;height:120px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#FFD93D,#FF8C00);display:flex;align-items:center;justify-content:center;font-size:56px;box-shadow:0 10px 30px rgba(0,0,0,.5)">'+_em+'</div></div>'; }
     qBox.innerHTML='<div style="text-align:right"><button onclick="boardCloseQuestion()" style="background:transparent;color:#aaa;border:1px solid #444;border-radius:999px;padding:6px 10px;cursor:pointer;font-size:12px">✕ Salta (0 pt)</button></div>';
     qBox.innerHTML+='<div style="text-align:center"><b style="color:#FFD93D;font-size:14px">'+title+'</b><h3 style="margin:8px 0;color:#fff;font-size:18px;line-height:1.3">'+qText+'</h3>'+(imgHtml||'')+'</div><div style="display:grid;gap:8px;margin-top:10px">'+opts.map((o,i)=>'<button data-i="'+i+'" style="background:#26262E;color:#fff;border:2px solid #333;border-radius:12px;padding:12px;font-size:15px;cursor:pointer;text-align:left">'+['A','B','C','D'][i]+' — '+o+'</button>').join('')+'</div><p style="font-size:12px;color:#aaa;text-align:center;margin:8px 0 0">Tocca una risposta. Giusta: +100pt e +2 🪙. Sbagliata: +0.</p>';
@@ -3714,7 +3744,7 @@ function boardAskQuestion(tile, player){
           else if(bi===chosen){ b.style.background='#FF3B30'; b.style.color='#fff'; }
           else { b.style.opacity='.5'; }
         });
-        if(ok){ const _mult=(player.bonus==='monete2'?2:1); player.p+=100; player.coins+=(2*_mult); addCoins(2*_mult); if(player.bonus==='monete2'){ /* monete2 resta per tutta la partita */ } try{ playDing(); }catch(e){} qBox.innerHTML+='<div style="text-align:center;margin-top:12px;animation:boardCorrectGold .6s ease"><div style="display:inline-block;position:relative;overflow:hidden;background:linear-gradient(135deg,#FFD93D,#FFB800);color:#111;border-radius:14px;padding:12px 18px;font-weight:900;font-size:18px;box-shadow:0 10px 30px rgba(255,217,61,.5)">✨ ✅ GIUSTO! +100pt e +2 '+coinPixelHTML(16)+'<span style="position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);left:-80%;animation:boardGoldSweep 1s ease forwards"></span></div></div><p style="text-align:center;color:#aaa;font-size:13px">'+exp+'</p><button onclick="boardCloseQuestion()" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
+        if(ok){ const _mult=(player.bonus==='monete2'?2:1); player.p+=100; player.coins+=(2*_mult); addCoins(2*_mult); if(player.bonus==='monete2'){ /* monete2 resta per tutta la partita */ } try{ playDing(); }catch(e){} qBox.innerHTML+='<div style="text-align:center;margin-top:12px;animation:boardCorrectGold .6s ease"><div style="display:inline-block;position:relative;overflow:hidden;background:linear-gradient(135deg,#FFD93D,#FFB800);color:#111;border-radius:14px;padding:12px 18px;font-weight:900;font-size:18px;box-shadow:0 10px 30px rgba(255,217,61,.5)">✨ ✅ GIUSTO! +100pt e +2 '+coinPixelHTML(16)+'<span style="position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);left:-80%;animation:boardGoldSweep 1s ease forwards"></span></div></div><p style="text-align:center;color:#aaa;font-size:13px">'+exp+'</p>'+(typeof afterHtml==='function'?afterHtml():(afterHtml||''))+'<button onclick="boardCloseQuestion()" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
         else if(player.bonus==='cuore'){
           player.bonus=null; try{ renderBoardActivePanel(); }catch(e){}
           try{ playWrong(); }catch(e){}
@@ -3723,7 +3753,7 @@ function boardAskQuestion(tile, player){
           qBox.querySelectorAll('button[data-i]').forEach((b,bi)=>{ if(bi!==chosen){ b.disabled=false; b.style.opacity='1'; } });
           return;
         }
-        else { try{ playWrong(); }catch(e){} qBox.innerHTML+='<div style="text-align:center;margin-top:10px;color:#FF3B30;font-weight:900">❌ SBAGLIATO. Era: '+opts[correctIdx]+'</div><p style="text-align:center;color:#aaa;font-size:13px">'+exp+'</p><button onclick="boardCloseQuestion()" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
+        else { try{ playWrong(); }catch(e){} qBox.innerHTML+='<div style="text-align:center;margin-top:10px;color:#FF3B30;font-weight:900">❌ SBAGLIATO. Era: '+opts[correctIdx]+'</div><p style="text-align:center;color:#aaa;font-size:13px">'+exp+'</p>'+(typeof afterHtml==='function'?afterHtml():(afterHtml||''))+'<button onclick="boardCloseQuestion()" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
         renderBoard();
       };
     });
@@ -3825,7 +3855,9 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
     const opts=[filmA.title, filmB.title]; // Ordine casuale: non sempre prima il più vecchio
     for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     const correctIdx=opts.indexOf(prima.title);
-    showQ('⏱️ Prima o Dopo','Quale è uscito PRIMA?\n"'+filmA.title+'" O "'+filmB.title+'"', opts, correctIdx, prima.title+' ('+prima.year+') è uscito prima di '+dopo.title+' ('+dopo.year+').', '<div style="text-align:center;display:flex;gap:8px;justify-content:center"><img data-title="'+filmA.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+filmA.poster+'" style="width:140px;height:210px;object-fit:cover;border-radius:12px;border:3px solid #00E5C7;box-shadow:0 10px 30px rgba(0,0,0,.5)"><img data-title="'+filmB.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+filmB.poster+'" style="width:140px;height:210px;object-fit:cover;border-radius:12px;border:3px solid #00E5C7;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>');
+    const _pdImgA='boardPrimaA'+Math.floor(Math.random()*1000000); const _pdImgB='boardPrimaB'+Math.floor(Math.random()*1000000);
+    showQ('⏱️ Prima o Dopo','Quale è uscito PRIMA?\n"'+filmA.title+'" O "'+filmB.title+'"', opts, correctIdx, prima.title+' ('+prima.year+') è uscito prima di '+dopo.title+' ('+dopo.year+').', '<div style="text-align:center;display:flex;gap:8px;justify-content:center">'+boardPosterHTML(filmA.title, filmA.poster||'', '#00E5C7', '⏱️', 140, 210, 0, _pdImgA)+boardPosterHTML(filmB.title, filmB.poster||'', '#00E5C7', '⏱️', 140, 210, 0, _pdImgB)+'</div>');
+    if(!filmA.poster) boardFetchPosterInto(_pdImgA, filmA.title); if(!filmB.poster) boardFetchPosterInto(_pdImgB, filmB.title);
     return;
   }
   // === CHI SONO? ===
@@ -3834,7 +3866,9 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
     const director=film.director|| (film.cast&&film.cast[0] ? film.cast[0] : 'Christopher Nolan');
     const _allDirs=['Quentin Tarantino','Steven Spielberg','Martin Scorsese','James Cameron','Christopher Nolan','Ridley Scott','Tim Burton','David Fincher','Denis Villeneuve','Greta Gerwig','Bong Joon-ho','Pedro Almodóvar','Wes Anderson','Sofia Coppola','Guillermo del Toro','Alejandro Iñárritu','Kathryn Bigelow','Spike Lee']; const _sh=[..._allDirs].filter(d=>d!==director).sort(()=>Math.random()-0.5); const wrongs=_sh.slice(0,3);
     const opts=[director, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    showQ('🎭 Chi Sono?','Chi ha diretto "'+film.title+'"?', opts, opts.indexOf(director), film.title+' è diretto da '+director+'.', film.poster?'<div style="text-align:center"><img data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:180px;height:270px;object-fit:cover;border-radius:14px;border:3px solid #EC4899;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>':'');
+    const _csImgId='boardChiSono'+Math.floor(Math.random()*1000000);
+    showQ('🎭 Chi Sono?','Chi ha diretto "'+film.title+'"?', opts, opts.indexOf(director), film.title+' è diretto da '+director+'.', '<div style="text-align:center">'+boardPosterHTML(film.title, film.poster||'', '#EC4899', '🎭', 180, 270, 0, _csImgId)+'</div>');
+    if(!film.poster) boardFetchPosterInto(_csImgId, film.title);
     return;
   }
   // === COLONNA SONORA ===
@@ -3867,7 +3901,10 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
     const trIdx=availIdx[Math.floor(Math.random()*availIdx.length)]; boardUsedColonna.add(trIdx); try{ localStorage.setItem('mone_board_colonna', JSON.stringify([...boardUsedColonna])); }catch(e){}
     const tr=tracks[trIdx];
     const opts=[tr.a, ...tr.w]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    const _colImgId='boardColonnaImg'+Math.floor(Math.random()*1000000); const _colHtml='<div style="text-align:center">'+boardPosterHTML(tr.a, '', '#F97316', '🎵', 180, 270, 0, _colImgId)+'</div>'; showQ('🎵 Colonna Sonora', tr.q, opts, opts.indexOf(tr.a), tr.exp, _colHtml); boardFetchPosterInto(_colImgId, tr.a);
+    const _colImgId='boardColonnaImg'+Math.floor(Math.random()*1000000);
+    const _colPlace='<div style="text-align:center"><div style="width:150px;height:150px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFB800,#F97316 60%,#7C2D12);display:flex;align-items:center;justify-content:center;font-size:64px;box-shadow:0 10px 30px rgba(0,0,0,.5)">🎵</div><div style="color:#aaa;font-size:12px;margin-top:8px">Niente locandina qui… indovina dalla musica!</div></div>';
+    const _colAfter=()=>{ setTimeout(()=>boardFetchPosterInto(_colImgId, tr.a), 60); return '<div style="text-align:center;margin-top:10px"><div style="color:#aaa;font-size:12px;margin-bottom:6px">La locandina del film era:</div>'+boardPosterHTML(tr.a, '', '#F97316', '🎵', 180, 270, 0, _colImgId)+'</div>'; };
+    showQ('🎵 Colonna Sonora', tr.q, opts, opts.indexOf(tr.a), tr.exp, _colPlace, _colAfter);
     return;
   }
   // === INTRUSO ===
@@ -3877,9 +3914,11 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
     const giusti=cast.slice(0,3);
     const poolCast=['Tom Cruise','Brad Pitt','Angelina Jolie','Keanu Reeves','Scarlett Johansson','Robert Downey Jr.','Emma Stone','Denzel Washington','Julia Roberts','Will Smith','Meryl Streep','Leonardo DiCaprio','Natalie Portman','Christian Bale','Anne Hathaway','Joaquin Phoenix','Viola Davis','Timothée Chalamet','Zendaya','Ryan Gosling','Margot Robbie','Adam Driver','Cate Blanchett','Javier Bardem','Penélope Cruz','Colin Farrell','Florence Pugh','Austin Butler'];
     let intruso=poolCast[Math.floor(Math.random()*poolCast.length)];
-    let tries=0; while(giusti.includes(intruso) && tries<10){ intruso=poolCast[Math.floor(Math.random()*poolCast.length)]; tries++; }
+    let tries=0; while((film.cast||[]).includes(intruso) && tries<10){ intruso=poolCast[Math.floor(Math.random()*poolCast.length)]; tries++; }
     const opts=[intruso, ...giusti]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    showQ('🚫 Intruso','Quale di questi NON ha recitato in "'+film.title+'"?', opts, opts.indexOf(intruso), 'Intruso: '+intruso+' - non ha recitato in '+film.title+'. Gli altri 3 si.', film.poster?'<div style="text-align:center"><img data-title="'+film.title.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="'+film.poster+'" style="width:180px;height:270px;object-fit:cover;border-radius:14px;border:3px solid #EF4444;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>':'');
+    const _inImgId='boardIntruso'+Math.floor(Math.random()*1000000);
+    showQ('🚫 Intruso','Quale di questi NON ha recitato in "'+film.title+'"?', opts, opts.indexOf(intruso), 'Intruso: '+intruso+' - non ha recitato in '+film.title+'. Gli altri 3 si.', '<div style="text-align:center">'+boardPosterHTML(film.title, film.poster||'', '#EF4444', '🚫', 180, 270, 0, _inImgId)+'</div>');
+    if(!film.poster) boardFetchPosterInto(_inImgId, film.title);
     return;
   }
   // === COMPLETA CITAZIONE ===
@@ -4025,7 +4064,7 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
   const film=boardPickMovieNoRepeat();
   const wrongYears=[]; let _wy=0; while(wrongYears.length<3 && _wy<30){ const yy=parseInt(film.year)+(Math.floor(Math.random()*15)-7); if(yy!==parseInt(film.year) && yy>=1970 && yy<=2026 && !wrongYears.includes(String(yy))) wrongYears.push(String(yy)); _wy++; } while(wrongYears.length<3){ const yy=String(1970+Math.floor(Math.random()*56)); if(yy!==String(film.year) && !wrongYears.includes(yy)) wrongYears.push(yy); }
   const opts=[String(film.year), ...wrongYears]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    const _classImgId='boardClassicaImg'+Math.floor(Math.random()*1000000); const _classHtml='<div style="text-align:center">'+boardPosterHTML(film.title, film.poster||'', '#3B82F6', '🔵', 180, 270, 0, _classImgId)+'</div>'; showQ('🔵 Domanda Classica','In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'.', _classHtml); if(!film.poster) boardFetchPosterInto(_classImgId, film.title);
+    const _classImgId='boardClassicaImg'+Math.floor(Math.random()*1000000); const _classHtml='<div style="text-align:center">'+boardPosterHTML(film.title, film.poster||'', '#3B82F6', '🔵', 180, 270, 0, _classImgId)+'</div>'; showQ("🔵 Anno d'Uscita",'In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'.', _classHtml); if(!film.poster) boardFetchPosterInto(_classImgId, film.title);
 }
 function boardCloseQuestion(){
   const qBox=document.getElementById('boardQuestion'); if(qBox){ qBox.style.display='none'; qBox.innerHTML=''; }
