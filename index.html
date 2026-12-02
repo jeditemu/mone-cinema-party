@@ -3401,7 +3401,47 @@ const SHOP_ITEMS=[
 ];
 let boardKeepCoins=false;
 let boardState={players:[],turn:0,rolling:false,traps:{},selectedBonus:null,selectedMalus:null};
-let boardUsedFilmIds=new Set(); let boardUsedQKeys=new Set(); let boardUsedColonna=new Set(); let boardUsedCitazioni=new Set(); let boardUsedAnime=new Set();
+let boardUsedFilmIds=new Set(); let boardUsedQKeys=new Set(); let boardUsedColonna=new Set(); let boardUsedCitazioni=new Set(); let boardUsedAnime=new Set(); let boardUsedIntruso=new Set();
+const INTRUSO_FILMS=[
+ {t:'Il Padrino',c:['Marlon Brando','Al Pacino','James Caan','Robert Duvall']},
+ {t:'Pulp Fiction',c:['John Travolta','Samuel L. Jackson','Uma Thurman','Bruce Willis']},
+ {t:'Titanic',c:['Leonardo DiCaprio','Kate Winslet','Billy Zane','Kathy Bates']},
+ {t:'Il Re Leone',c:['Matthew Broderick','Jeremy Irons','James Earl Jones','Nathan Lane']},
+ {t:'Harry Potter e la Pietra Filosofale',c:['Daniel Radcliffe','Emma Watson','Rupert Grint','Alan Rickman']},
+ {t:'Il Signore degli Anelli',c:['Elijah Wood','Ian McKellen','Viggo Mortensen','Sean Astin','Cate Blanchett']},
+ {t:'Forrest Gump',c:['Tom Hanks','Robin Wright','Gary Sinise','Sally Field']},
+ {t:'Inception',c:['Leonardo DiCaprio','Joseph Gordon-Levitt','Elliot Page','Tom Hardy']},
+ {t:'Interstellar',c:['Matthew McConaughey','Anne Hathaway','Jessica Chastain','Michael Caine']},
+ {t:'Shrek',c:['Mike Myers','Eddie Murphy','Cameron Diaz','John Lithgow']},
+ {t:'Toy Story',c:['Tom Hanks','Tim Allen','Don Rickles','John Ratzenberger']},
+ {t:'Star Wars',c:['Mark Hamill','Harrison Ford','Carrie Fisher','Alec Guinness']},
+ {t:'Jurassic Park',c:['Sam Neill','Laura Dern','Jeff Goldblum','Richard Attenborough']},
+ {t:'Ritorno al Futuro',c:['Michael J. Fox','Christopher Lloyd','Lea Thompson','Crispin Glover']},
+ {t:'Il Gladiatore',c:['Russell Crowe','Joaquin Phoenix','Connie Nielsen','Oliver Reed']},
+ {t:'La vita è bella',c:['Roberto Benigni','Nicoletta Braschi','Giorgio Cantarini','Giustino Durano']},
+ {t:'Avatar',c:['Sam Worthington','Zoe Saldana','Sigourney Weaver','Stephen Lang']},
+ {t:'Joker',c:['Joaquin Phoenix','Robert De Niro','Zazie Beetz','Frances Conroy']},
+ {t:'Dune',c:['Timothée Chalamet','Rebecca Ferguson','Oscar Isaac','Zendaya','Javier Bardem']},
+ {t:'Coco',c:['Anthony Gonzalez','Gael García Bernal','Benjamin Bratt','Alanna Ubach']},
+ {t:'Soul',c:['Jamie Foxx','Tina Fey','Graham Norton','Rachel House']},
+ {t:'La La Land',c:['Ryan Gosling','Emma Stone','John Legend','Rosemarie DeWitt']},
+ {t:'Il Cavaliere Oscuro',c:['Christian Bale','Heath Ledger','Michael Caine','Aaron Eckhart']},
+ {t:'Avengers: Endgame',c:['Robert Downey Jr.','Chris Evans','Scarlett Johansson','Mark Ruffalo','Samuel L. Jackson']},
+ {t:'Spider-Man: No Way Home',c:['Tom Holland','Zendaya','Benedict Cumberbatch','Jacob Batalon']},
+ {t:'Ghostbusters',c:['Bill Murray','Dan Aykroyd','Sigourney Weaver','Harold Ramis']},
+ {t:'E.T.',c:['Henry Thomas','Drew Barrymore','Dee Wallace','Peter Coyote']},
+ {t:'Grease',c:['John Travolta','Olivia Newton-John','Stockard Channing','Jeff Conaway']},
+ {t:'Rocky',c:['Sylvester Stallone','Talia Shire','Burt Young','Carl Weathers']},
+ {t:'Top Gun',c:['Tom Cruise','Kelly McGillis','Val Kilmer','Anthony Edwards']},
+ {t:'Matrix',c:['Keanu Reeves','Laurence Fishburne','Carrie-Anne Moss','Hugo Weaving']},
+ {t:'Fight Club',c:['Brad Pitt','Edward Norton','Helena Bonham Carter','Meat Loaf']},
+ {t:'Il silenzio degli innocenti',c:['Jodie Foster','Anthony Hopkins','Scott Glenn','Ted Levine']},
+ {t:'Salvate il soldato Ryan',c:['Tom Hanks','Matt Damon','Tom Sizemore','Edward Burns']},
+ {t:"Mamma, ho perso l'aereo",c:['Macaulay Culkin','Joe Pesci','Daniel Stern','John Heard']},
+ {t:'Pretty Woman',c:['Julia Roberts','Richard Gere','Hector Elizondo','Laura San Giacomo']},
+ {t:'Pirati dei Caraibi',c:['Johnny Depp','Orlando Bloom','Keira Knightley','Geoffrey Rush']},
+ {t:'Il buono il brutto il cattivo',c:['Clint Eastwood','Lee Van Cleef','Eli Wallach','Aldo Giuffrè']}
+];
 async function ensureBoardPool(){
   try{
     const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎬 Carico film nuovi per questa partita… così non ripeti mai le domande.';
@@ -4314,7 +4354,7 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
     // Se il poster non carica, riprova da TMDB — mai titolo in chiaro, mai riquadro vuoto
     const _locIm=document.getElementById('boardPosterImg'); if(_locIm) _locIm.onerror=()=>boardPosterRetry(_locIm, film.title);
     // Se poster vuoto (offline), caricalo da TMDB ora — mai immagine rotta
-    (async ()=>{ try{ if(!film.poster && typeof tmdb==='function'){ const j=await tmdb('/search/movie','&query='+encodeURIComponent(film.title)+'&language=it-IT'); const res=(j&&j.results)||[]; const hit=res.find(r=>r.poster_path); if(hit){ film.poster='https://image.tmdb.org/t/p/w500'+hit.poster_path; const im=document.getElementById('boardPosterImg'); if(im) im.src=film.poster; } } }catch(e){} })();
+    (async ()=>{ try{ if(!film.poster && typeof tmdb==='function'){ const j=await tmdb('/search/movie','&query='+encodeURIComponent(film.title)+'&language=it-IT'); const res=(j&&j.results)||[]; const hit=res.find(r=>r.poster_path); if(hit){ film.poster='https://image.tmdb.org/t/p/w500'+hit.poster_path; const im=document.getElementById('boardPosterImg'); if(im){ im.src=film.poster; im.style.display='block'; } } } }catch(e){} })();
     return;
   }
   // === PRIMA O DOPO — meccanica, non genere. 2 film, quale è uscito prima? ===
@@ -4367,19 +4407,20 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
   }
   // === INTRUSO ===
   if(tile.type==='intruso'){
-    let film=boardPickMovieNoRepeat(m=> (m.cast||[]).length>=3);
-    // ANTI-BLOCCO: se il mazzo non dà un film con almeno 3 attori, usa un film sicuro.
-    // Prima film=undefined faceva saltare tutto e restava la domanda vuota con overlay bloccato.
-    if(!film || (film.cast||[]).length<3) film={title:'Il Padrino',cast:['Marlon Brando','Al Pacino','James Caan'],poster:''};
-    const cast=film.cast||['Leonardo DiCaprio','Kate Winslet','Billy Zane'];
+    // Pool fisso con cast veri: il cast TMDB nel tabellone è sempre vuoto, quindi prima finiva sempre su Il Padrino.
+    let _availI=INTRUSO_FILMS.map((_,i)=>i).filter(i=>!boardUsedIntruso.has(i));
+    if(!_availI.length){ boardUsedIntruso.clear(); _availI=INTRUSO_FILMS.map((_,i)=>i); }
+    const _ii=_availI[Math.floor(Math.random()*_availI.length)]; boardUsedIntruso.add(_ii);
+    const film=INTRUSO_FILMS[_ii];
+    const cast=film.c;
     const giusti=cast.slice(0,3);
     const poolCast=['Tom Cruise','Brad Pitt','Angelina Jolie','Keanu Reeves','Scarlett Johansson','Robert Downey Jr.','Emma Stone','Denzel Washington','Julia Roberts','Will Smith','Meryl Streep','Leonardo DiCaprio','Natalie Portman','Christian Bale','Anne Hathaway','Joaquin Phoenix','Viola Davis','Timothée Chalamet','Zendaya','Ryan Gosling','Margot Robbie','Adam Driver','Cate Blanchett','Javier Bardem','Penélope Cruz','Colin Farrell','Florence Pugh','Austin Butler'];
     let intruso=poolCast[Math.floor(Math.random()*poolCast.length)];
-    let tries=0; while((film.cast||[]).includes(intruso) && tries<10){ intruso=poolCast[Math.floor(Math.random()*poolCast.length)]; tries++; }
+    let tries=0; while(cast.includes(intruso) && tries<10){ intruso=poolCast[Math.floor(Math.random()*poolCast.length)]; tries++; }
     const opts=[intruso, ...giusti]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     const _inImgId='boardIntruso'+Math.floor(Math.random()*1000000);
-    showQ('🚫 Intruso','Quale di questi NON ha recitato in "'+film.title+'"?', opts, opts.indexOf(intruso), 'Intruso: '+intruso+' - non ha recitato in '+film.title+'. Gli altri 3 si.', '<div style="text-align:center">'+boardPosterHTML(film.title, film.poster||'', '#EF4444', '🚫', 180, 270, 0, _inImgId)+'</div>');
-    if(!film.poster) boardFetchPosterInto(_inImgId, film.title);
+    showQ('🚫 Intruso','Quale di questi NON ha recitato in "'+film.t+'"?', opts, opts.indexOf(intruso), 'Intruso: '+intruso+' - non ha recitato in '+film.t+'. Gli altri 3 si.', '<div style="text-align:center">'+boardPosterHTML(film.t, '', '#EF4444', '🚫', 180, 270, 0, _inImgId)+'</div>');
+    boardFetchPosterInto(_inImgId, film.t);
     return;
   }
   // === COMPLETA CITAZIONE ===
@@ -4566,11 +4607,11 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
     const _opts=[_aq.a, ..._aq.w]; for(let k=_opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=_opts[k]; _opts[k]=_opts[j]; _opts[j]=tmp; }
     // FIX quadrante vuoto Anime: mostra immagine di riferimento della serie (poster vero da TMDB TV), come Locandina/Fotogramma
     // La serie si ricava dalla domanda (Naruto, One Piece, ecc.) — così ogni domanda Anime ha la sua immagine, mai vuoto
-    const _animeSeries=(()=>{ const q=_aq.q+' '+_aq.exp; const map=[['Naruto','Naruto'],['One Piece','One Piece'],['Rufy','One Piece'],['Dragon Ball','Dragon Ball'],['Death Note','Death Note'],['Attacco dei Giganti','Attack on Titan'],['Eren Yeager','Attack on Titan'],['Demon Slayer','Demon Slayer'],['Tanjiro','Demon Slayer'],['Jujutsu Kaisen','Jujutsu Kaisen'],['My Hero Academia','My Hero Academia'],['Fullmetal','Fullmetal Alchemist'],['Città Incantata','Spirited Away'],['Sailor Moon','Sailor Moon'],['Pokémon','Pokemon'],['Pikachu','Pokemon'],['One Punch','One Punch Man'],['Hunter x Hunter','Hunter x Hunter'],['Bleach','Bleach'],['Cowboy Bebop','Cowboy Bebop'],['Evangelion','Neon Genesis Evangelion'],['Violet Evergarden','Violet Evergarden'],['Your Name','Your Name'],['Spy x Family','Spy x Family'],['Chainsaw Man','Chainsaw Man'],['Solo Leveling','Solo Leveling'],['Frieren','Frieren'],['Vinland','Vinland Saga'],['Berserk','Berserk'],['Vagabond','Vagabond'],['Volpe a Nove Code','Naruto']]; for(const [k,v] of map){ if(q.includes(k)) return v; } return 'Anime'; })();
+    const _animeSeries=(()=>{ const q=_aq.q+' '+_aq.exp; const map=[['Naruto','Naruto'],['One Piece','One Piece'],['Rufy','One Piece'],['Dragon Ball','Dragon Ball'],['Death Note','Death Note'],['Attacco dei Giganti','Attack on Titan'],['Eren Yeager','Attack on Titan'],['Demon Slayer','Demon Slayer'],['Tanjiro','Demon Slayer'],['Jujutsu Kaisen','Jujutsu Kaisen'],['My Hero Academia','My Hero Academia'],['Fullmetal','Fullmetal Alchemist'],['Città Incantata','Spirited Away'],['Sailor Moon','Sailor Moon'],['Pokémon','Pokemon'],['Pikachu','Pokemon'],['One Punch','One Punch Man'],['Hunter x Hunter','Hunter x Hunter'],['Bleach','Bleach'],['Cowboy Bebop','Cowboy Bebop'],['Evangelion','Neon Genesis Evangelion'],['Violet Evergarden','Violet Evergarden'],['Your Name','Your Name'],['Spy x Family','Spy x Family'],['Chainsaw Man','Chainsaw Man'],['Solo Leveling','Solo Leveling'],['Frieren','Frieren'],['Vinland','Vinland Saga'],['Berserk','Berserk'],['Vagabond','Vagabond'],['Volpe a Nove Code','Naruto'],['Gon','Hunter x Hunter'],['Killua','Hunter x Hunter'],['Eva-01','Neon Genesis Evangelion'],['Goku','Dragon Ball'],['Saiyan','Dragon Ball'],['Kamehameha','Dragon Ball'],['Denji','Chainsaw Man'],['Detective Conan','Detective Conan'],['Nobita','Doraemon'],['gatto robot','Doraemon'],['ladro gentiluomo','Lupin III'],['Totoro','My Neighbor Totoro'],['tomba delle lucciole','Grave of the Fireflies'],['Akira','Akira'],['Ghost in the Shell','Ghost in the Shell'],['Paprika','Paprika'],['ragazza che saltava','The Girl Who Leapt Through Time'],['Mugiwara','One Piece'],['Digimon','Digimon'],['Yu-Gi-Oh','Yu-Gi-Oh!'],['Fairy Tail','Fairy Tail'],['Black Clover','Black Clover'],['Haikyu','Haikyuu!!'],['Slam Dunk','Slam Dunk'],['Kuroko','Kuroko no Basket'],['Code Geass','Code Geass'],['Steins;Gate','Steins;Gate'],['Edward Elric','Fullmetal Alchemist'],['castello che cammina',"Howl's Moving Castle"],['streghetta',"Kiki's Delivery Service"],['pesciolino','Ponyo'],['Gundam','Mobile Suit Gundam'],['Cavalieri dello Zodiaco','Saint Seiya'],['Pegasus','Saint Seiya']]; for(const [k,v] of map){ if(q.includes(k)) return v; } return 'Anime'; })();
     const _animeImgHtml='<div id="boardAnimeImgWrap" style="text-align:center;margin-bottom:8px"><div id="boardAnimeImg" style="width:180px;height:270px;margin:0 auto;border-radius:14px;border:3px solid #8B5CF6;background:linear-gradient(135deg,#8B5CF6,#4C1D95);display:flex;align-items:center;justify-content:center;font-size:64px;box-shadow:0 10px 30px rgba(0,0,0,.5)">🍥</div><div style="font-size:11px;color:#aaa;margin-top:4px">🍥 '+_animeSeries+'</div></div>';
     showQ('🍥 Anime', _aq.q, _opts, _opts.indexOf(_aq.a), _aq.exp, _animeImgHtml);
-    // Carica poster vero da TMDB (serie TV) — se TMDB non risponde, resta l'emoji 🍥, mai vuoto
-    (async ()=>{ try{ if(typeof tmdb==='function' && _animeSeries!=='Anime'){ const j=await tmdb('/search/tv', '&query='+encodeURIComponent(_animeSeries)+'&language=it-IT'); const res=(j&&j.results)||[]; const hit=res.find(r=>r.poster_path)||res[0]; if(hit&&hit.poster_path){ const el=document.getElementById('boardAnimeImg'); if(el){ el.innerHTML='<img src="https://image.tmdb.org/t/p/w500'+hit.poster_path+'" data-title="'+_animeSeries.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" style="width:100%;height:100%;object-fit:cover;border-radius:11px">'; el.style.fontSize='0'; } } } }catch(e){} })();
+    // Carica poster vero da TMDB: prima serie TV, poi FILM (Totoro, Akira, Your Name sono film, non serie)
+    (async ()=>{ try{ if(typeof tmdb==='function' && _animeSeries!=='Anime'){ let hit=null; for(const _ep of ['/search/tv','/search/movie']){ try{ const j=await tmdb(_ep, '&query='+encodeURIComponent(_animeSeries)+'&language=it-IT'); const res=(j&&j.results)||[]; hit=res.find(r=>r.poster_path); if(hit) break; }catch(e){} } if(hit&&hit.poster_path){ const el=document.getElementById('boardAnimeImg'); if(el){ el.innerHTML='<img src="https://image.tmdb.org/t/p/w500'+hit.poster_path+'" data-title="'+_animeSeries.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" style="width:100%;height:100%;object-fit:cover;border-radius:11px">'; el.style.fontSize='0'; } } } }catch(e){} })();
     return;
   }
   // === DUELLO ===
