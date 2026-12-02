@@ -699,7 +699,7 @@ function boardPosterRetry(el, title){
   <div id="boardOverlayBg" onclick="/* non chiudere toccando fuori, devi rispondere */" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(4px);z-index:9998"></div>
   <div id="boardQuestion" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:92%;max-width:560px;max-height:88vh;overflow:auto;background:#1A1A1A;border:3px solid #FFD93D;border-radius:20px;padding:16px;z-index:9999;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 40px rgba(255,217,61,.25)"></div>
   <div id="boardPlayers" style="max-width:720px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div>
-  <div class="board-bottom-btns" style="text-align:center;margin-top:12px"><button class="btn" onclick="boardNewGameReset()" style="background:#fff;color:#111">🔄 Nuova Partita — Monete a 0</button><button class="btn" onclick="boardContinueGame()" style="background:#FFD93D;color:#111">▶️ Continua con un'altra partita — Mantieni monete</button></div>
+  <div class="board-bottom-btns" id="boardEndBtns" style="text-align:center;margin-top:12px;display:none"><button class="btn" onclick="boardNewGameReset()" style="background:#fff;color:#111">🔄 Nuova Partita — Monete a 0</button><button class="btn" onclick="boardContinueGame()" style="background:#FFD93D;color:#111">▶️ Continua con un'altra partita — Mantieni monete</button></div>
   <!-- Lobby Tabellone: registrazione giocatori come quiz normali -->
   <div id="boardLobbyModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;overflow:auto;padding:16px">
     <div style="max-width:520px;margin:30px auto;background:#111;border:2px solid #FFD93D;border-radius:18px;padding:18px">
@@ -3553,12 +3553,19 @@ async function confirmBoardStart(){
   // Ultima sicurezza: dopo lo start, se non sei sul tabellone, tornaci
   setTimeout(()=>{ try{ const b=document.getElementById('s-board'); if(b && !b.classList.contains('active')) show('s-board'); window.scrollTo(0,0); }catch(e){} }, 600);
 }
+function boardSyncEndBtns(){
+  // Bottoni Nuova/Continua visibili SOLO a partita finita (Traguardo). Durante la partita spariscono.
+  try{
+    const b=document.getElementById('boardEndBtns'); if(b) b.style.display=(boardState&&boardState.finished)?'block':'none';
+    const d=document.getElementById('boardDiceBtn'); if(d){ d.style.pointerEvents=(boardState&&boardState.finished)?'none':'auto'; d.style.opacity=(boardState&&boardState.finished)?'0.45':'1'; }
+  }catch(e){}
+}
 function startBoardGame(){
   // Usa i giocatori esistenti se ci sono, altrimenti crea 2 giocatori di default per test
   let base=[];
   try{ if(window.players && players.length) base=players.map(p=>({n:p.n, p:0, pos:1, coins: 0, avatar:p.avatar||null, bonus:null, malus:null, skipNext:false, diceMinus2:false, noPosterNext:false, doubleQ:false})); }catch(e){}
   if(!base.length) base=[{n:'Giocatore 1',p:0,pos:1,coins:0},{n:'Giocatore 2',p:0,pos:1,coins:0}];
-  boardState={players:base,turn:0,rolling:false,traps:{},selectedBonus:boardState.selectedBonus,selectedMalus:boardState.selectedMalus};
+  boardState={players:base,turn:0,rolling:false,traps:{},finished:false,selectedBonus:boardState.selectedBonus,selectedMalus:boardState.selectedMalus};
   try{ if(!boardDeck.length) boardBuildDeck(); }catch(e){}
   shuffleBoardTiles();
   // Chiudi eventuale overlay domanda della partita precedente
@@ -3822,6 +3829,7 @@ function renderBoardPawns(){
   layer.querySelectorAll('.board-pawn').forEach(el=>{ if(!seen.has(el.dataset.pawnKey)) el.remove(); });
   try{ threePawnCleanup(seen); }catch(e){}
 } function renderBoard(){
+  boardSyncEndBtns();
   const layer=document.getElementById('boardTilesLayer'); if(!layer) return;
   // Posiziona 35 caselle in cerchio: angolo -90° (in alto) -> giro orario
   const N=BOARD_TILES.length;
@@ -3886,7 +3894,7 @@ function boardDiceFaceTransform(v){
   const map={1:'rotateX(0deg) rotateY(0deg)',2:'rotateX(-90deg) rotateY(0deg)',3:'rotateX(0deg) rotateY(-90deg)',4:'rotateX(0deg) rotateY(90deg)',5:'rotateX(90deg) rotateY(0deg)',6:'rotateX(0deg) rotateY(180deg)'};
   return map[v]||map[1];
 }
-function rollBoardDice(){
+function rollBoardDice(){ if(boardState&&boardState.finished) return;
   if(boardState.rolling) return;
   const cur=boardState.players[boardState.turn]; if(!cur) return;
   boardState.rolling=true;
@@ -3986,10 +3994,15 @@ function landOnBoardTile(player){
     let dest=from+_deltas[Math.floor(Math.random()*_deltas.length)];
     if(dest<1) dest=1; if(dest>BOARD_TILES.length) dest=BOARD_TILES.length;
     const _salto=Math.abs(dest-from);
-    player.pos=dest;
     if(log) log.innerHTML='🌀 PORTALE! <b>'+player.n+'</b> da '+from+' → '+dest+' ('+(dest>from?'+':'-')+_salto+')';
-    renderBoard();
-    boardShowCenterAlert('🌀 PORTALE!','Da '+from+' a '+dest,'Il portale ti ha spostato di '+_salto+' caselle (max 6, avanti o indietro).', '#00BFFF', ()=>{ if(dest>=BOARD_TILES.length){ landOnBoardTile(player); } else { nextBoardTurn(); } });
+    // ANIMAZIONE VERA: la pedina salta di casella in casella (come col dado), non teletrasporto.
+    boardState.rolling=true; boardState.jumpingPlayer=player.n;
+    (async()=>{
+      const _dir=dest>from?1:-1;
+      while(player.pos!==dest){ player.pos+=_dir; playPawnTac(); renderBoard(); await new Promise(r=>setTimeout(r,400)); }
+      boardState.jumpingPlayer=null; boardState.rolling=false; renderBoard();
+      boardShowCenterAlert('🌀 PORTALE!','Da '+from+' a '+dest,'Il portale ti ha spostato di '+_salto+' caselle (max 6, avanti o indietro).', '#00BFFF', ()=>{ if(dest>=BOARD_TILES.length){ landOnBoardTile(player); } else { nextBoardTurn(); } });
+    })();
     return;
   }
   if(tile.type==='ladro'){
@@ -4029,10 +4042,10 @@ function landOnBoardTile(player){
   }
   if(tile.type==='trappola'){ const from=player.pos; player.pos=Math.max(1, player.pos-2); msg='💣 Trappola! Torni indietro di 2 → casella '+player.pos; if(log) log.innerHTML=msg; renderBoard(); boardShowCenterAlert('💣 TRAPPOLA!','Torna indietro di 2 caselle','Eri alla casella '+from+', la trappola ti manda alla casella '+player.pos+'. La pedina torna indietro saltando. Attento alle caselle 💣!', '#FF3B30', ()=>{ nextBoardTurn(); }); return; }
   if(tile.type==='bonus'){ player.coins+=5; player.p+=50; addCoins(5); msg='⭐ Stella! +5 monete e +50 punti! Ora hai '+player.coins+' 🪙 e '+player.p+' pt'; if(log) log.innerHTML=msg; renderBoard(); boardShowCenterAlert('⭐ STELLA!','+5 '+coinPixelHTML(20)+' e +50 punti!','Hai preso la Stella! Le monete si vedono a sinistra, i punti salgono. Continua così!', '#FFD93D', ()=>{ nextBoardTurn(); }); return; }
-  if(tile.type==='traguardo'){ msg='🏆 TRAGUARDO! <b>'+player.n+'</b> vince la serata! +20 monete!'; addCoins(20); if(log) log.innerHTML=msg; renderBoard(); setTimeout(()=>{ alert('🏆 '+player.n+' vince la serata! +20 monete!'); }, 400); return; }
+  if(tile.type==='traguardo'){ msg='🏆 TRAGUARDO! <b>'+player.n+'</b> vince la serata! +20 monete!'; addCoins(20); if(log) log.innerHTML=msg; boardState.finished=true; boardSyncEndBtns(); renderBoard(); setTimeout(()=>{ alert('🏆 '+player.n+' vince la serata! +20 monete!'); }, 400); return; }
   // Duello: va a boardAskQuestion (domanda duello +200pt), non più +50 finto
   // Caselle minigioco: prima animazione premium che preannuncia la casella, poi domanda vera
-  boardTileIntro(tile, player, ()=>{ boardAskQuestion(tile, player); });
+  boardTileIntro(tile, player, ()=>{ try{ boardAskQuestion(tile, player); }catch(e){ try{ boardCloseQuestion(); }catch(e2){} } });
   return;
 }
 // Helper: poster con placeholder SEMPRE visibile dietro. Se immagine manca/404/vuota, resta riquadro con emoji + titolo, mai vuoto.
@@ -4344,12 +4357,20 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
     const _colImgId='boardColonnaImg'+Math.floor(Math.random()*1000000);
     const _colPlace='<div style="text-align:center"><div style="width:150px;height:150px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFB800,#F97316 60%,#7C2D12);display:flex;align-items:center;justify-content:center;font-size:64px;box-shadow:0 10px 30px rgba(0,0,0,.5)">🎵</div><div style="margin-top:10px"><button id="boardColonnaPlayBtn" onclick="playColonnaPreview(window._curColonnaTq,\'boardColonnaPlayBtn\',\'boardColonnaPlayStatus\',\'\')" style="background:#06B6D4;color:#fff;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;font-size:15px">▶ Ascolta il brano (15 sec)</button><div id="boardColonnaPlayStatus" style="color:#aaa;font-size:12px;margin-top:6px">Tocca per ascoltare l\'anteprima vera del brano</div></div></div>';
     const _colAfter=()=>{ setTimeout(()=>boardFetchPosterInto(_colImgId, tr.a), 60); return '<div style="text-align:center;margin-top:10px"><div style="color:#aaa;font-size:12px;margin-bottom:6px">La locandina del film era:</div>'+boardPosterHTML(tr.a, '', '#F97316', '🎵', 180, 270, 0, _colImgId)+'</div>'; };
-    showQ('🎵 Colonna Sonora', tr.q, opts, opts.indexOf(tr.a), tr.exp, _colPlace, _colAfter);
+    // ANTI-SPOILER: la domanda originale descrive il tema ("per l'Olocausto") e spoiler la risposta.
+    // Si ascolta il brano: si dice solo il musicista, mai di cosa parla il tema.
+    const _comp=(tr.q.match(/(?:di|dei|degli|delle|della)\s+([A-ZÀ-Þ][a-zà-ÿ]+(?:\s+[A-ZÀ-Þ][a-zà-ÿ]+)*)/)||[])[1]||'';
+    const _cosa=tr.q.toLowerCase().includes('serie')?'serie':'film';
+    const _qSafe=_comp?('Quale '+_cosa+' ha questa colonna sonora di '+_comp+'? Ascolta il brano e indovina!'):'Quale '+_cosa+' ha questa colonna sonora? Ascolta il brano e indovina!';
+    showQ('🎵 Colonna Sonora', _qSafe, opts, opts.indexOf(tr.a), tr.exp, _colPlace, _colAfter);
     return;
   }
   // === INTRUSO ===
   if(tile.type==='intruso'){
-    const film=boardPickMovieNoRepeat(m=> (m.cast||[]).length>=3);
+    let film=boardPickMovieNoRepeat(m=> (m.cast||[]).length>=3);
+    // ANTI-BLOCCO: se il mazzo non dà un film con almeno 3 attori, usa un film sicuro.
+    // Prima film=undefined faceva saltare tutto e restava la domanda vuota con overlay bloccato.
+    if(!film || (film.cast||[]).length<3) film={title:'Il Padrino',cast:['Marlon Brando','Al Pacino','James Caan'],poster:''};
     const cast=film.cast||['Leonardo DiCaprio','Kate Winslet','Billy Zane'];
     const giusti=cast.slice(0,3);
     const poolCast=['Tom Cruise','Brad Pitt','Angelina Jolie','Keanu Reeves','Scarlett Johansson','Robert Downey Jr.','Emma Stone','Denzel Washington','Julia Roberts','Will Smith','Meryl Streep','Leonardo DiCaprio','Natalie Portman','Christian Bale','Anne Hathaway','Joaquin Phoenix','Viola Davis','Timothée Chalamet','Zendaya','Ryan Gosling','Margot Robbie','Adam Driver','Cate Blanchett','Javier Bardem','Penélope Cruz','Colin Farrell','Florence Pugh','Austin Butler'];
