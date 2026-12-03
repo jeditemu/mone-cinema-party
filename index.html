@@ -3993,12 +3993,7 @@ async function moveBoardPawn(steps){
     boardState.rolling=false;
     // NON riattivare il dado qui: se atterri su un minigioco, il dado resta bloccato finché non rispondi (boardCloseQuestion lo sblocca).
     // Se è trappola/bonus/traguardo, landOnBoardTile chiama nextBoardTurn che sblocca via boardClose? No: per quelle, sblocchiamo dopo.
-    const tile2=BOARD_TILES[cur.pos-1];
-    const isMini=['classica','primadopo','locandina','fotogramma','chisono','colonna','duello','intruso','completa'].includes(tile2?tile2.type:'');
-    landOnBoardTile(cur);
-    if(!isMini){
-      const btn=document.getElementById('boardDiceBtn'); if(btn) btn.disabled=false;
-    }
+    landOnBoardTile(cur); // Il dado lo riabilita il wrapper dopo lo zoom (caselle normali) o boardCloseQuestion (minigiochi)
   }, 700);
 }
 function boardShowCenterAlert(emojiTitle, bigText, desc, color, cb){
@@ -4013,7 +4008,40 @@ function boardShowCenterAlert(emojiTitle, bigText, desc, color, cb){
   // Il bottone Avanti chiude subito
   const btn=el.querySelector('button'); if(btn) btn.onclick=()=>close();
 }
+
+// 🎥 Camera stile Mario Party: quando atterri su una casella, un clone della casella vola dalla sua posizione al centro ingrandendosi con un rimbalzo
+let _boardZoomDepth=0;
+function boardCameraZoom(tile, cb){
+  try{
+    const layer=document.getElementById('boardTilesLayer'); if(!layer){ if(cb) cb(); return; }
+    const idx=BOARD_TILES.findIndex(t=>t.n===tile.n); const el=layer.children[idx]; if(!el){ if(cb) cb(); return; }
+    const r=el.getBoundingClientRect();
+    const N=BOARD_TILES.length; const ang=(idx/N)*Math.PI*2 - Math.PI/2; const rotDeg=(ang*180/Math.PI)+90;
+    const z=document.createElement('div');
+    z.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;z-index:9999;border-radius:9px;overflow:hidden;background:linear-gradient(180deg,'+tile.color+' 0%,'+tile.color+' 82%,rgba(0,0,0,.16) 100%);border:3px solid #FFE27A;box-shadow:0 0 40px rgba(255,217,61,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:'+(tile.color==='#FFD93D'||tile.color==='#22C55E'?'#111':'#fff')+';transform:rotate('+rotDeg+'deg);transition:left .55s cubic-bezier(.2,1.4,.3,1),top .55s cubic-bezier(.2,1.4,.3,1),width .55s cubic-bezier(.2,1.4,.3,1),height .55s cubic-bezier(.2,1.4,.3,1),transform .55s cubic-bezier(.2,1.4,.3,1),opacity .25s ease;pointer-events:none';
+    z.innerHTML='<div style="font-size:'+Math.round(r.width*0.35)+'px;line-height:1;transition:font-size .55s">'+tile.emoji+'</div><div style="font-size:'+Math.round(r.width*0.13)+'px;font-weight:900;line-height:1.2;margin-top:2px;transition:font-size .55s">'+tile.label+'</div>';
+    document.body.appendChild(z);
+    try{ playDing(); }catch(e){}
+    requestAnimationFrame(()=>{ requestAnimationFrame(()=>{
+      z.style.left='50%'; z.style.top='42%'; z.style.width='210px'; z.style.height='160px'; z.style.transform='translate(-50%,-50%) rotate(0deg)';
+      const ch=z.children; if(ch[0]) ch[0].style.fontSize='64px'; if(ch[1]) ch[1].style.fontSize='20px';
+    }); });
+    setTimeout(()=>{ z.style.opacity='0'; setTimeout(()=>{ try{ z.remove(); }catch(e){} if(cb) cb(); }, 280); }, 950);
+  }catch(e){ if(cb) cb(); }
+}
 function landOnBoardTile(player){
+  const tile=BOARD_TILES[player.pos-1];
+  if(!tile){ landOnBoardTileReal(player); return; }
+  const diceBtn=document.getElementById('boardDiceBtn'); if(diceBtn) diceBtn.disabled=true;
+  _boardZoomDepth++;
+  boardCameraZoom(tile, ()=>{
+    _boardZoomDepth=Math.max(0,_boardZoomDepth-1);
+    landOnBoardTileReal(player);
+    const isMini=['classica','primadopo','locandina','fotogramma','chisono','colonna','duello','intruso','completa'].includes(tile.type);
+    if(!isMini && !boardState.finished && _boardZoomDepth===0){ const b=document.getElementById('boardDiceBtn'); if(b) b.disabled=false; }
+  });
+}
+function landOnBoardTileReal(player){
   const tile=BOARD_TILES[player.pos-1];
   const log=document.getElementById('boardLog');
   let msg='';
