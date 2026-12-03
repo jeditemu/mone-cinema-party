@@ -3401,7 +3401,7 @@ const SHOP_ITEMS=[
 ];
 let boardKeepCoins=false;
 let boardState={players:[],turn:0,rolling:false,traps:{},selectedBonus:null,selectedMalus:null};
-let boardUsedFilmIds=new Set(); let boardUsedQKeys=new Set(); let boardUsedColonna=new Set(); let boardUsedCitazioni=new Set(); let boardUsedAnime=new Set(); let boardUsedIntruso=new Set();
+let boardUsedFilmIds=new Set(); let boardUsedQKeys=new Set(); let boardUsedColonna=new Set(); let boardUsedCitazioni=new Set(); let boardUsedAnime=new Set(); let boardUsedIntruso=new Set(); let boardUsedChiSono=new Set();
 const INTRUSO_FILMS=[
  {t:'Il Padrino',c:['Marlon Brando','Al Pacino','James Caan','Robert Duvall']},
  {t:'Pulp Fiction',c:['John Travolta','Samuel L. Jackson','Uma Thurman','Bruce Willis']},
@@ -3458,10 +3458,12 @@ async function ensureBoardPool(){
 function boardLoadPersistentUsed(){
   try{ const s=localStorage.getItem('mone_board_used'); if(s){ const arr=JSON.parse(s); arr.forEach(k=>{ if(String(k).startsWith('id:')) boardUsedFilmIds.add(parseInt(String(k).slice(3))); else boardUsedQKeys.add(k); }); } }catch(e){}
   try{ const s2=localStorage.getItem('mone_board_used_q'); if(s2){ JSON.parse(s2).forEach(k=>boardUsedQKeys.add(k)); } }catch(e){}
-}
+  boardLoadSet('mone_board_colonna', boardUsedColonna); boardLoadSet('mone_board_anime', boardUsedAnime); boardLoadSet('mone_board_citazioni', boardUsedCitazioni); boardLoadSet('mone_board_intruso', boardUsedIntruso); boardLoadSet('mone_board_chisono', boardUsedChiSono); }
 function boardSavePersistentUsed(){
   try{ const ids=[...boardUsedFilmIds].map(id=>'id:'+id); localStorage.setItem('mone_board_used', JSON.stringify(ids.slice(-800))); localStorage.setItem('mone_board_used_q', JSON.stringify([...boardUsedQKeys].slice(-800))); }catch(e){}
 }
+function boardPersistSet(key, set){ try{ localStorage.setItem(key, JSON.stringify([...set])); }catch(e){} }
+function boardLoadSet(key, set){ try{ const s=localStorage.getItem(key); if(s){ JSON.parse(s).forEach(v=>set.add(v)); } }catch(e){} }
 let boardLastFotogrammaTitle='';
 function boardPickMovieNoRepeat(filterFn){
   // Ora è il mazzo: pesca e togli, mai più 30 tentativi + cancella tutto
@@ -3603,8 +3605,8 @@ function boardSyncEndBtns(){
 function startBoardGame(){
   // Usa i giocatori esistenti se ci sono, altrimenti crea 2 giocatori di default per test
   let base=[];
-  try{ if(window.players && players.length) base=players.map(p=>({n:p.n, p:0, pos:1, coins: 0, avatar:p.avatar||null, bonus:null, malus:null, skipNext:false, diceMinus2:false, noPosterNext:false, doubleQ:false})); }catch(e){}
-  if(!base.length) base=[{n:'Giocatore 1',p:0,pos:1,coins:0},{n:'Giocatore 2',p:0,pos:1,coins:0}];
+  try{ if(window.players && players.length) base=players.map(p=>({n:p.n, p:0, pos:1, coins: 0, avatar:p.avatar||null, bonus:null, malus:null, skipNext:false, diceMinus2:false, noPosterNext:false, doubleQ:false, laps:0, streak:0})); }catch(e){}
+  if(!base.length) base=[{n:'Giocatore 1',p:0,pos:1,coins:0,laps:0,streak:0},{n:'Giocatore 2',p:0,pos:1,coins:0,laps:0,streak:0}];
   boardState={players:base,turn:0,rolling:false,traps:{},finished:false,selectedBonus:boardState.selectedBonus,selectedMalus:boardState.selectedMalus};
   try{ if(!boardDeck.length) boardBuildDeck(); }catch(e){}
   shuffleBoardTiles();
@@ -3620,7 +3622,7 @@ function startBoardGame(){
   try{ show('s-board'); }catch(e){}
   renderBoard();
   try{ window.scrollTo(0,0); }catch(e){}
-  const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎲 Benvenuto sul tabellone! <b>'+boardState.players[0].n+'</b> comincia. Tira il dado!';
+  const log=document.getElementById('boardLog'); if(log) log.innerHTML='🎲 Benvenuto sul tabellone! <b>'+boardState.players[0].n+'</b> comincia. Tira il dado! 2 giri per vincere!';
 }
 
 function playPawnTac(){
@@ -3895,7 +3897,7 @@ function renderBoardPawns(){
   renderBoardPawns();
   const cur=boardState.players[boardState.turn]||boardState.players[0];
   const tn=document.getElementById('boardTurnName'); if(tn) tn.textContent=cur?cur.n:'—'; const dt=document.getElementById('boardDiceTurn'); if(dt) dt.textContent=cur?cur.n:'—'; const cs=document.getElementById('boardCoinsSide'); if(cs) cs.textContent=cur?cur.coins:0; const ci=document.getElementById('boardCoinIconSide'); if(ci) ci.innerHTML=coinPixelHTML(16); const ci2=document.getElementById('boardCoinIcon'); renderBoardActivePanel(); if(ci2) ci2.innerHTML=coinPixelHTML(16);
-  const tp=document.getElementById('boardTurnPos'); if(tp) tp.textContent='Casella '+(cur?cur.pos:1)+' / '+BOARD_TILES.length;
+  const tp=document.getElementById('boardTurnPos'); if(tp) tp.textContent='Giro '+((cur&&cur.laps?cur.laps+1:1))+'/2 • Casella '+(cur?cur.pos:1)+' / '+BOARD_TILES.length;
   const bp=document.getElementById('boardPlayers'); if(bp) bp.innerHTML=boardState.players.map((p,i)=>'<div style="display:flex;align-items:center;gap:8px;background:'+(i===boardState.turn?'#FFD93D':'#111')+';color:'+(i===boardState.turn?'#111':'#fff')+';border:1px solid #333;border-radius:999px;padding:6px 14px 6px 6px;font-size:14px">'+(typeof avatarPixelHTML==='function'&&p.avatar?avatarPixelHTML(p.avatar,32):'')+'<span><b>'+p.n+'</b>'+(p.avatar&&p.avatar.name?'<span style="color:#FFD93D;font-size:11px"> • '+p.avatar.name+'</span>':'')+' — Casella '+p.pos+' • '+p.p+' pt • '+p.coins+' '+coinPixelHTML(14)+'</span></div>').join('');
 }
 function playDiceRoll(){
@@ -4082,10 +4084,18 @@ function landOnBoardTile(player){
   }
   if(tile.type==='trappola'){ const from=player.pos; player.pos=Math.max(1, player.pos-2); msg='💣 Trappola! Torni indietro di 2 → casella '+player.pos; if(log) log.innerHTML=msg; renderBoard(); boardShowCenterAlert('💣 TRAPPOLA!','Torna indietro di 2 caselle','Eri alla casella '+from+', la trappola ti manda alla casella '+player.pos+'. La pedina torna indietro saltando. Attento alle caselle 💣!', '#FF3B30', ()=>{ nextBoardTurn(); }); return; }
   if(tile.type==='bonus'){ player.coins+=5; player.p+=50; addCoins(5); msg='⭐ Stella! +5 monete e +50 punti! Ora hai '+player.coins+' 🪙 e '+player.p+' pt'; if(log) log.innerHTML=msg; renderBoard(); boardShowCenterAlert('⭐ STELLA!','+5 '+coinPixelHTML(20)+' e +50 punti!','Hai preso la Stella! Le monete si vedono a sinistra, i punti salgono. Continua così!', '#FFD93D', ()=>{ nextBoardTurn(); }); return; }
-  if(tile.type==='traguardo'){ msg='🏆 TRAGUARDO! <b>'+player.n+'</b> vince la serata! +20 monete!'; addCoins(20); if(log) log.innerHTML=msg; boardState.finished=true; boardSyncEndBtns(); renderBoard(); setTimeout(()=>{ alert('🏆 '+player.n+' vince la serata! +20 monete!'); }, 400); return; }
+  if(tile.type==='traguardo'){
+    if((player.laps||0)<1){
+      player.laps=(player.laps||0)+1; player.pos=1; player.coins+=3; addCoins(3);
+      msg='🔄 GIRO 2! <b>'+player.n+'</b> chiude il primo giro: +3 monete per il Via! Ora si ricomincia.';
+      if(log) log.innerHTML=msg; renderBoard();
+      boardShowCenterAlert('🔄 GIRO 2!','Si ricomincia!','Hai chiuso il primo giro: +3 monete per il Via. Ora devi fare il secondo giro per vincere.', '#22C55E', ()=>{ nextBoardTurn(); });
+      return;
+    }
+    msg='🏆 TRAGUARDO! <b>'+player.n+'</b> vince la serata! +20 monete!'; addCoins(20); if(log) log.innerHTML=msg; boardState.finished=true; boardSyncEndBtns(); renderBoard(); setTimeout(()=>{ alert('🏆 '+player.n+' vince la serata! +20 monete!'); }, 400); return; }
   // Duello: va a boardAskQuestion (domanda duello +200pt), non più +50 finto
   // Caselle minigioco: prima animazione premium che preannuncia la casella, poi domanda vera
-  boardTileIntro(tile, player, ()=>{ try{ boardAskQuestion(tile, player); }catch(e){ try{ boardCloseQuestion(); }catch(e2){} } });
+  boardTileIntro(tile, player, ()=>{ try{ boardAskQuestion(tile, player); }catch(e){ try{ boardAskFallbackQuestion(tile, player); }catch(e2){ try{ boardCloseQuestion(); }catch(e3){} } } });
   return;
 }
 // Helper: poster con placeholder SEMPRE visibile dietro. Se immagine manca/404/vuota, resta riquadro con emoji + titolo, mai vuoto.
@@ -4145,8 +4155,8 @@ function boardDrawFromDeck(filterFn){
   // Ultima spiaggia: prendi un film qualsiasi dal mazzo (non bloccarti mai)
   const f=boardDeck.pop();
   if(f){ if(f.id) boardUsedFilmIds.add(f.id); if(f.title) boardUsedQKeys.add('title:'+f.title); }
-  return f;
-}
+  if(!f){ try{ if(typeof OFFLINE_MOVIES!=='undefined' && OFFLINE_MOVIES.length) return OFFLINE_MOVIES[Math.floor(Math.random()*OFFLINE_MOVIES.length)]; }catch(e){} return {title:'Il Padrino',year:'1972',poster:'',genres:[],director:'Francis Ford Coppola',cast:['Marlon Brando','Al Pacino']}; }
+  return f; }
 function boardPickMovie(filterFn){
   // ORA USA IL MAZZO, non Math.random() con reinserimento
   return boardDrawFromDeck(filterFn);
@@ -4166,9 +4176,71 @@ function boardWrongTitles(correct, n){
   }
   return out.slice(0,n);
 }
+
+// Registi veri per il pool Intruso (usati da Chi Sono e dalla domanda di riserva)
+const INTRUSO_DIRECTORS={'Il Padrino':'Francis Ford Coppola','Pulp Fiction':'Quentin Tarantino','Titanic':'James Cameron','Il Re Leone':'Roger Allers','Harry Potter e la Pietra Filosofale':'Chris Columbus','Il Signore degli Anelli':'Peter Jackson','Forrest Gump':'Robert Zemeckis','Inception':'Christopher Nolan','Interstellar':'Christopher Nolan','Shrek':'Andrew Adamson','Toy Story':'John Lasseter','Star Wars':'George Lucas','Jurassic Park':'Steven Spielberg','Ritorno al Futuro':'Robert Zemeckis','Il Gladiatore':'Ridley Scott','La vita è bella':'Roberto Benigni','Avatar':'James Cameron','Joker':'Todd Phillips','Dune':'Denis Villeneuve','Coco':'Lee Unkrich','Soul':'Pete Docter','La La Land':'Damien Chazelle','Il Cavaliere Oscuro':'Christopher Nolan','Avengers: Endgame':'Anthony e Joe Russo','Spider-Man: No Way Home':'Jon Watts','Ghostbusters':'Ivan Reitman','E.T.':'Steven Spielberg','Grease':'Randal Kleiser','Rocky':'John G. Avildsen','Top Gun':'Tony Scott','Matrix':'Lana e Lilly Wachowski','Fight Club':'David Fincher','Il silenzio degli innocenti':'Jonathan Demme','Salvate il soldato Ryan':'Steven Spielberg',"Mamma, ho perso l'aereo":'Chris Columbus','Pretty Woman':'Garry Marshall','Pirati dei Caraibi':'Gore Verbinski','Il buono il brutto il cattivo':'Sergio Leone'};
+// Domande film con 4 modelli che ruotano (anno, genere, regista, cast): la Classica non chiede più sempre l'anno
+function boardFilmQuestion(film){
+  const _sh=(a)=>{ const s=[...a]; for(let k=s.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=s[k]; s[k]=s[j]; s[j]=tmp; } return s; };
+  const templates=[];
+  if(film.year && !isNaN(parseInt(film.year))) templates.push('year');
+  if(film.genres && film.genres.length) templates.push('genre');
+  if(film.director) templates.push('director');
+  if(film.cast && film.cast.length) templates.push('cast');
+  if(!templates.length) templates.push('year');
+  const kind=templates[Math.floor(Math.random()*templates.length)];
+  if(kind==='genre'){
+    const g=film.genres[0];
+    const poolG=['Azione','Commedia','Dramma','Horror','Fantascienza','Romantico','Thriller','Fantasy','Animazione','Crime','Avventura','Mistero','Guerra','Western','Musica','Famiglia','Storia','Documentario'];
+    const wrongs=poolG.filter(x=>x!==g).sort(()=>Math.random()-0.5).slice(0,3);
+    const opts=_sh([g, ...wrongs]);
+    return {q:'Quale genere descrive meglio "'+film.title+'"?', opts, correctIdx:opts.indexOf(g), exp:film.title+' è '+g+'.'};
+  }
+  if(kind==='director'){
+    const allD=['Quentin Tarantino','Steven Spielberg','Martin Scorsese','James Cameron','Christopher Nolan','Ridley Scott','Tim Burton','David Fincher','Denis Villeneuve','Greta Gerwig','Bong Joon-ho','Pedro Almodóvar','Wes Anderson','Sofia Coppola','Guillermo del Toro','Alejandro Iñárritu','Kathryn Bigelow','Spike Lee'];
+    const wrongs=allD.filter(d=>d!==film.director).sort(()=>Math.random()-0.5).slice(0,3);
+    const opts=_sh([film.director, ...wrongs]);
+    return {q:'Chi ha diretto "'+film.title+'"?', opts, correctIdx:opts.indexOf(film.director), exp:film.title+' è diretto da '+film.director+'.'};
+  }
+  if(kind==='cast'){
+    const who=film.cast[Math.floor(Math.random()*film.cast.length)];
+    const poolA=['Tom Cruise','Brad Pitt','Angelina Jolie','Keanu Reeves','Scarlett Johansson','Robert Downey Jr.','Emma Stone','Denzel Washington','Julia Roberts','Will Smith','Meryl Streep','Leonardo DiCaprio','Natalie Portman','Christian Bale','Anne Hathaway','Joaquin Phoenix','Viola Davis','Timothée Chalamet','Zendaya','Ryan Gosling','Margot Robbie','Adam Driver','Cate Blanchett','Javier Bardem','Penélope Cruz','Colin Farrell','Florence Pugh','Austin Butler'];
+    const wrongs=poolA.filter(a=>!film.cast.includes(a)).sort(()=>Math.random()-0.5).slice(0,3);
+    const opts=_sh([who, ...wrongs]);
+    return {q:'Chi ha recitato in "'+film.title+'"?', opts, correctIdx:opts.indexOf(who), exp:who+' ha recitato in '+film.title+'.'};
+  }
+  const wrongYears=[]; let _wy=0; while(wrongYears.length<3 && _wy<30){ const yy=parseInt(film.year)+(Math.floor(Math.random()*15)-7); if(yy!==parseInt(film.year) && yy>=1970 && yy<=2026 && !wrongYears.includes(String(yy))) wrongYears.push(String(yy)); _wy++; } while(wrongYears.length<3){ const yy=String(1970+Math.floor(Math.random()*56)); if(yy!==String(film.year) && !wrongYears.includes(yy)) wrongYears.push(yy); }
+  const opts=_sh([String(film.year||'2000'), ...wrongYears]);
+  return {q:'In che anno è uscito "'+film.title+'"?', opts, correctIdx:opts.indexOf(String(film.year||'2000')), exp:film.title+' è uscito nel '+(film.year||'2000')+'.'};
+}
+// Domanda di riserva: se una casella fallisce per qualsiasi motivo, mostra SEMPRE una domanda vera invece di chiudere in silenzio
+function boardAskFallbackQuestion(tile, player){
+  try{
+    const showQ=window._boardShowQ;
+    if(typeof showQ!=='function'){ boardCloseQuestion(); return; }
+    const film=INTRUSO_FILMS[Math.floor(Math.random()*INTRUSO_FILMS.length)];
+    if(tile && tile.type==='locandina'){
+      const wrongs=[...INTRUSO_FILMS].filter(f=>f.t!==film.t).sort(()=>Math.random()-0.5).slice(0,3).map(f=>f.t);
+      const opts=[film.t, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
+      const imgHtml='<div style="text-align:center"><div style="position:relative;width:190px;height:285px;margin:0 auto;border-radius:12px;border:3px solid #FFD93D;overflow:hidden;background:linear-gradient(135deg,#FFD93D,#111);display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:56px">🖼️</div><div style="color:#fff;font-weight:900;font-size:30px;padding:6px">?</div><div style="color:#aaa;font-size:12px">Che film è?</div><img id="boardPosterImg" data-title="'+film.t.replace(/"/g,'')+'" onerror="boardPosterFallback(this)" src="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px;filter:blur(14px);transition:filter .5s;display:none"></div><div><button id="boardPosterSome" style="margin:6px 4px;background:#333;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer">Mostra un po’ (4 rimasti)</button><button id="boardPosterAll" style="margin:6px 4px;background:#FFD93D;color:#111;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:900">Mostra tutta</button></div></div>';
+      showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, opts.indexOf(film.t), film.t+' è diretto da '+(INTRUSO_DIRECTORS[film.t]||'un grande regista')+'.', imgHtml);
+      try{ const _im=document.getElementById('boardPosterImg'); if(_im) _im.onerror=()=>boardPosterRetry(_im, film.t); }catch(e){}
+      boardFetchPosterInto('boardPosterImg', film.t);
+      return;
+    }
+    const cast=film.c; const giusti=cast.slice(0,3);
+    const poolCast=['Tom Cruise','Brad Pitt','Angelina Jolie','Keanu Reeves','Scarlett Johansson','Robert Downey Jr.','Emma Stone','Denzel Washington','Julia Roberts','Will Smith','Meryl Streep','Leonardo DiCaprio','Natalie Portman','Christian Bale','Anne Hathaway','Joaquin Phoenix','Viola Davis','Timothée Chalamet','Zendaya','Ryan Gosling','Margot Robbie','Adam Driver','Cate Blanchett','Javier Bardem','Penélope Cruz','Colin Farrell','Florence Pugh','Austin Butler'];
+    let intruso=poolCast[Math.floor(Math.random()*poolCast.length)];
+    let tries=0; while(cast.includes(intruso) && tries<10){ intruso=poolCast[Math.floor(Math.random()*poolCast.length)]; tries++; }
+    const opts=[intruso, ...giusti]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
+    const _inImgId='boardIntrusoFb'+Math.floor(Math.random()*1000000);
+    showQ('🚫 Intruso','Quale di questi NON ha recitato in "'+film.t+'"?', opts, opts.indexOf(intruso), 'Intruso: '+intruso+' - non ha recitato in '+film.t+'. Gli altri 3 si.', '<div style="text-align:center">'+boardPosterHTML(film.t, '', '#EF4444', '🚫', 180, 270, 0, _inImgId)+'</div>');
+    boardFetchPosterInto(_inImgId, film.t);
+  }catch(e){ try{ boardCloseQuestion(); }catch(e2){} }
+}
 function boardTileIntro(tile, player, cb){
   const el=document.getElementById('boardTileIntro'); if(!el){ if(cb) cb(); return; }
-  const labels={classica:"ANNO D'USCITA",anime:'ANIME',primadopo:'PRIMA O DOPO',intruso:'INTRUSO',completa:'COMPLETA LA CITAZIONE',locandina:'LOCANDINA',fotogramma:'FOTOGRAMMA',chisono:'CHI SONO?',colonna:'COLONNA SONORA',duello:'DUELLO',trappola:'TRAPPOLA',bonus:'STELLA',traguardo:'TRAGUARDO',start:'START',portale:'PORTALE',ladro:'LADRO',imprevisto:'IMPREVISTO',scambio:'SCAMBIO POSTO'};
+  const labels={classica:"CLASSICA",anime:'ANIME',primadopo:'PRIMA O DOPO',intruso:'INTRUSO',completa:'COMPLETA LA CITAZIONE',locandina:'LOCANDINA',fotogramma:'FOTOGRAMMA',chisono:'CHI SONO?',colonna:'COLONNA SONORA',duello:'DUELLO',trappola:'TRAPPOLA',bonus:'STELLA',traguardo:'TRAGUARDO',start:'START',portale:'PORTALE',ladro:'LADRO',imprevisto:'IMPREVISTO',scambio:'SCAMBIO POSTO'};
   const label=labels[tile.type]||tile.label;
   el.style.display='flex';
   el.innerHTML='<div style="animation:boardTileIntroZoom 1.25s ease forwards"><div style="font-size:72px;line-height:1;filter:drop-shadow(0 0 24px rgba(255,217,61,.6))">'+tile.emoji+'</div><div style="font-family:Georgia,serif;font-weight:900;font-size:clamp(28px,7vw,52px);color:#FFD93D;letter-spacing:2px;text-shadow:0 4px 30px rgba(255,217,61,.5);margin-top:10px;position:relative;overflow:hidden">'+label+'<span style="position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);left:-80%;animation:boardGoldSweep 1s ease .2s forwards"></span></div><div style="color:#fff;font-size:16px;margin-top:8px"><b>'+player.n+'</b> è sulla casella '+tile.n+'</div><div style="color:#aaa;font-size:13px;margin-top:4px">Preparati…</div></div>';
@@ -4242,7 +4314,7 @@ function boardAskQuestion(tile, player){
           else if(bi===chosen){ b.style.background='#FF3B30'; b.style.color='#fff'; }
           else { b.style.opacity='.5'; }
         });
-        if(ok){ const _mult=(player.bonus==='monete2'?2:1); player.p+=100; player.coins+=(2*_mult); addCoins(2*_mult); if(player.bonus==='monete2'){ /* monete2 resta per tutta la partita */ } try{ playDing(); }catch(e){} qBox.innerHTML+='<div style="text-align:center;margin-top:12px;animation:boardCorrectGold .6s ease"><div style="display:inline-block;position:relative;overflow:hidden;background:linear-gradient(135deg,#FFD93D,#FFB800);color:#111;border-radius:14px;padding:12px 18px;font-weight:900;font-size:18px;box-shadow:0 10px 30px rgba(255,217,61,.5)">✨ ✅ GIUSTO! +100pt e +2 '+coinPixelHTML(16)+'<span style="position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);left:-80%;animation:boardGoldSweep 1s ease forwards"></span></div></div><p style="text-align:center;color:#aaa;font-size:13px">'+exp+'</p>'+(typeof afterHtml==='function'?afterHtml():(afterHtml||''))+'<button onclick="boardCloseQuestion()" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
+        if(ok){ const _mult=(player.bonus==='monete2'?2:1); player.p+=100; player.coins+=(2*_mult); addCoins(2*_mult); if(player.bonus==='monete2'){ /* monete2 resta per tutta la partita */ } try{ playDing(); }catch(e){} player.streak=(player.streak||0)+1; let _tris=''; if(player.streak>=3){ player.p+=50; player.streak=0; _tris='<div style="text-align:center;margin-top:8px;color:#FFD93D;font-weight:900">🔥 TRIS! 3 giuste di fila: +50pt bonus!</div>'; } qBox.innerHTML+=_tris+'<div style="text-align:center;margin-top:12px;animation:boardCorrectGold .6s ease"><div style="display:inline-block;position:relative;overflow:hidden;background:linear-gradient(135deg,#FFD93D,#FFB800);color:#111;border-radius:14px;padding:12px 18px;font-weight:900;font-size:18px;box-shadow:0 10px 30px rgba(255,217,61,.5)">✨ ✅ GIUSTO! +100pt e +2 '+coinPixelHTML(16)+'<span style="position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);left:-80%;animation:boardGoldSweep 1s ease forwards"></span></div></div><p style="text-align:center;color:#aaa;font-size:13px">'+exp+'</p>'+(typeof afterHtml==='function'?afterHtml():(afterHtml||''))+'<button onclick="boardCloseQuestion()" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
         else if(player.bonus==='cuore'){
           player.bonus=null; try{ renderBoardActivePanel(); }catch(e){}
           try{ playWrong(); }catch(e){}
@@ -4251,11 +4323,12 @@ function boardAskQuestion(tile, player){
           qBox.querySelectorAll('button[data-i]').forEach((b,bi)=>{ if(bi!==chosen){ b.disabled=false; b.style.opacity='1'; } });
           return;
         }
-        else { try{ playWrong(); }catch(e){} qBox.innerHTML+='<div style="text-align:center;margin-top:10px;color:#FF3B30;font-weight:900">❌ SBAGLIATO. Era: '+opts[correctIdx]+'</div><p style="text-align:center;color:#aaa;font-size:13px">'+exp+'</p>'+(typeof afterHtml==='function'?afterHtml():(afterHtml||''))+'<button onclick="boardCloseQuestion()" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
+        else { try{ playWrong(); }catch(e){} player.streak=0; qBox.innerHTML+='<div style="text-align:center;margin-top:10px;color:#FF3B30;font-weight:900">❌ SBAGLIATO. Era: '+opts[correctIdx]+'</div><p style="text-align:center;color:#aaa;font-size:13px">'+exp+'</p>'+(typeof afterHtml==='function'?afterHtml():(afterHtml||''))+'<button onclick="boardCloseQuestion()" style="background:#FFD93D;color:#111;border:none;border-radius:999px;padding:12px 22px;font-weight:900;cursor:pointer;margin-top:6px">Avanti →</button>'; }
         renderBoard();
       };
     });
   };
+  try{ window._boardShowQ=showQ; }catch(e){}
   // === CLIP ELIMINATA v8.1: tolta per problemi video / domande non inerenti. Al suo posto: Fotogramma / Locandina / Colonna. In futuro: clip caricate da te. ===
   // === FOTOGRAMMA — frame vero del film da TMDB ===
   if(tile.type==='fotogramma'){
@@ -4345,7 +4418,7 @@ function boardAskQuestion(tile, player){
   }
   // === LOCANDINA ===
   if(tile.type==='locandina'){
-    const film=boardPickMovieNoRepeat(m=>m.poster && String(m.poster).startsWith('http'));
+    let film=boardPickMovieNoRepeat(m=>m.poster && String(m.poster).startsWith('http')); if(!film) film={title:'Il Padrino',year:'1972',poster:'',genres:[],director:'Francis Ford Coppola',cast:['Marlon Brando','Al Pacino']};
     const wrongs=boardWrongTitles(film.title,3);
     const opts=[film.title, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     const correctIdx=opts.indexOf(film.title);
@@ -4375,13 +4448,16 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
   }
   // === CHI SONO? ===
   if(tile.type==='chisono'){
-    const film=boardPickMovieNoRepeat(m=>m.director || (m.cast||[]).length);
-    const director=film.director|| (film.cast&&film.cast[0] ? film.cast[0] : 'Christopher Nolan');
-    const _allDirs=['Quentin Tarantino','Steven Spielberg','Martin Scorsese','James Cameron','Christopher Nolan','Ridley Scott','Tim Burton','David Fincher','Denis Villeneuve','Greta Gerwig','Bong Joon-ho','Pedro Almodóvar','Wes Anderson','Sofia Coppola','Guillermo del Toro','Alejandro Iñárritu','Kathryn Bigelow','Spike Lee']; const _sh=[..._allDirs].filter(d=>d!==director).sort(()=>Math.random()-0.5); const wrongs=_sh.slice(0,3);
+    let _availCS=INTRUSO_FILMS.map((_,i)=>i).filter(i=>!boardUsedChiSono.has(i));
+    if(!_availCS.length){ boardUsedChiSono.clear(); _availCS=INTRUSO_FILMS.map((_,i)=>i); }
+    const _csi=_availCS[Math.floor(Math.random()*_availCS.length)]; boardUsedChiSono.add(_csi); try{ localStorage.setItem('mone_board_chisono', JSON.stringify([...boardUsedChiSono])); }catch(e){}
+    const film=INTRUSO_FILMS[_csi]; const director=INTRUSO_DIRECTORS[film.t]||'Christopher Nolan';
+    const _allDirs=['Quentin Tarantino','Steven Spielberg','Martin Scorsese','James Cameron','Christopher Nolan','Ridley Scott','Tim Burton','David Fincher','Denis Villeneuve','Greta Gerwig','Bong Joon-ho','Pedro Almodóvar','Wes Anderson','Sofia Coppola','Guillermo del Toro','Alejandro Iñárritu','Kathryn Bigelow','Spike Lee'];
+    const wrongs=[..._allDirs].filter(d=>d!==director).sort(()=>Math.random()-0.5).slice(0,3);
     const opts=[director, ...wrongs]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     const _csImgId='boardChiSono'+Math.floor(Math.random()*1000000);
-    showQ('🎭 Chi Sono?','Chi ha diretto "'+film.title+'"?', opts, opts.indexOf(director), film.title+' è diretto da '+director+'.', '<div style="text-align:center">'+boardPosterHTML(film.title, film.poster||'', '#EC4899', '🎭', 180, 270, 0, _csImgId)+'</div>');
-    if(!film.poster) boardFetchPosterInto(_csImgId, film.title);
+    showQ('🎭 Chi Sono?','Chi ha diretto "'+film.t+'"?', opts, opts.indexOf(director), film.t+' è diretto da '+director+'.', '<div style="text-align:center">'+boardPosterHTML(film.t, '', '#EC4899', '🎭', 180, 270, 0, _csImgId)+'</div>');
+    boardFetchPosterInto(_csImgId, film.t);
     return;
   }
   // === COLONNA SONORA ===
@@ -4410,7 +4486,7 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
     // Pool fisso con cast veri: il cast TMDB nel tabellone è sempre vuoto, quindi prima finiva sempre su Il Padrino.
     let _availI=INTRUSO_FILMS.map((_,i)=>i).filter(i=>!boardUsedIntruso.has(i));
     if(!_availI.length){ boardUsedIntruso.clear(); _availI=INTRUSO_FILMS.map((_,i)=>i); }
-    const _ii=_availI[Math.floor(Math.random()*_availI.length)]; boardUsedIntruso.add(_ii);
+    const _ii=_availI[Math.floor(Math.random()*_availI.length)]; boardUsedIntruso.add(_ii); try{ localStorage.setItem('mone_board_intruso', JSON.stringify([...boardUsedIntruso])); }catch(e){}
     const film=INTRUSO_FILMS[_ii];
     const cast=film.c;
     const giusti=cast.slice(0,3);
@@ -4479,7 +4555,7 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
       {q:'Completa: "Non aprire quella..."',a:'porta',w:['finestra','scatola','valigia'],exp:'Monsters Inc - Non aprire quella porta.'},
       {q:'Completa: "All infinito e..."',a:'oltre',w:['avanti','sopra','lontano'],exp:'Toy Story - All infinito e oltre.'},
     ];
-    let _availQ=quotes.map((_,i)=>i).filter(i=>!boardUsedCitazioni.has(i)); if(!_availQ.length){ boardUsedCitazioni.clear(); _availQ=quotes.map((_,i)=>i); } const _qi=_availQ[Math.floor(Math.random()*_availQ.length)]; boardUsedCitazioni.add(_qi); try{ boardSavePersistentUsed(); }catch(e){} const qq=quotes[_qi];
+    let _availQ=quotes.map((_,i)=>i).filter(i=>!boardUsedCitazioni.has(i)); if(!_availQ.length){ boardUsedCitazioni.clear(); _availQ=quotes.map((_,i)=>i); } const _qi=_availQ[Math.floor(Math.random()*_availQ.length)]; boardUsedCitazioni.add(_qi); try{ localStorage.setItem('mone_board_citazioni', JSON.stringify([...boardUsedCitazioni])); }catch(e){} const qq=quotes[_qi];
     const opts=[qq.a, ...qq.w]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
     const _compFilm=(qq.exp||'').split(' - ')[0].trim()||'Cinema'; const _compImgId='boardCompletaImg'+Math.floor(Math.random()*1000000); const _compHtml='<div style="text-align:center">'+boardPosterHTML(_compFilm, '', '#F59E0B', '💬', 180, 270, 0, _compImgId)+'</div>'; showQ('💬 Completa la Citazione', qq.q, opts, opts.indexOf(qq.a), qq.exp, _compHtml); boardFetchPosterInto(_compImgId, _compFilm);
     return;
@@ -4602,7 +4678,7 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
 ];
     let _availA=ANIME_Q.map((_,i)=>i).filter(i=>!boardUsedAnime.has(i));
     if(!_availA.length){ boardUsedAnime.clear(); _availA=ANIME_Q.map((_,i)=>i); }
-    const _ai=_availA[Math.floor(Math.random()*_availA.length)]; boardUsedAnime.add(_ai);
+    const _ai=_availA[Math.floor(Math.random()*_availA.length)]; boardUsedAnime.add(_ai); try{ localStorage.setItem('mone_board_anime', JSON.stringify([...boardUsedAnime])); }catch(e){}
     const _aq=ANIME_Q[_ai];
     const _opts=[_aq.a, ..._aq.w]; for(let k=_opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=_opts[k]; _opts[k]=_opts[j]; _opts[j]=tmp; }
     // FIX quadrante vuoto Anime: mostra immagine di riferimento della serie (poster vero da TMDB TV), come Locandina/Fotogramma
@@ -4617,18 +4693,15 @@ showQ('🖼️ Indovina dalla Locandina','Che film è questa locandina?', opts, 
   // === DUELLO ===
   if(tile.type==='duello'){
     const film=boardPickMovieNoRepeat();
-    const wrongYears=[]; let _wy2=0; while(wrongYears.length<3 && _wy2<30){ const yy=parseInt(film.year)+(Math.floor(Math.random()*15)-7); if(yy!==parseInt(film.year) && yy>=1970 && yy<=2026 && !wrongYears.includes(String(yy))) wrongYears.push(String(yy)); _wy2++; }
-    const opts=[String(film.year), ...wrongYears]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    const _duelImgId='boardDuelloImg'+Math.floor(Math.random()*1000000); const _duelHtml='<div style="text-align:center">'+boardPosterHTML(film.title, film.poster||'', '#EF4444', '⚔️', 180, 270, 0, _duelImgId)+'</div>'; showQ('⚔️ DUELLO — Chi vince prende +200pt!','Duello! In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'. Se indovini, +200pt invece di +100!', _duelHtml); if(!film.poster) boardFetchPosterInto(_duelImgId, film.title);
-    // Duello: se giusta, dai +100 extra (totale 200) — lo gestiamo in boardCloseQuestion con flag
+    const _dq=boardFilmQuestion(film);
+    const _duelImgId='boardDuelloImg'+Math.floor(Math.random()*1000000); const _duelHtml='<div style="text-align:center">'+boardPosterHTML(film.title, film.poster||'', '#EF4444', '⚔️', 180, 270, 0, _duelImgId)+'</div>'; showQ('⚔️ DUELLO — Chi vince prende +200pt!','Duello! '+_dq.q, _dq.opts, _dq.correctIdx, _dq.exp+' Se indovini, +200pt invece di +100!', _duelHtml); if(!film.poster) boardFetchPosterInto(_duelImgId, film.title);
     window._boardDuelBonus=true;
     return;
   }
   // === CLASSICA (default) ===
   const film=boardPickMovieNoRepeat();
-  const wrongYears=[]; let _wy=0; while(wrongYears.length<3 && _wy<30){ const yy=parseInt(film.year)+(Math.floor(Math.random()*15)-7); if(yy!==parseInt(film.year) && yy>=1970 && yy<=2026 && !wrongYears.includes(String(yy))) wrongYears.push(String(yy)); _wy++; } while(wrongYears.length<3){ const yy=String(1970+Math.floor(Math.random()*56)); if(yy!==String(film.year) && !wrongYears.includes(yy)) wrongYears.push(yy); }
-  const opts=[String(film.year), ...wrongYears]; for(let k=opts.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
-    const _classImgId='boardClassicaImg'+Math.floor(Math.random()*1000000); const _classHtml='<div style="text-align:center">'+boardPosterHTML(film.title, film.poster||'', '#3B82F6', '🔵', 180, 270, 0, _classImgId)+'</div>'; showQ("🔵 Anno d'Uscita",'In che anno è uscito "'+film.title+'"?', opts, opts.indexOf(String(film.year)), film.title+' è uscito nel '+film.year+'.', _classHtml); if(!film.poster) boardFetchPosterInto(_classImgId, film.title);
+  const _fq=boardFilmQuestion(film);
+  const _classImgId='boardClassicaImg'+Math.floor(Math.random()*1000000); const _classHtml='<div style="text-align:center">'+boardPosterHTML(film.title, film.poster||'', '#3B82F6', '🔵', 180, 270, 0, _classImgId)+'</div>'; showQ('🔵 Classica', _fq.q, _fq.opts, _fq.correctIdx, _fq.exp, _classHtml); if(!film.poster) boardFetchPosterInto(_classImgId, film.title);
 }
 function boardCloseQuestion(){
   try{ stopColonnaAudio(); }catch(e){}
@@ -4739,7 +4812,7 @@ function applyBoardMalus(pl, malusId){
 
 <!-- 🎄 TEMA NATALIZIO (1 dic – 6 gen): ghirlanda + neve leggera. Non tocca il gioco: pointer-events none, si spegne col fiocco in alto a destra -->
 <style id="xmasStyle">
-#xmasGarland{position:fixed;top:118px;left:0;width:100%;height:52px;z-index:9998;pointer-events:none;overflow:hidden}
+#xmasGarland{position:absolute;top:118px;left:0;width:100%;height:52px;z-index:9998;pointer-events:none;overflow:hidden}
 #xmasGarland svg{width:100%;height:100%;display:block}
 @keyframes xTwinkle{0%,100%{opacity:1}50%{opacity:.45}}
 .xbulb{animation:xTwinkle 2.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
