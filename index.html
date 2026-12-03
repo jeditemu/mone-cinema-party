@@ -782,7 +782,7 @@ function setPreset(name, el){ document.getElementById('advancedBox').style.displ
     try{ const allCats=['locandina','attori','registi','trama','anno','genere','citazioni','intruso','primadopo','falso','completa','collega','chisono','verofalso','zoom','puzzle','doppio','easter','segreti','frasi','tech','vita','fotogramma','annoframe','colonna']; for(const c of allCats) activeCats.add(c); document.querySelectorAll('[data-cat]').forEach(el=>el.classList.add('sel')); }catch(e){}
   }
 }
-function setDiff(d,el){ difficulty=d; document.querySelectorAll('#diffGroup .pill').forEach(p=>p.classList.remove('sel')); if(el) el.classList.add('sel'); tempoScelto = d==='facile'?30 : d==='media'?20 : d==='difficile'?12 : 20; const desc={facile:'Facile: 30 secondi, +100 punti.',media:'Media: 20 secondi, +200 punti.',difficile:'Difficile: 10 secondi, +400 punti.',mista:'Mista: difficolta casuale.'}; document.getElementById('diffDesc').textContent=desc[d]; if(d==='facile') setTime(30,null); if(d==='media') setTime(20,null); if(d==='difficile') setTime(10,null); }
+function setDiff(d,el){ difficulty=d; document.querySelectorAll('#diffGroup .pill').forEach(p=>p.classList.remove('sel')); if(el) el.classList.add('sel'); tempoScelto = d==='facile'?30 : d==='media'?20 : d==='difficile'?12 : 20; const desc={facile:'Facile: 30 secondi, +100 punti.',media:'Media: 20 secondi, +250 punti.',difficile:'Difficile: 12 secondi, +500 punti.',mista:'Mista: difficolta casuale.'}; document.getElementById('diffDesc').textContent=desc[d]; if(d==='facile') setTime(30,null); if(d==='media') setTime(20,null); if(d==='difficile') setTime(12,null); }
 function setTime(s,el){ tempoScelto=s; if(el){ document.querySelectorAll('#timeGroup .pill').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); } else { document.querySelectorAll('#timeGroup .pill').forEach(p=>{ p.classList.toggle('sel', p.textContent.trim()===s+'s'); }); } }
 function toggleCat(el){ const c=el.dataset.cat; if(activeCats.has(c)){activeCats.delete(c); el.classList.remove('sel');}else{activeCats.add(c); el.classList.add('sel');} if(activeCats.size===0){activeCats.add('locandina'); document.querySelector('[data-cat="locandina"]').classList.add('sel');} }
 function getBaseUrl(){ const path=window.location.pathname.replace(/\/[^\/]*$/, ''); return window.location.origin + (path==='/'?'':path); }
@@ -982,7 +982,7 @@ function vsShowEnd(winner, reason){
 }
 function setPill(id,el,val){document.querySelectorAll('#'+id+' .pill').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');numQ=val;}
 // ===== CAMINO ACCESO - sfrigola continuo, mai in loop corto =====
-let audioCtx=null, musicOn=false, musicTimer=null, musicVolume=0.40, fireNodes=[];
+let audioCtx=null, musicOn=false, musicTimer=null, musicVolume=0.40, sfxVolume=0.5, fireNodes=[];
 function setMusicVolume(v){ musicVolume=Math.max(0,Math.min(100,Number(v)))/100; const pct=Math.round(musicVolume*100); const l=document.getElementById('volLabel'); if(l) l.textContent=pct+'%'; const s=document.getElementById('volSlider'); if(s){ if(Number(s.value)!==pct) s.value=pct; s.style.setProperty('--fill', pct+'%'); } try{ if(typeof localStorage!=='undefined') localStorage.setItem('mone_volume', String(pct)); }catch(e){} if(audioCtx && typeof fireNodes!=='undefined' && fireNodes.length){ fireNodes.forEach(n=>{ try{ if(n.gain) n.gain.gain.value = (n.base||0.012)*musicVolume*2; }catch(e){} }); } if(typeof ambientMP3Audio!=='undefined' && ambientMP3Audio){ try{ ambientMP3Audio.volume=musicVolume; }catch(e){} } if(typeof currentAudio!=='undefined' && currentAudio){ try{ currentAudio.volume=musicVolume; }catch(e){} } }
 let ambientType='camino';
 
@@ -1179,7 +1179,7 @@ function playDing(){ // ✅ GIUSTA: ding pulito a 2 note, suona SEMPRE (anche se
     [659.25, 783.99].forEach((f,i)=>{
       const o=audioCtx.createOscillator(); o.type='sine'; o.frequency.value=f;
       const g=audioCtx.createGain(); const s=t0+i*0.09;
-      g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.12*musicVolume,s+0.02); g.gain.exponentialRampToValueAtTime(0.0001,s+0.45);
+      g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.12*sfxVolume,s+0.02); g.gain.exponentialRampToValueAtTime(0.0001,s+0.45);
       o.connect(g); g.connect(audioCtx.destination); o.start(s); o.stop(s+0.5);
     });
   }catch(e){}
@@ -1188,7 +1188,7 @@ function playWrong(){ // ❌ SBAGLIATA: thud basso e corto, suona SEMPRE (anche 
   if(!sfxOn||!_canPlaySound()) return; _ensureAudioCtx(); if(!audioCtx) return; try{
     const t0=audioCtx.currentTime;
     const o=audioCtx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(180,t0); o.frequency.exponentialRampToValueAtTime(110,t0+0.18);
-    const g=audioCtx.createGain(); g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.10*musicVolume,t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+0.22);
+    const g=audioCtx.createGain(); g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.10*sfxVolume,t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+0.22);
     o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0+0.25);
   }catch(e){}
 }
